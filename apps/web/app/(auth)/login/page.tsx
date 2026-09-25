@@ -17,14 +17,11 @@ export default function LoginPage() {
         </Link>
         <Card>
           <CardTitle className="text-lg">Welcome back</CardTitle>
-          <CardDescription>Auth shell placeholder — real authentication arrives in Phase 2.</CardDescription>
+          <CardDescription>Sign in to your development operating system.</CardDescription>
           <LoginForm />
-          <p className="mt-4 text-center text-xs text-[#5F6879]">
-            New to DigiTwin? Onboarding arrives in Phase 2.
-          </p>
         </Card>
         <p className="mt-4 text-center text-xs text-[#5F6879]">
-          <Link href="/home" className="text-[#B9B0FF] hover:text-white">Skip to the shell preview →</Link>
+          Backend offline? Start it with <code className="text-[#9AA3B2]">uv run uvicorn digitwin.main:app --port 8000</code> in <code className="text-[#9AA3B2]">apps/api</code>.
         </p>
       </div>
     </main>
