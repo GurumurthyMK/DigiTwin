@@ -9,7 +9,9 @@ from digitwin.db.base import Base
 class Education(Base):
     __tablename__ = "education"
 
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
     university: Mapped[str] = mapped_column(String(200))
     degree: Mapped[str] = mapped_column(String(200))
     department: Mapped[str] = mapped_column(String(200))

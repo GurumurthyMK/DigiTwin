@@ -8,7 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from digitwin.core.config import settings
 from digitwin.db.base import Base
 from digitwin.db.session import engine
-from digitwin.domains.education.models import Education  # noqa: F401 — registered for create_all
+from digitwin.domains.education.models import (
+    Education,  # noqa: F401 — registered for create_all
+)
 from digitwin.domains.goals.models import Goal  # noqa: F401
 from digitwin.domains.identity.models import User  # noqa: F401
 from digitwin.domains.identity.router import router as identity_router

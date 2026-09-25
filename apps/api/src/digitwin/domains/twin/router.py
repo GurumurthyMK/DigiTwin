@@ -23,5 +23,7 @@ def read_twin(user: User = Depends(get_current_user), db: Session = Depends(get_
 
 
 @router.get("/snapshots", response_model=list[SnapshotPublic])
-def read_snapshots(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def read_snapshots(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
     return service.list_snapshots(db, user.id)

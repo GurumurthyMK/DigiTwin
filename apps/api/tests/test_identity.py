@@ -5,7 +5,10 @@ PASSWORD = "correct-horse-2026"
 
 
 def register(client, email=EMAIL, password=PASSWORD, name="Ada"):
-    return client.post("/api/v1/auth/register", json={"email": email, "password": password, "name": name})
+    return client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "password": password, "name": name},
+    )
 
 
 def test_register_and_me(client):
@@ -35,7 +38,9 @@ def test_login_round_trip_and_wrong_password(client):
     ok = client.post("/api/v1/auth/login", json={"email": EMAIL, "password": PASSWORD})
     assert ok.status_code == 200
     assert ok.json()["user"]["email"] == EMAIL
-    wrong = client.post("/api/v1/auth/login", json={"email": EMAIL, "password": "nope-nope-nope"})
+    wrong = client.post(
+        "/api/v1/auth/login", json={"email": EMAIL, "password": "nope-nope-nope"}
+    )
     assert wrong.status_code == 401
 
 
@@ -48,7 +53,9 @@ def test_protected_routes_reject_anonymous_and_bad_tokens(client):
 
 def test_logout_acknowledges_session(client):
     token = register(client).json()["access_token"]
-    res = client.post("/api/v1/auth/logout", headers={"Authorization": f"Bearer {token}"})
+    res = client.post(
+        "/api/v1/auth/logout", headers={"Authorization": f"Bearer {token}"}
+    )
     assert res.status_code == 200
     assert res.json()["ok"] is True
     assert client.post("/api/v1/auth/logout").status_code == 401

@@ -4,14 +4,18 @@ Re-running onboarding updates state and appends a new snapshot (history is
 preserved) instead of overwriting — the Twin must show how it changed.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from digitwin.domains.education.models import Education
 from digitwin.domains.goals.models import Goal
-from digitwin.domains.onboarding.schemas import OnboardingPayload, OnboardingResult, OnboardingStatus
+from digitwin.domains.onboarding.schemas import (
+    OnboardingPayload,
+    OnboardingResult,
+    OnboardingStatus,
+)
 from digitwin.domains.profile.models import Profile
 from digitwin.domains.skills.models import Skill
 from digitwin.domains.twin import service as twin_service
@@ -26,7 +30,9 @@ def get_status(db: Session, user_id: int) -> OnboardingStatus:
     goal = db.scalar(select(Goal).where(Goal.user_id == user_id, Goal.is_active))
     return OnboardingStatus(
         completed=True,
-        profile_completeness=twin_service.profile_completeness(profile, education, goal),
+        profile_completeness=twin_service.profile_completeness(
+            profile, education, goal
+        ),
     )
 
 
@@ -53,7 +59,7 @@ def complete(db: Session, user_id: int, payload: OnboardingPayload) -> Onboardin
         "learning_formats": payload.preferences.learning_formats,
         "study_style": payload.preferences.study_style,
         "onboarding_completed": True,
-        "completed_at": datetime.now(timezone.utc),
+        "completed_at": datetime.now(UTC),
     }
     if profile is None:
         profile = Profile(user_id=user_id, **profile_data)
@@ -72,12 +78,23 @@ def complete(db: Session, user_id: int, payload: OnboardingPayload) -> Onboardin
     # Skills: replace the self-assessed set wholesale; each carries provenance.
     db.execute(delete(Skill).where(Skill.user_id == user_id))
     for item in payload.skills:
-        db.add(Skill(user_id=user_id, name=item.name.strip(), confidence=item.confidence, source="self_assessment"))
+        db.add(
+            Skill(
+                user_id=user_id,
+                name=item.name.strip(),
+                confidence=item.confidence,
+                source="self_assessment",
+            )
+        )
 
     db.flush()
 
     # Evidence signals — one per skill, so every Twin belief traces to input.
-    db.execute(delete(TwinSignal).where(TwinSignal.user_id == user_id, TwinSignal.kind == "skill_self_assessment"))
+    db.execute(
+        delete(TwinSignal).where(
+            TwinSignal.user_id == user_id, TwinSignal.kind == "skill_self_assessment"
+        )
+    )
     for item in payload.skills:
         db.add(
             TwinSignal(
@@ -91,4 +108,6 @@ def complete(db: Session, user_id: int, payload: OnboardingPayload) -> Onboardin
     db.flush()
 
     snapshot = twin_service.record_snapshot(db, user_id, reason="onboarding_completed")
-    return OnboardingResult(twin_stage="seeded", snapshot_id=snapshot.id, snapshot_reason=snapshot.reason)
+    return OnboardingResult(
+        twin_stage="seeded", snapshot_id=snapshot.id, snapshot_reason=snapshot.reason
+    )

@@ -12,7 +12,12 @@ from digitwin.domains.profile.schemas import ProfilePublic
 from digitwin.domains.skills.models import Skill
 from digitwin.domains.twin import builder
 from digitwin.domains.twin.models import Twin, TwinSnapshot
-from digitwin.domains.twin.schemas import SkillWithEvidence, SnapshotPublic, TwinAggregate, TwinPublic
+from digitwin.domains.twin.schemas import (
+    SkillWithEvidence,
+    SnapshotPublic,
+    TwinAggregate,
+    TwinPublic,
+)
 
 COMPLETENESS_FIELDS = (
     "interests",
@@ -24,7 +29,9 @@ COMPLETENESS_FIELDS = (
 )
 
 
-def profile_completeness(profile: Profile | None, education: Education | None, goal: Goal | None) -> float:
+def profile_completeness(
+    profile: Profile | None, education: Education | None, goal: Goal | None
+) -> float:
     if profile is None:
         return 0.0
     filled = sum(1 for f in COMPLETENESS_FIELDS if getattr(profile, f))
@@ -53,12 +60,19 @@ def _skill_evidence(skill: Skill) -> SkillWithEvidence:
 def record_snapshot(db: Session, user_id: int, reason: str) -> TwinSnapshot:
     """Recompute the Twin from current domain state and freeze a snapshot."""
     profile = db.get(Profile, user_id)
-    education = db.get(Education, user_id)
-    goal = db.scalar(select(Goal).where(Goal.user_id == user_id, Goal.is_active).order_by(desc(Goal.id)))
-    skills = list(db.scalars(select(Skill).where(Skill.user_id == user_id).order_by(Skill.id)))
+    goal = db.scalar(
+        select(Goal)
+        .where(Goal.user_id == user_id, Goal.is_active)
+        .order_by(desc(Goal.id))
+    )
+    skills = list(
+        db.scalars(select(Skill).where(Skill.user_id == user_id).order_by(Skill.id))
+    )
 
     derived = builder.build_initial_twin(
-        skills=[builder.SkillInput(name=s.name, confidence=s.confidence) for s in skills],
+        skills=[
+            builder.SkillInput(name=s.name, confidence=s.confidence) for s in skills
+        ],
         goal=builder.GoalInput(
             target_role=goal.target_role if goal else "Undecided",
             timeline_months=goal.timeline_months if goal else 12,
@@ -91,9 +105,19 @@ def get_aggregate(db: Session, user_id: int) -> TwinAggregate | None:
         return None
     profile = db.get(Profile, user_id)
     education = db.get(Education, user_id)
-    goal = db.scalar(select(Goal).where(Goal.user_id == user_id, Goal.is_active).order_by(desc(Goal.id)))
-    skills = list(db.scalars(select(Skill).where(Skill.user_id == user_id).order_by(Skill.id)))
-    snapshot = db.scalar(select(TwinSnapshot).where(TwinSnapshot.user_id == user_id).order_by(desc(TwinSnapshot.id)))
+    goal = db.scalar(
+        select(Goal)
+        .where(Goal.user_id == user_id, Goal.is_active)
+        .order_by(desc(Goal.id))
+    )
+    skills = list(
+        db.scalars(select(Skill).where(Skill.user_id == user_id).order_by(Skill.id))
+    )
+    snapshot = db.scalar(
+        select(TwinSnapshot)
+        .where(TwinSnapshot.user_id == user_id)
+        .order_by(desc(TwinSnapshot.id))
+    )
     if snapshot is None:
         return None
     derived: dict = snapshot.derived
@@ -121,5 +145,9 @@ def get_aggregate(db: Session, user_id: int) -> TwinAggregate | None:
 
 
 def list_snapshots(db: Session, user_id: int) -> list[SnapshotPublic]:
-    rows = db.scalars(select(TwinSnapshot).where(TwinSnapshot.user_id == user_id).order_by(desc(TwinSnapshot.id)))
+    rows = db.scalars(
+        select(TwinSnapshot)
+        .where(TwinSnapshot.user_id == user_id)
+        .order_by(desc(TwinSnapshot.id))
+    )
     return [SnapshotPublic.model_validate(r) for r in rows]

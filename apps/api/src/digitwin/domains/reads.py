@@ -17,7 +17,9 @@ education_router = APIRouter(prefix="/education", tags=["education"])
 
 
 @education_router.get("", response_model=EducationPublic | None)
-def read_education(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def read_education(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
     row = db.get(Education, user.id)
     return EducationPublic.model_validate(row) if row else None
 
@@ -26,8 +28,14 @@ goals_router = APIRouter(prefix="/goals", tags=["goals"])
 
 
 @goals_router.get("/current", response_model=GoalPublic | None)
-def read_current_goal(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    row = db.scalar(select(Goal).where(Goal.user_id == user.id, Goal.is_active).order_by(desc(Goal.id)))
+def read_current_goal(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    row = db.scalar(
+        select(Goal)
+        .where(Goal.user_id == user.id, Goal.is_active)
+        .order_by(desc(Goal.id))
+    )
     return GoalPublic.model_validate(row) if row else None
 
 

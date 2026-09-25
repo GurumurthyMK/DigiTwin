@@ -18,7 +18,6 @@ Rules:
 
 from dataclasses import dataclass
 
-
 BUILDER_VERSION = "heuristic-v1"
 
 #: Placeholder total-effort estimate (hours) for a multi-month career goal.
@@ -65,7 +64,10 @@ def build_initial_twin(
 ) -> dict:
     capacity = weekly_capacity(availability)
 
-    banded = [{"name": s.name, "confidence": s.confidence, "band": skill_band(s.confidence)} for s in skills]
+    banded = [
+        {"name": s.name, "confidence": s.confidence, "band": skill_band(s.confidence)}
+        for s in skills
+    ]
     ordered = sorted(banded, key=lambda b: b["confidence"])
     strengths = [b for b in banded if b["band"] == "strong"]
     development_areas = [
@@ -118,6 +120,9 @@ def build_initial_twin(
         "strengths": [s["name"] for s in strengths],
         "development_areas": development_areas,
         "pace": pace,
-        "goal": {"target_role": goal.target_role, "timeline_months": goal.timeline_months},
+        "goal": {
+            "target_role": goal.target_role,
+            "timeline_months": goal.timeline_months,
+        },
         "interests_note": interest_note,
     }
