@@ -3,12 +3,13 @@ import { Link } from 'expo-router';
 import { Bell } from 'lucide-react-native';
 import { Avatar } from '@/components/ui/avatar';
 import { useToast } from '@/components/ui/toast';
-import { student } from '@/constants/placeholders';
+import { useAuth } from '@/lib/auth-store';
 import { colors, spacing } from '@/constants/tokens';
 
 /** Persistent top utility bar: wordmark, notifications placeholder, profile entry. */
 export function UtilityBar() {
   const { notify } = useToast();
+  const user = useAuth((s) => s.user);
   return (
     <View style={styles.base}>
       <Text style={styles.wordmark}>DigiTwin</Text>
@@ -24,7 +25,7 @@ export function UtilityBar() {
         </Pressable>
         <Link href="/profile" asChild>
           <Pressable accessibilityRole="button" accessibilityLabel="Open profile">
-            <Avatar name={student.name} size={32} />
+            <Avatar name={user?.display_name ?? 'Student'} size={32} />
           </Pressable>
         </Link>
       </View>

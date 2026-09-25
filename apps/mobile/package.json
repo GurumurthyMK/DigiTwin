@@ -12,10 +12,12 @@
     "export": "expo export --platform ios --output-dir dist"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.103.2",
     "expo": "^57.0.0",
     "expo-constants": "^57.0.0",
     "expo-linking": "^57.0.0",
     "expo-router": "^57.0.0",
+    "expo-secure-store": "^57.0.4",
     "expo-splash-screen": "^57.0.0",
     "expo-status-bar": "^57.0.0",
     "lucide-react-native": "^1.48.0",

@@ -1,18 +1,10 @@
-import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Hexagon } from 'lucide-react-native';
 import { colors, spacing } from '@/constants/tokens';
 
-/** Branded loading experience. Real session check lands in Phase 2. */
+/** Branded loading experience. The auth gate in _layout.tsx owns routing. */
 export default function Splash() {
-  const router = useRouter();
-  useEffect(() => {
-    const t = setTimeout(() => router.replace('/(tabs)'), 900);
-    return () => clearTimeout(t);
-  }, [router]);
-
   return (
     <SafeAreaView style={styles.base}>
       <View style={styles.mark}>
