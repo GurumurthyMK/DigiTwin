@@ -138,7 +138,7 @@ def request_session(
         "tutor",
         f"Session requested with {tutor.name}",
         f"{subject} · {scheduled_at.strftime('%a %d %b, %H:%M')} · {duration_minutes} min. Awaiting confirmation.",
-        link="/tutors",
+        link="/opportunities",
         dedupe_key=f"tutor-session:{row.id}",
     )
     public = TutorSessionPublic.model_validate(row)
@@ -234,7 +234,7 @@ def enroll(db: Session, user_id: int, class_id: int) -> EnrollmentPublic:
         "class",
         f"{'Enrolled' if status == 'enrolled' else 'Waitlisted'}: {row.title}",
         f"Starts {row.starts_at.strftime('%a %d %b, %H:%M')}.",
-        link="/classes",
+        link="/opportunities",
         dedupe_key=f"enroll:{user_id}:{class_id}",
     )
     return EnrollmentPublic(

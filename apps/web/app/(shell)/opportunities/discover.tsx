@@ -24,6 +24,7 @@ export function DiscoverTab() {
   const [type, setType] = useState<(typeof TYPES)[number]>('all');
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
+  const [sort, setSort] = useState<'relevance' | 'deadline'>('relevance');
   const [focusId, setFocusId] = useState<number | null>(null);
   const params = useSearchParams();
 
@@ -34,13 +35,12 @@ export function DiscoverTab() {
   }, [params]);
 
   const list = useQuery({
-    queryKey: ['opportunities', type, submitted],
+    queryKey: ['opportunities', type, submitted, sort],
     queryFn: () => {
-      const params = new URLSearchParams();
+      const params = new URLSearchParams({ sort });
       if (type !== 'all') params.set('type', type);
       if (submitted) params.set('q', submitted);
-      const qs = params.toString();
-      return api.get<MatchedOpportunity[]>(`/api/v1/opportunities${qs ? `?${qs}` : ''}`, token);
+      return api.get<MatchedOpportunity[]>(`/api/v1/opportunities?${params}`, token);
     },
   });
 
@@ -73,6 +73,15 @@ export function DiscoverTab() {
         </div>
         <div className="flex gap-2 sm:ml-auto">
           <Input placeholder="Search…" aria-label="Search opportunities" value={query} onChange={(e) => setQuery(e.target.value)} className="sm:w-52" />
+          <select
+            aria-label="Sort opportunities"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as 'relevance' | 'deadline')}
+            className="h-10 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-[13px] text-white focus:outline-none"
+          >
+            <option value="relevance" className="bg-[#171B24]">Best match</option>
+            <option value="deadline" className="bg-[#171B24]">Deadline</option>
+          </select>
           <Button size="sm" variant="secondary" type="submit">Search</Button>
         </div>
       </form>

@@ -168,3 +168,18 @@ an on-launch digest for derived ones (deadlines, missed work).
 Tutors and classes are intentionally small — discovery, profiles,
 session requests, schedules, enrollment with waitlist — with no
 marketplace mechanics until real demand exists.
+
+---
+
+## ADR-016 — Web Depth Without New Dependencies (Phase 6)
+
+The command center adds no chart, graph, or analytics libraries: SVG
+charts are built in-house with text summaries for assistive tech, and
+the roadmap timeline is arithmetic over estimates, labelled as a
+projection. Analytics read only append-only history (activities,
+signals, snapshots) with derivations stated in the UI.
+
+Mobile is untouched by Phase 6 except home-panel honesty fixes; all
+backend additions are read-only or additive, so shared behavior cannot
+regress. The AI workspace stays deterministic — free-form chat waits
+for a model provider rather than pretending.
