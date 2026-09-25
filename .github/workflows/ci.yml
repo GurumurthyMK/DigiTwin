@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - working-directory: apps/api
+        run: |
+          uv sync --group test
+          uvx ruff check src tests
+          uvx ruff format --check src tests
+          uv run pytest
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --workspace=@digitwin/web --include-workspace-root=false
+      - run: npm run typecheck --workspace=@digitwin/web
+      - run: npm run lint --workspace=@digitwin/web
+      - run: npm run test --workspace=@digitwin/web
+      - run: npm run build --workspace=@digitwin/web
+
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --workspace=@digitwin/mobile --include-workspace-root=false
+      - run: npm run typecheck --workspace=@digitwin/mobile
+      - run: npm run lint --workspace=@digitwin/mobile

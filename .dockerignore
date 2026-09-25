@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+.expo/
+.eas/
+*.log
+.DS_Store
+.env*.local
+coverage/
+.turbo/
+__pycache__/
+*.pyc
+.env
+apps/api/.venv/
+apps/api/.pytest_cache/

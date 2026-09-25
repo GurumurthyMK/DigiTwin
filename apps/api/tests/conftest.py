@@ -1,7 +1,13 @@
 """Isolated test database (in-memory SQLite) with dependency overrides."""
 
 import os
+import tempfile
 
+# Must precede any digitwin import: the process engine (used by lifespan)
+# also resolves to throwaway SQLite, so the suite needs no Postgres.
+_tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+_tmp.close()
+os.environ["DATABASE_URL"] = f"sqlite:///{_tmp.name}"
 os.environ["SEED_ON_STARTUP"] = "false"
 os.environ["RATE_LIMIT_AUTH_PER_MINUTE"] = "10000"
 
