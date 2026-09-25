@@ -152,3 +152,19 @@ derived on read, never stored.
 Contextual assistance (`/study/assist`) is deterministic and grounded in
 owned state — no generic chatbot. An LLM provider may later draft
 assist bodies, but facts and state changes stay in this validated layer.
+
+---
+
+## ADR-015 — Honest Matching, Small Human Surface (Phase 5)
+
+Opportunity relevance is weighted skill overlap with disclosed bonuses,
+capped at 99 and gated by eligibility (deadlines, status, year) before
+any scoring. The UI always pairs a score with its because-list and gaps.
+
+Notifications are idempotent (per-user dedupe keys) and fan out two
+ways: hooks on owned events (roadmap, enrollment, session requests) and
+an on-launch digest for derived ones (deadlines, missed work).
+
+Tutors and classes are intentionally small — discovery, profiles,
+session requests, schedules, enrollment with waitlist — with no
+marketplace mechanics until real demand exists.
