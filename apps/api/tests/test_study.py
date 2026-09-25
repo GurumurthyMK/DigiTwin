@@ -187,7 +187,10 @@ def test_current_week_never_schedules_the_past(client):
     setup(client, headers)
     plan = client.post("/api/v1/study/plans/generate", json={}, headers=headers).json()
     past = [
-        s for d in plan["days"] for s in d["sessions"] if d["day"] < date.today().isoformat()
+        s
+        for d in plan["days"]
+        for s in d["sessions"]
+        if d["day"] < date.today().isoformat()
     ]
     assert past == []
     assert plan["missed_count"] == 0

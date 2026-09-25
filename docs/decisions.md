@@ -134,3 +134,21 @@ The roadmap UI is a dependency-ordered phase timeline, not a node graph:
 React Flow (or equivalent) is only justified if comprehension evidence
 demands it. Progress is derived from done task minutes (skipped work
 excluded from both sides), never stored.
+
+---
+
+## ADR-014 — Deterministic Study Planner With Evidence Loop (Phase 4)
+
+Weekly planning is a pure, rule-ordered function: carry-over first,
+dependency order second, day budgets third, with oversized tasks flagged
+and the remainder deferred with reasons. Zero budgets yield an empty
+plan, never an error; the current week never schedules the past.
+
+Sessions are the executable shadow of roadmap tasks: completion marks
+the task done, appends activity evidence, and nudges the linked skill
+estimate (+2, capped at target, trailed by a TwinSignal). `missed` is
+derived on read, never stored.
+
+Contextual assistance (`/study/assist`) is deterministic and grounded in
+owned state — no generic chatbot. An LLM provider may later draft
+assist bodies, but facts and state changes stay in this validated layer.
