@@ -12,6 +12,7 @@ from digitwin.domains.goals.schemas import GoalPublic
 from digitwin.domains.identity.models import User
 from digitwin.domains.skills.models import Skill
 from digitwin.domains.skills.schemas import SkillPublic
+from digitwin.domains.skills.serialize import serialize_skill
 
 education_router = APIRouter(prefix="/education", tags=["education"])
 
@@ -45,4 +46,4 @@ skills_router = APIRouter(prefix="/skills", tags=["skills"])
 @skills_router.get("", response_model=list[SkillPublic])
 def list_skills(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     rows = db.scalars(select(Skill).where(Skill.user_id == user.id).order_by(Skill.id))
-    return [SkillPublic.model_validate(r) for r in rows]
+    return [serialize_skill(r) for r in rows]

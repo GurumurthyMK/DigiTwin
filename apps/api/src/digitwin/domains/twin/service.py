@@ -57,7 +57,9 @@ def _skill_evidence(skill: Skill) -> SkillWithEvidence:
     )
 
 
-def record_snapshot(db: Session, user_id: int, reason: str) -> TwinSnapshot:
+def record_snapshot(
+    db: Session, user_id: int, reason: str, extra: dict | None = None
+) -> TwinSnapshot:
     """Recompute the Twin from current domain state and freeze a snapshot."""
     profile = db.get(Profile, user_id)
     goal = db.scalar(
@@ -92,7 +94,9 @@ def record_snapshot(db: Session, user_id: int, reason: str) -> TwinSnapshot:
         twin.stage = "seeded"
     db.flush()
 
-    snapshot = TwinSnapshot(user_id=user_id, reason=reason, derived=derived)
+    snapshot = TwinSnapshot(
+        user_id=user_id, reason=reason, derived={**derived, **(extra or {})}
+    )
     db.add(snapshot)
     db.commit()
     db.refresh(snapshot)

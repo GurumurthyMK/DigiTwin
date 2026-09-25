@@ -14,7 +14,7 @@ from digitwin.domains.identity.schemas import UserPublic
 from digitwin.domains.profile.models import Profile
 from digitwin.domains.profile.schemas import ProfilePublic, ProfileUpdate
 from digitwin.domains.skills.models import Skill
-from digitwin.domains.skills.schemas import SkillPublic
+from digitwin.domains.skills.serialize import serialize_skill
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
@@ -41,7 +41,7 @@ def read_profile(user: User = Depends(get_current_user), db: Session = Depends(g
         "profile": ProfilePublic.model_validate(profile),
         "education": EducationPublic.model_validate(education) if education else None,
         "goal": GoalPublic.model_validate(goal) if goal else None,
-        "skills": [SkillPublic.model_validate(s) for s in skills],
+        "skills": [serialize_skill(s) for s in skills],
     }
 
 
