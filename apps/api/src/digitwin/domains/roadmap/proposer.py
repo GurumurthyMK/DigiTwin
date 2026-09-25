@@ -16,6 +16,7 @@ from digitwin.domains.roadmap.proposal import (
 )
 from digitwin.domains.roadmap.templates import (
     GenericSkillRef,
+    MilestoneTemplate,
     PhaseTemplate,
     RoleTemplate,
     generic_phases,
@@ -63,6 +64,18 @@ def _rationale(
     return "Capstone phase: converts accumulated skill into demonstrable evidence."
 
 
+def _milestone_rationale(
+    milestone: MilestoneTemplate, gaps: dict[str, int], required: dict[str, int]
+) -> str:
+    skills = sorted({t.skill for t in milestone.tasks})
+    weak = [s for s in skills if gaps.get(s.lower(), 0) >= 25]
+    if weak:
+        details = ", ".join(f"{s} ({gaps[s.lower()]} pts to target)" for s in weak)
+        return f"Builds {', '.join(skills)}. Priority here: {details}."
+    targets = ", ".join(f"{s} {required.get(s.lower(), '?')}%" for s in skills)
+    return f"Consolidates {', '.join(skills)} ({targets} targets) through applied work."
+
+
 def _phase_proposals(
     phases: tuple[PhaseTemplate, ...],
     gaps: dict[str, int],
@@ -87,6 +100,7 @@ def _phase_proposals(
                 MilestoneProposal(
                     title=milestone.title,
                     description=milestone.description or None,
+                    rationale=_milestone_rationale(milestone, gaps, required),
                     tasks=tasks,
                 )
             )

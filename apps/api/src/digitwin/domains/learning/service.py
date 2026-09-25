@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from digitwin.domains.learning.models import Class, Enrollment, Tutor, TutorSession
+from digitwin.domains.learning.resources import LearningResource
 from digitwin.domains.learning.schemas import (
     ClassPublic,
     EnrollmentPublic,
@@ -50,9 +51,68 @@ def seed_learning(db: Session) -> int:
         if db.scalar(select(Class).where(Class.title == entry["title"])) is None:
             db.add(Class(**entry))
             added += 1
+    from digitwin.domains.study.resources import CATALOG
+
+    for item in CATALOG:
+        if (
+            db.scalar(
+                select(LearningResource).where(
+                    LearningResource.title == item.title,
+                    LearningResource.url == item.url,
+                )
+            )
+            is None
+        ):
+            db.add(
+                LearningResource(
+                    title=item.title,
+                    kind=item.kind,
+                    source="curated",
+                    url=item.url,
+                    minutes=item.minutes,
+                    skills=[item.skill],
+                    difficulty="all",
+                    note=item.note,
+                )
+            )
+            added += 1
     if added:
         db.commit()
     return added
+
+
+def list_resources(
+    db: Session, skill: str | None = None, task_id: int | None = None, limit: int = 6
+) -> list[LearningResource]:
+    """Resources by skill match, then task-linked rows. Providers write the
+    same shape, so ingestion never changes this contract."""
+    rows = list(db.scalars(select(LearningResource).order_by(LearningResource.id)))
+    if task_id is not None:
+        rows = [r for r in rows if r.task_id == task_id] or rows
+    if skill:
+        needle = skill.lower()
+        matched = [r for r in rows if needle in {s.lower() for s in (r.skills or [])}]
+        rows = matched
+    return rows[: max(1, min(limit, 20))]
+
+
+def resources_for_task(
+    db: Session, skill_name: str | None, task_id: int | None
+) -> list[dict]:
+    return [
+        {
+            "id": r.id,
+            "title": r.title,
+            "kind": r.kind,
+            "source": r.source,
+            "url": r.url,
+            "minutes": r.minutes,
+            "skills": list(r.skills or []),
+            "difficulty": r.difficulty,
+            "note": r.note,
+        }
+        for r in list_resources(db, skill=skill_name, task_id=task_id, limit=3)
+    ]
 
 
 def _match_note(tutor: Tutor, skill_names: set[str], interests: set[str]) -> str | None:

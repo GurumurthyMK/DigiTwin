@@ -70,6 +70,17 @@ def plan_history(user: User = Depends(get_current_user), db: Session = Depends(g
     return service.list_plans(db, user.id, _today())
 
 
+@router.get("/today")
+def today(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    try:
+        return service.today_plan(db, user.id, _today())
+    except StudyNotReadyError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Generate a roadmap before planning study days.",
+        ) from None
+
+
 @router.get("/plans/current", response_model=PlanDetail)
 def current_plan(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     try:

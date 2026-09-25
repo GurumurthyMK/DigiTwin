@@ -20,6 +20,12 @@ from digitwin.core.middleware import (
 from digitwin.db.base import Base
 from digitwin.db.migrations import ensure_columns
 from digitwin.db.session import engine
+from digitwin.domains.ai.models import (  # noqa: F401 — registered for create_all
+    AIConversation,
+    AIInsight,
+    AIMessage,
+)
+from digitwin.domains.ai.router import router as ai_router
 from digitwin.domains.analytics.router import router as analytics_router
 from digitwin.domains.education.models import (
     Education,  # noqa: F401 — registered for create_all
@@ -33,7 +39,11 @@ from digitwin.domains.learning.models import (  # noqa: F401 — registered for 
     Tutor,
     TutorSession,
 )
-from digitwin.domains.learning.router import classes_router, tutors_router
+from digitwin.domains.learning.router import (
+    classes_router,
+    resources_router,
+    tutors_router,
+)
 from digitwin.domains.notifications.models import Notification  # noqa: F401
 from digitwin.domains.notifications.router import router as notifications_router
 from digitwin.domains.onboarding.router import router as onboarding_router
@@ -172,6 +182,7 @@ def create_app() -> FastAPI:
 
     for router in (
         identity_router,
+        ai_router,
         analytics_router,
         onboarding_router,
         profile_router,
@@ -185,6 +196,7 @@ def create_app() -> FastAPI:
         notifications_router,
         tutors_router,
         classes_router,
+        resources_router,
     ):
         app.include_router(router, prefix="/api/v1")
     return app

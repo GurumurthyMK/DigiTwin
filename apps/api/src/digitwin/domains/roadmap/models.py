@@ -37,6 +37,8 @@ class Roadmap(Base):
     version: Mapped[int] = mapped_column(Integer, default=1)
     is_current: Mapped[bool] = mapped_column(Boolean, default=True)
     status: Mapped[str] = mapped_column(String(20), default="active")
+    # Human-readable answer to "why did my roadmap change?".
+    change_note: Mapped[str | None] = mapped_column(Text, default=None)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -83,6 +85,8 @@ class RoadmapMilestone(Base):
     order: Mapped[int] = mapped_column(Integer)
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text, default=None)
+    # Why this milestone exists for this student (frozen at generation).
+    rationale: Mapped[str | None] = mapped_column(Text, default=None)
     status: Mapped[str] = mapped_column(String(20), default="pending")
     estimated_hours: Mapped[float] = mapped_column(default=0)
     phase: Mapped["RoadmapPhase"] = relationship(back_populates="milestones")

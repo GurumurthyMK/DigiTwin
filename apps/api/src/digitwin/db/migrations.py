@@ -15,6 +15,8 @@ STATEMENTS = [
     "ALTER TABLE goals ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'active'",
     "ALTER TABLE skills ADD COLUMN IF NOT EXISTS category VARCHAR(80)",
     "ALTER TABLE skills ADD COLUMN IF NOT EXISTS required_level INTEGER",
+    "ALTER TABLE roadmaps ADD COLUMN IF NOT EXISTS change_note TEXT",
+    "ALTER TABLE roadmap_milestones ADD COLUMN IF NOT EXISTS rationale TEXT",
 ]
 
 

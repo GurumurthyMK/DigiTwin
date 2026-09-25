@@ -179,6 +179,25 @@ def generate_week(
         )
     )
     carry_ids = [s.roadmap_task_id for s in carry_rows if s.roadmap_task_id in open_ids]
+    # Missed work is evidence too: each carried session trails a signal so
+    # the Twin records the stall without pretending it lowers proficiency.
+    # Bounded by carry-over — one signal per unfinished session per week.
+    for s in carry_rows:
+        if s.roadmap_task_id in open_ids:
+            db.add(
+                TwinSignal(
+                    user_id=user_id,
+                    kind="study_missed",
+                    label=f"Missed planned session ({s.minutes_planned} min)",
+                    detail={
+                        "session_id": s.id,
+                        "task_id": s.roadmap_task_id,
+                        "scheduled_date": s.scheduled_date.isoformat(),
+                    },
+                    weight=1,
+                )
+            )
+    db.flush()
     by_id = {t.id: t for t in tasks}
     inputs = [
         planner.TaskInput(
@@ -281,6 +300,28 @@ def get_current(db: Session, user_id: int, today: date) -> PlanDetail:
     return _detail(db, plan, today)
 
 
+def today_plan(db: Session, user_id: int, today: date) -> dict:
+    """Ensure a current week plan exists, then return today's slice.
+
+    Answers “what should I do today” even when the student never opened
+    the weekly view: generation is idempotent per week.
+    """
+    try:
+        plan = get_current(db, user_id, today)
+    except StudyNotReadyError:
+        plan = generate_week(db, user_id, None, today)
+    day = next((d for d in plan.days if d.day == today), None)
+    sessions = [s for s in (day.sessions if day else []) if s.status != "rescheduled"]
+    remaining = [s for s in sessions if s.derived_state in ("planned", "in_progress")]
+    return {
+        "date": today.isoformat(),
+        "week_start": plan.week_start.isoformat(),
+        "sessions": [s.model_dump() for s in sessions],
+        "remaining_minutes": sum(s.minutes_planned for s in remaining),
+        "explanation": day.explanation if day else "No plan covers today.",
+    }
+
+
 def list_plans(db: Session, user_id: int, today: date) -> list[dict]:
     """Plan history for the planning workspace, newest first."""
     rows = list(
@@ -327,40 +368,91 @@ def _touch_twin(db: Session, user_id: int) -> None:
 def _nudge_skill(
     db: Session, user_id: int, skill_name: str | None, task_id: int, minutes: int
 ) -> dict:
-    """+2 confidence toward the target on observed completion. Returns the trail."""
-    if not skill_name:
-        return {"nudged": False, "reason": "Task has no linked skill."}
-    skill = db.scalar(
-        select(Skill).where(
-            Skill.user_id == user_id, func.lower(Skill.name) == skill_name.lower()
+    """Trail every completion as evidence; nudge the estimate when the skill
+    is tracked. Untracked skills still record the activity — absence of a
+    skill row must never erase observed work."""
+    skill = None
+    if skill_name:
+        skill = db.scalar(
+            select(Skill).where(
+                Skill.user_id == user_id, func.lower(Skill.name) == skill_name.lower()
+            )
         )
-    )
-    if skill is None:
-        return {"nudged": False, "reason": f"No '{skill_name}' skill on record."}
-    cap = skill.required_level if skill.required_level is not None else 100
-    before = skill.confidence
-    # Observed progress only ever raises the estimate, toward the target.
-    skill.confidence = max(before, min(cap, before + 2))
+    before = skill.confidence if skill else None
+    if skill is not None:
+        cap = skill.required_level if skill.required_level is not None else 100
+        # Observed progress only ever raises the estimate, toward the target.
+        skill.confidence = max(before, min(cap, before + 2))
     db.add(
         TwinSignal(
             user_id=user_id,
             kind="study_completion",
-            label=f"{skill.name} — completed {minutes} min of practice",
+            label=(
+                f"{skill.name} — completed {minutes} min of practice"
+                if skill
+                else f"Completed {minutes} min ({skill_name or 'untracked skill'})"
+            ),
             detail={
                 "task_id": task_id,
                 "minutes": minutes,
                 "before": before,
-                "after": skill.confidence,
+                "after": skill.confidence if skill else None,
             },
             weight=2,
         )
     )
     _touch_twin(db, user_id)
+    if skill is None:
+        return {"nudged": False, "reason": f"No '{skill_name}' skill on record."}
+    reached = (
+        skill.required_level is not None
+        and skill.confidence >= skill.required_level > before
+    )
     return {
         "nudged": skill.confidence > before,
         "before": before,
         "after": skill.confidence,
+        "reached_target": reached,
+        "skill": skill.name,
+        "required": skill.required_level,
     }
+
+
+def _maybe_advance_stage(db: Session, user_id: int) -> str | None:
+    """Seeded → developing once observed evidence exists.
+
+    Explicit rule: five or more study-completion signals. The stage is a
+    coarse, explainable marker — never a precise score.
+    """
+    twin = db.get(Twin, user_id)
+    if twin is None or twin.stage != "seeded":
+        return None
+    # Sessions run with autoflush off: flush first so this completion counts.
+    db.flush()
+    observed = (
+        db.scalar(
+            select(func.count())
+            .select_from(TwinSignal)
+            .where(
+                TwinSignal.user_id == user_id,
+                TwinSignal.kind == "study_completion",
+            )
+        )
+        or 0
+    )
+    if observed < 5:
+        return None
+    twin.stage = "developing"
+    db.add(
+        TwinSignal(
+            user_id=user_id,
+            kind="twin_stage",
+            label="Twin advanced to developing — 5 observed sessions",
+            detail={"observed_completions": observed},
+            weight=3,
+        )
+    )
+    return "developing"
 
 
 def start_session(db: Session, user_id: int, session_id: int) -> None:
@@ -401,6 +493,37 @@ def complete_session(
             detail=trail,
         )
     )
+    from digitwin.domains.ai import service as ai_service
+
+    if trail.get("reached_target"):
+        ai_service.maybe_add_insight(
+            db,
+            user_id,
+            "mastery",
+            f"{trail['skill']} reached its {trail['required']}% target",
+            "Observed completions moved the estimate to the roadmap target. Targets rise again when a fresh roadmap asks more of this skill.",
+            {"skill": trail["skill"], "target": trail["required"]},
+        )
+    advanced = _maybe_advance_stage(db, user_id)
+    if advanced:
+        ai_service.maybe_add_insight(
+            db,
+            user_id,
+            "stage",
+            "Your Twin is now developing, not just seeded",
+            "Five finished sessions gave the Twin observed evidence. Self-assessment still anchors the numbers; activity now steers them.",
+            {"stage": advanced},
+        )
+    streak = consistency(db, user_id, date.today()).streak_days
+    if streak in (3, 7, 14, 30):
+        ai_service.maybe_add_insight(
+            db,
+            user_id,
+            "streak",
+            f"{streak}-day streak",
+            "Consecutive days with finished work. Streaks measure rhythm, not volume — a short daily session counts fully.",
+            {"streak_days": streak},
+        )
     plan = db.get(StudyPlan, session.plan_id)
     assert plan is not None
     db.commit()
@@ -483,6 +606,11 @@ def session_detail(
     for day in detail.days:
         for item in day.sessions:
             if item.id == session_id:
+                from digitwin.domains.learning import service as learning_service
+
+                item.resources = learning_service.resources_for_task(
+                    db, item.skill_name, item.roadmap_task_id
+                )
                 return item
     raise SessionNotFoundError
 

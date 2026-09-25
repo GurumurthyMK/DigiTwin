@@ -29,6 +29,7 @@ class SessionItem(BaseModel):
     reason: str | None
     overflow: bool
     rescheduled_from_id: int | None
+    resources: list[dict] = []
 
 
 class PlannedDayDetail(BaseModel):

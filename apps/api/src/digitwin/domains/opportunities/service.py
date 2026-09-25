@@ -83,6 +83,23 @@ def _to_input(opp: Opportunity, today: date) -> matching.OpportunityInput:
     )
 
 
+def _roadmap_focus(db: Session, user_id: int) -> set[str]:
+    """Skills the current roadmap is actively building (lowercased)."""
+    from digitwin.domains.roadmap.models import Roadmap, RoadmapPhase
+
+    roadmap = db.scalar(
+        select(Roadmap).where(Roadmap.user_id == user_id, Roadmap.is_current)
+    )
+    if roadmap is None:
+        return set()
+    focus: set[str] = set()
+    for phase in db.scalars(
+        select(RoadmapPhase).where(RoadmapPhase.roadmap_id == roadmap.id)
+    ):
+        focus.update(s.lower() for s in (phase.focus_skills or []))
+    return focus
+
+
 def _saved_map(db: Session, user_id: int) -> dict[int, SavedOpportunity]:
     rows = db.scalars(
         select(SavedOpportunity).where(SavedOpportunity.user_id == user_id)
@@ -148,6 +165,7 @@ def list_matched(
     rows = list(db.scalars(stmt))
     student = _student_profile(db, user_id)
     saved = _saved_map(db, user_id)
+    focus = _roadmap_focus(db, user_id)
     out: list[MatchedOpportunity] = []
     for opp in rows:
         expired = opp.deadline is not None and opp.deadline < today
@@ -156,6 +174,18 @@ def list_matched(
         result = matching.match(_to_input(opp, today), student)
         if not result.eligible and not include_ineligible:
             continue
+        if result.eligible and focus:
+            building = sorted(
+                {
+                    r.get("name", "")
+                    for r in (opp.required_skills or [])
+                    if r.get("name", "").lower() in focus
+                }
+            )
+            if building:
+                result.because.append(
+                    f"Your roadmap is building: {', '.join(building)}"
+                )
         out.append(_serialize(opp, result, saved.get(opp.id), today))
     if sort == "deadline":
         out.sort(
@@ -174,7 +204,19 @@ def get_matched(
         raise OpportunityNotFoundError
     student = _student_profile(db, user_id)
     saved = _saved_map(db, user_id).get(opp.id)
-    return _serialize(opp, matching.match(_to_input(opp, today), student), saved, today)
+    result = matching.match(_to_input(opp, today), student)
+    focus = _roadmap_focus(db, user_id)
+    if result.eligible and focus:
+        building = sorted(
+            {
+                r.get("name", "")
+                for r in (opp.required_skills or [])
+                if r.get("name", "").lower() in focus
+            }
+        )
+        if building:
+            result.because.append(f"Your roadmap is building: {', '.join(building)}")
+    return _serialize(opp, result, saved, today)
 
 
 def save(db: Session, user_id: int, opportunity_id: int) -> None:

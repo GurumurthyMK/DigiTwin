@@ -25,6 +25,7 @@ class MilestoneDetail(BaseModel):
     order: int
     title: str
     description: str | None
+    rationale: str | None
     status: str
     estimated_hours: float
     progress: float
@@ -57,6 +58,7 @@ class RoadmapDetail(BaseModel):
     estimated_hours: float
     phases: list[PhaseDetail]
     created_at: datetime
+    change_note: str | None = None
 
 
 class RoadmapSummary(BaseModel):
@@ -69,6 +71,7 @@ class RoadmapSummary(BaseModel):
     progress: float
     estimated_hours: float
     created_at: datetime
+    change_note: str | None = None
 
 
 class TaskStatusPatch(BaseModel):

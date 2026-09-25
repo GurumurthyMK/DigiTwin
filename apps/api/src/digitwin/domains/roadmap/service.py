@@ -86,6 +86,7 @@ def _detail(roadmap: Roadmap, db: Session) -> RoadmapDetail:
                     order=milestone.order,
                     title=milestone.title,
                     description=milestone.description,
+                    rationale=milestone.rationale,
                     status=_rollup(tasks),
                     estimated_hours=round(total_min / 60, 1),
                     progress=pct,
@@ -140,6 +141,7 @@ def _detail(roadmap: Roadmap, db: Session) -> RoadmapDetail:
         estimated_hours=round(total_min / 60, 1),
         phases=phase_details,
         created_at=roadmap.created_at,
+        change_note=roadmap.change_note,
     )
 
 
@@ -193,6 +195,7 @@ def persist_proposal(
                 order=mi + 1,
                 title=milestone.title,
                 description=milestone.description,
+                rationale=milestone.rationale,
                 estimated_hours=round(
                     sum(t.estimated_minutes for t in milestone.tasks) / 60, 1
                 ),
@@ -243,6 +246,10 @@ def generate(db: Session, user_id: int) -> RoadmapDetail:
         )
     )
     roadmap = persist_proposal(db, user_id, goal.id, proposal)
+    roadmap.change_note = (
+        f"Generated from your {goal.target_role} goal, "
+        f"{len(skills)} assessed skills and ~{capacity}h/week capacity."
+    )
 
     # Stamp required levels + categories back onto the student's skills so
     # gaps stay visible everywhere (profile, twin evidence, future phases).
@@ -256,6 +263,13 @@ def generate(db: Session, user_id: int) -> RoadmapDetail:
                 skill.required_level = target.required
         db.commit()
 
+    # Goal milestones mirror the fresh phases; goal progress can never
+    # disagree with the roadmap it mirrors.
+    from digitwin.domains.goals import service as goals_service
+
+    goals_service.sync_goal_milestones(db, user_id, goal.id, roadmap.id)
+    db.commit()
+
     snapshot = twin_service.record_snapshot(
         db, user_id, reason="roadmap_generated", extra={"roadmap_id": roadmap.id}
     )
@@ -268,7 +282,18 @@ def generate(db: Session, user_id: int) -> RoadmapDetail:
         link="/roadmap",
         dedupe_key=f"roadmap-generated:{snapshot.id}",
     )
-    return _detail(roadmap, db)
+    from digitwin.domains.ai import service as ai_service
+
+    detail = _detail(roadmap, db)
+    ai_service.maybe_add_insight(
+        db,
+        user_id,
+        "pace",
+        f"Roadmap needs ~{detail.estimated_hours}h over {goal.timeline_months} months",
+        "Pace was computed from your availability against a placeholder effort model — study plans record what actually happens.",
+        {"roadmap_id": roadmap.id, "timeline_months": goal.timeline_months},
+    )
+    return detail
 
 
 def get_current(db: Session, user_id: int) -> RoadmapDetail:
@@ -302,6 +327,7 @@ def list_roadmaps(db: Session, user_id: int) -> list[RoadmapSummary]:
                 progress=detail.progress,
                 estimated_hours=detail.estimated_hours,
                 created_at=row.created_at,
+                change_note=row.change_note,
             )
         )
     return summaries
@@ -477,6 +503,10 @@ def apply_adaptations(
         phase.estimated_hours = round(phase.estimated_hours + 1.5, 1)
         applied += 1
     if applied:
+        roadmap.change_note = (
+            f"Adapted: {applied} reinforcement milestone(s) added "
+            "for prerequisite gaps found in Twin evidence."
+        )
         db.commit()
         # The tree may already be loaded in this session (recommendations
         # walk it); expire so the final read sees the appended milestones.

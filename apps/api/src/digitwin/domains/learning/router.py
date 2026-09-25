@@ -25,6 +25,32 @@ from digitwin.domains.learning.service import (
 
 tutors_router = APIRouter(prefix="/tutors", tags=["tutors"])
 classes_router = APIRouter(prefix="/classes", tags=["classes"])
+resources_router = APIRouter(prefix="/learning", tags=["learning"])
+
+
+@resources_router.get("/resources")
+def list_learning_resources(
+    skill: str | None = Query(default=None, max_length=120),
+    task_id: int | None = Query(default=None),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    del user
+    rows = service.list_resources(db, skill, task_id)
+    return [
+        {
+            "id": r.id,
+            "title": r.title,
+            "kind": r.kind,
+            "source": r.source,
+            "url": r.url,
+            "minutes": r.minutes,
+            "skills": list(r.skills or []),
+            "difficulty": r.difficulty,
+            "note": r.note,
+        }
+        for r in rows
+    ]
 
 
 @tutors_router.get("", response_model=list[TutorPublic])
