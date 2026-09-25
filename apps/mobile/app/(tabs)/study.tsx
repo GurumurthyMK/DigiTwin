@@ -15,7 +15,7 @@ import { Enter } from '@/components/motion/entrance';
 import { useToast } from '@/components/ui/toast';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
-import type { AssistResult, Consistency, StudyPlan, StudyResource, StudySessionItem } from '@/lib/study-types';
+import type { AssistResult, Consistency, StudyPlan, StudySessionItem } from '@/lib/study-types';
 import { colors, spacing } from '@/constants/tokens';
 
 const PLAN_KEY = ['study-current'];
@@ -185,14 +185,16 @@ function SessionSheet({ session, onAction, busy }: { session: StudySessionItem; 
   const [actual, setActual] = useState(String(session.minutes_planned));
   const [skipReason, setSkipReason] = useState('');
   const [moveDate, setMoveDate] = useState('');
-  const resources = useQuery({
-    queryKey: ['study-resources', session.skill_name],
-    queryFn: () => api.get<StudyResource[]>(`/api/v1/study/resources${session.skill_name ? `?skill=${encodeURIComponent(session.skill_name)}` : ''}`, token),
+  const done = session.derived_state === 'done';
+  // Full detail carries DB-linked resources for this task's skills.
+  const detail = useQuery({
+    queryKey: ['study-session', session.id],
+    queryFn: () => api.get<StudySessionItem>(`/api/v1/study/sessions/${session.id}`, token),
   });
+  const resources = detail.data?.resources ?? [];
   const explain = useMutation({
     mutationFn: () => api.post<AssistResult>('/api/v1/study/assist', { action: 'explain_task', task_id: session.roadmap_task_id }, token),
   });
-  const done = session.derived_state === 'done';
   const nextWeek = new Date();
   nextWeek.setDate(nextWeek.getDate() + 1);
   const fallbackDate = `${nextWeek.getFullYear()}-${String(nextWeek.getMonth() + 1).padStart(2, '0')}-${String(nextWeek.getDate()).padStart(2, '0')}`;
@@ -208,10 +210,14 @@ function SessionSheet({ session, onAction, busy }: { session: StudySessionItem; 
           <Text style={styles.explainBody}>{explain.data.body}</Text>
         </View>
       ) : null}
-      <Text style={styles.fieldLabel}>Resources</Text>
-      {resources.data?.map((r) => (
-        <Text key={r.url} style={styles.resource}>· {r.title} ({r.kind} · {r.minutes} min)</Text>
+      <Text style={styles.fieldLabel}>Resources · linked to this task</Text>
+      {detail.isLoading && <Text style={styles.resource}>Loading…</Text>}
+      {resources.map((r, i) => (
+        <Text key={r.url ?? `${r.title}-${i}`} style={styles.resource}>· {r.title} ({r.kind} · {r.minutes} min)</Text>
       ))}
+      {!detail.isLoading && resources.length === 0 && (
+        <Text style={styles.resource}>No linked resources yet.</Text>
+      )}
       {!done && (
         <View style={styles.actions}>
           <Text style={styles.fieldLabel}>Actual minutes</Text>

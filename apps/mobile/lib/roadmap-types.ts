@@ -18,6 +18,7 @@ export interface RoadmapMilestone {
   order: number;
   title: string;
   description: string | null;
+  rationale: string | null;
   status: string;
   estimated_hours: number;
   progress: number;

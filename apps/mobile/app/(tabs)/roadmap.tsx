@@ -191,6 +191,7 @@ function PhaseCard({ phase }: { phase: RoadmapDetail['phases'][number] }) {
               </Pressable>
               {open && (
                 <View style={styles.tasks}>
+                  {m.rationale ? <Text style={styles.milestoneWhy}>Why here: {m.rationale}</Text> : null}
                   {m.tasks.map((t) => <TaskRow key={t.id} task={t} />)}
                 </View>
               )}
@@ -313,6 +314,7 @@ const styles = StyleSheet.create({
   milestoneHead: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 },
   milestoneBody: { flex: 1 },
   milestoneTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '500' },
+  milestoneWhy: { color: '#B9B0FF', fontSize: 12, lineHeight: 17, marginBottom: 6 },
   milestoneMeta: { color: colors.faint, fontSize: 12, marginTop: 1 },
   rotated: { transform: [{ rotate: '180deg' }] },
   tasks: { paddingHorizontal: 6, paddingBottom: 6, gap: 2 },
