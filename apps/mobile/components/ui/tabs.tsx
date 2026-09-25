@@ -34,8 +34,6 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-export const Tabs = SegmentedControl<string>;
-
 const styles = StyleSheet.create({
   base: {
     flexDirection: 'row',

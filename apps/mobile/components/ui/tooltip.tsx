@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/constants/tokens';
+import { colors, radius } from '@/constants/tokens';
 
 /** Tap-to-reveal helper text. Long-press equivalent for sighted touch users; content also available inline for AT via accessibilityHint. */
 export function Tooltip({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
@@ -37,7 +37,3 @@ const styles = StyleSheet.create({
   },
   text: { color: colors.ink, fontSize: 12, lineHeight: 17 },
 });
-
-export function Spacer({ h = spacing.lg }: { h?: number }) {
-  return <View style={{ height: h }} />;
-}
