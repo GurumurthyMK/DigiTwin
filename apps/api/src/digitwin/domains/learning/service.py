@@ -1,7 +1,9 @@
 """Tutor and class application logic: discovery, requests, enrollment."""
 
 from datetime import datetime
+from typing import Protocol
 
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import desc, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -342,3 +344,95 @@ def my_enrollments(db: Session, user_id: int) -> list[EnrollmentPublic]:
             )
         )
     return out
+
+
+class ResourceImport(BaseModel):
+    """Validated shape every ingestion provider must produce."""
+
+    title: str = Field(min_length=1, max_length=300)
+    kind: str = Field(pattern="^(video|reading|practice|docs|course)$")
+    source: str = Field(min_length=1, max_length=120)
+    url: str | None = Field(default=None, max_length=500)
+    minutes: int = Field(ge=1, le=480)
+    skills: list[str] = Field(min_length=1, max_length=5)
+    difficulty: str = Field(
+        default="all", pattern="^(beginner|intermediate|advanced|all)$"
+    )
+    note: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("skills")
+    @classmethod
+    def _clean_skills(cls, values: list[str]) -> list[str]:
+        cleaned = [v.strip() for v in values if v.strip()]
+        if not cleaned:
+            raise ValueError("at least one skill is required")
+        return cleaned
+
+
+class ResourceProvider(Protocol):
+    """Ingestion sources implement fetch(); import_resources validates."""
+
+    name: str
+
+    def fetch(self) -> list[dict]: ...
+
+
+class CuratedProvider:
+    """The built-in catalog, exposed as a provider like any other."""
+
+    name = "curated"
+
+    def fetch(self) -> list[dict]:
+        from digitwin.domains.study.resources import CATALOG
+
+        return [
+            {
+                "title": item.title,
+                "kind": item.kind
+                if item.kind in ("video", "reading", "practice", "docs")
+                else "reading",
+                "source": "curated",
+                "url": item.url,
+                "minutes": item.minutes,
+                "skills": [item.skill],
+                "difficulty": "all",
+                "note": item.note,
+            }
+            for item in CATALOG
+        ]
+
+
+def import_resources(db: Session, provider: ResourceProvider) -> dict:
+    """Validate every record, upsert by (title, url), report the outcome.
+
+    Invalid records are collected, never persisted — a dirty provider
+    cannot corrupt the catalog.
+    """
+    added = updated = 0
+    errors: list[str] = []
+    for index, raw in enumerate(provider.fetch()):
+        try:
+            record = ResourceImport.model_validate(raw)
+        except Exception as e:  # noqa: BLE001 — provider data is untrusted
+            errors.append(f"row {index}: {e}")
+            continue
+        existing = db.scalar(
+            select(LearningResource).where(
+                LearningResource.title == record.title,
+                LearningResource.url == record.url,
+            )
+        )
+        if existing is None:
+            db.add(LearningResource(**record.model_dump()))
+            added += 1
+        else:
+            for key, value in record.model_dump().items():
+                setattr(existing, key, value)
+            updated += 1
+    db.commit()
+    return {
+        "provider": provider.name,
+        "added": added,
+        "updated": updated,
+        "errors": errors,
+    }

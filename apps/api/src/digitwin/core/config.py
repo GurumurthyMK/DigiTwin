@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     seed_on_startup: bool = True
     rate_limit_auth_per_minute: int = 30
     sentry_dsn: str = ""
+    ai_provider: str = "disabled"  # disabled | openai_compatible
+    ai_base_url: str = ""
+    ai_api_key: str = ""
+    ai_model: str = ""
+    ai_timeout_s: int = 20
+    push_webhook_url: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:

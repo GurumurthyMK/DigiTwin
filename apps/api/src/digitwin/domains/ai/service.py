@@ -1,5 +1,6 @@
 """AI application logic: cross-cutting explanations, conversations, insights."""
 
+import logging
 from datetime import UTC, date, datetime
 
 from sqlalchemy import desc, select
@@ -12,6 +13,8 @@ from digitwin.domains.skills.models import Skill
 from digitwin.domains.study import assist as study_assist
 from digitwin.domains.study import service as study_service
 
+logger = logging.getLogger("digitwin")
+
 ACTION_LABELS = {
     "explain_plan": "Explain today",
     "explain_task": "Explain a task",
@@ -22,6 +25,7 @@ ACTION_LABELS = {
     "why_milestone": "Why this milestone",
     "catch_up": "Catch up after missing",
     "opportunity_fit": "How this opportunity fits",
+    "focus_now": "What to focus on",
 }
 
 
@@ -126,6 +130,74 @@ def why_milestone(db: Session, user_id: int, milestone_id: int) -> dict:
         + (f" It works {', '.join(skill_names)}." if skill_names else ""),
         gaps or ["No open gaps in its skills — this milestone consolidates."],
     )
+
+
+def focus_now(db: Session, user_id: int, today: date) -> dict:
+    """The single next action: today's first remaining session, else the
+    next incomplete roadmap task, with the reason it leads."""
+    sessions = _today_remaining(db, user_id, today)
+    if sessions:
+        first, task_title, _skill = sessions[0]
+        return _assistant_dict(
+            f"Start with “{task_title}” ({first.minutes_planned} min)",
+            "It leads today's plan in dependency order — finishing it unlocks what follows and feeds the Twin fresh evidence.",
+            [
+                f"Then: {len(sessions) - 1} more today"
+                if len(sessions) > 1
+                else "Then: today is clear"
+            ],
+        )
+    from digitwin.domains.roadmap import service as roadmap_service
+    from digitwin.domains.roadmap.service import RoadmapNotFoundError
+
+    try:
+        detail = roadmap_service.get_current(db, user_id)
+    except RoadmapNotFoundError:
+        return _assistant_dict(
+            "No focus target yet",
+            "Generate a roadmap first — focus needs a trajectory to point at.",
+        )
+    for phase in detail.phases:
+        for milestone in phase.milestones:
+            for task in milestone.tasks:
+                if task.status in ("pending", "in_progress"):
+                    return _assistant_dict(
+                        f"Next up: “{task.title}”",
+                        f"First unfinished task in {phase.title} → {milestone.title} ({task.estimated_minutes} min). Plan a week to schedule it against your time.",
+                        [f"Skill: {task.skill_name or 'general'}"]
+                        + (
+                            [f"After: {', '.join(task.depends_on_keys)}"]
+                            if task.depends_on_keys
+                            else []
+                        ),
+                    )
+    return _assistant_dict(
+        "Everything is done",
+        "Every roadmap task is finished or skipped. Generate a fresh roadmap to set the next trajectory.",
+    )
+
+
+def _today_remaining(db: Session, user_id: int, today: date) -> list:
+    from digitwin.domains.study.models import StudySession
+
+    rows = list(
+        db.scalars(
+            select(StudySession)
+            .where(StudySession.user_id == user_id)
+            .where(StudySession.scheduled_date == today)
+            .where(StudySession.status.in_(("planned", "in_progress")))
+            .order_by(StudySession.order)
+        )
+    )
+    from digitwin.domains.roadmap.models import RoadmapTask
+
+    out = []
+    for s in rows:
+        task = db.get(RoadmapTask, s.roadmap_task_id)
+        out.append(
+            (s, task.title if task else "task", task.skill_name if task else None)
+        )
+    return out
 
 
 def catch_up(db: Session, user_id: int, today: date) -> dict:
@@ -236,6 +308,8 @@ def run_action(
         return why_milestone(db, user_id, int(params["milestone_id"]))
     if action == "catch_up":
         return catch_up(db, user_id, today)
+    if action == "focus_now":
+        return focus_now(db, user_id, today)
     if action == "opportunity_fit":
         if params.get("opportunity_id") is None:
             return _assistant_dict(
@@ -313,12 +387,28 @@ def post_message(
     db.add(AIMessage(conversation_id=row.id, role="user", title=label))
     db.flush()
     result = run_action(db, user_id, action, params, today)
+    body = result.get("body", "")
+    try:
+        from digitwin.domains.ai.provider import draft_text
+
+        if body:
+            polished = draft_text(
+                "You restate a DigiTwin assistant answer in the same meaning, "
+                'shorter and warmer. Reply with JSON: {"text": "<restated body>"}. '
+                "Never add facts, numbers, or promises.",
+                f"Title: {result['title']}. Body: {body}",
+                max_chars=600,
+            )
+            if polished:
+                body = polished
+    except Exception as e:  # noqa: BLE001 — polish must never break answers
+        logger.info("ai polish skipped", extra={"reason": str(e)[:120]})
     db.add(
         AIMessage(
             conversation_id=row.id,
             role="assistant",
             title=result["title"],
-            body=result.get("body", ""),
+            body=body,
             bullets=result.get("bullets", []),
             action=action,
         )
@@ -350,8 +440,27 @@ def maybe_add_insight(
     )
     if existing is not None:
         return None
+    narrative = None
+    try:
+        from digitwin.domains.ai.provider import draft_text
+
+        narrative = draft_text(
+            "You phrase one-sentence DigiTwin insights from stated facts. "
+            'Reply with JSON: {"text": "<single sentence, plain words>"}.',
+            f"Title: {title}. Facts: {body}",
+            max_chars=220,
+        )
+    except Exception:  # noqa: BLE001 — drafting must never break insights
+        narrative = None
     row = AIInsight(
-        user_id=user_id, kind=kind, title=title, body=body, evidence=evidence or {}
+        user_id=user_id,
+        kind=kind,
+        title=title,
+        body=body,
+        evidence={
+            **(evidence or {}),
+            **({"narrative": narrative} if narrative else {}),
+        },
     )
     db.add(row)
     db.commit()
