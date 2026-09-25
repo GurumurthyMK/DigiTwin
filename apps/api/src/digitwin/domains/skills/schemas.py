@@ -13,3 +13,6 @@ class SkillPublic(SkillPayload):
 
     id: int
     source: str
+    category: str | None = None
+    required_level: int | None = None
+    gap: int | None = None  # required - confidence; None until generation assigns a target

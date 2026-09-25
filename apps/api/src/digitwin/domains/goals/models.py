@@ -19,6 +19,8 @@ class Goal(Base):
     domain: Mapped[str | None] = mapped_column(String(200), default=None)
     outcome: Mapped[str | None] = mapped_column(String(500), default=None)
     timeline_months: Mapped[int] = mapped_column(Integer)
+    priority: Mapped[str] = mapped_column(String(20), default="high")  # low | medium | high
+    status: Mapped[str] = mapped_column(String(20), default="active")  # active | paused | completed
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
