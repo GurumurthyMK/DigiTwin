@@ -29,7 +29,9 @@ PASSWORD = "digitwin-demo-2026"
 
 def main() -> None:
     if os.getenv("ENV", "development") == "production" and "--force" not in sys.argv:
-        raise SystemExit("Refusing to seed demo credentials in production (pass --force to override).")
+        raise SystemExit(
+            "Refusing to seed demo credentials in production (pass --force to override)."
+        )
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:

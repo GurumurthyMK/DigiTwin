@@ -91,8 +91,9 @@ async def lifespan(app: FastAPI):
         # Deploys and compose: Alembic owns the schema, then seeds run.
         from pathlib import Path
 
-        from alembic import command
         from alembic.config import Config
+
+        from alembic import command
 
         cfg = Config(str(Path(__file__).resolve().parents[2] / "alembic.ini"))
         command.upgrade(cfg, "head")

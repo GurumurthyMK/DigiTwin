@@ -1,7 +1,6 @@
 """Critical user journeys end-to-end plus authorization/validation gaps."""
 
-from datetime import datetime, timedelta
-from datetime import UTC
+from datetime import UTC, datetime, timedelta
 
 EMAIL = "journey@example.com"
 PASSWORD = "journey-2026"
@@ -47,10 +46,15 @@ def register(client, email=EMAIL):
 def test_full_student_journey(client):
     """Register → twin → roadmap → plan → evidence → opportunities → human help."""
     headers = register(client)
-    assert client.get("/api/v1/onboarding/status", headers=headers).json()["completed"] is False
+    assert (
+        client.get("/api/v1/onboarding/status", headers=headers).json()["completed"]
+        is False
+    )
 
     assert (
-        client.post("/api/v1/onboarding/complete", json=PAYLOAD, headers=headers).status_code
+        client.post(
+            "/api/v1/onboarding/complete", json=PAYLOAD, headers=headers
+        ).status_code
         == 201
     )
     twin = client.get("/api/v1/twin", headers=headers).json()
@@ -62,11 +66,13 @@ def test_full_student_journey(client):
     plan = client.post("/api/v1/study/plans/generate", json={}, headers=headers).json()
     assert plan["total_minutes"] > 0
     first = next(s for d in plan["days"] for s in d["sessions"])
-    before = next(
-        s for s in twin["skills"] if s["name"] == first["skill_name"]
-    )["confidence"]
+    before = next(s for s in twin["skills"] if s["name"] == first["skill_name"])[
+        "confidence"
+    ]
     assert (
-        client.post(f"/api/v1/study/sessions/{first['id']}/complete", json={}, headers=headers).status_code
+        client.post(
+            f"/api/v1/study/sessions/{first['id']}/complete", json={}, headers=headers
+        ).status_code
         == 200
     )
     after_twin = client.get("/api/v1/twin", headers=headers).json()
@@ -74,17 +80,24 @@ def test_full_student_journey(client):
         "confidence"
     ]
     assert after >= before
-    assert client.get("/api/v1/roadmaps/current", headers=headers).json()["progress"] > 0
+    assert (
+        client.get("/api/v1/roadmaps/current", headers=headers).json()["progress"] > 0
+    )
 
     opps = client.get("/api/v1/opportunities", headers=headers).json()
     assert opps
-    assert client.post(f"/api/v1/opportunities/{opps[0]['id']}/save", headers=headers).status_code == 204
+    assert (
+        client.post(
+            f"/api/v1/opportunities/{opps[0]['id']}/save", headers=headers
+        ).status_code
+        == 204
+    )
 
     digest = client.post("/api/v1/notifications/digest", headers=headers).json()
     assert isinstance(digest, list)
-    assert client.get("/api/v1/notifications/unread-count", headers=headers).json()["unread"] >= len(
-        digest
-    )
+    assert client.get("/api/v1/notifications/unread-count", headers=headers).json()[
+        "unread"
+    ] >= len(digest)
 
     tutors = client.get("/api/v1/tutors", headers=headers).json()
     assert tutors
@@ -98,7 +111,9 @@ def test_full_student_journey(client):
 
     classes = client.get("/api/v1/classes", headers=headers).json()
     assert classes
-    enrolled = client.post(f"/api/v1/classes/{classes[0]['id']}/enroll", headers=headers)
+    enrolled = client.post(
+        f"/api/v1/classes/{classes[0]['id']}/enroll", headers=headers
+    )
     assert enrolled.status_code == 201
     assert enrolled.json()["status"] in ("enrolled", "waitlisted")
 
@@ -113,18 +128,41 @@ def test_tutor_session_cancel_is_owner_scoped(client):
         json={"subject": tutor["subjects"][0], "scheduled_at": future},
         headers=owner,
     ).json()
-    assert client.delete(f"/api/v1/tutors/sessions/{booked['id']}", headers=other).status_code == 404
-    assert client.delete(f"/api/v1/tutors/sessions/{booked['id']}", headers=owner).status_code == 204
+    assert (
+        client.delete(
+            f"/api/v1/tutors/sessions/{booked['id']}", headers=other
+        ).status_code
+        == 404
+    )
+    assert (
+        client.delete(
+            f"/api/v1/tutors/sessions/{booked['id']}", headers=owner
+        ).status_code
+        == 204
+    )
 
 
 def test_class_leave_is_owner_scoped(client):
     owner = register(client, "leaver@example.com")
     other = register(client, "stranger@example.com")
     klass = client.get("/api/v1/classes", headers=owner).json()[0]
-    assert client.post(f"/api/v1/classes/{klass['id']}/enroll", headers=owner).status_code == 201
+    assert (
+        client.post(f"/api/v1/classes/{klass['id']}/enroll", headers=owner).status_code
+        == 201
+    )
     # Stranger has nothing to leave.
-    assert client.delete(f"/api/v1/classes/{klass['id']}/enroll", headers=other).status_code == 404
-    assert client.delete(f"/api/v1/classes/{klass['id']}/enroll", headers=owner).status_code == 204
+    assert (
+        client.delete(
+            f"/api/v1/classes/{klass['id']}/enroll", headers=other
+        ).status_code
+        == 404
+    )
+    assert (
+        client.delete(
+            f"/api/v1/classes/{klass['id']}/enroll", headers=owner
+        ).status_code
+        == 204
+    )
 
 
 def test_onboarding_rejects_out_of_range_values(client):
@@ -149,7 +187,9 @@ def test_onboarding_rejects_out_of_range_values(client):
 def test_study_guards_invalid_transitions(client):
     headers = register(client, "guards@example.com")
     assert (
-        client.post("/api/v1/onboarding/complete", json=PAYLOAD, headers=headers).status_code
+        client.post(
+            "/api/v1/onboarding/complete", json=PAYLOAD, headers=headers
+        ).status_code
         == 201
     )
     client.post("/api/v1/roadmaps/generate", headers=headers)
@@ -157,11 +197,17 @@ def test_study_guards_invalid_transitions(client):
     first = next(s for d in plan["days"] for s in d["sessions"])
     past = {"to_date": "2020-01-01"}
     assert (
-        client.post(f"/api/v1/study/sessions/{first['id']}/reschedule", json=past, headers=headers).status_code
+        client.post(
+            f"/api/v1/study/sessions/{first['id']}/reschedule",
+            json=past,
+            headers=headers,
+        ).status_code
         == 409
     )
     assert (
-        client.post("/api/v1/study/assist", json={"action": "teleport"}, headers=headers).status_code
+        client.post(
+            "/api/v1/study/assist", json={"action": "teleport"}, headers=headers
+        ).status_code
         == 422
     )
     assert (
