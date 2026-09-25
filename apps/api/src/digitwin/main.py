@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from digitwin.core.config import settings
 from digitwin.core.middleware import (
@@ -144,7 +145,7 @@ def create_app() -> FastAPI:
             with engine.connect() as conn:
                 conn.execute(text("SELECT 1"))
             db = "up"
-        except Exception:
+        except SQLAlchemyError:
             db = "down"
         return {
             "ok": db == "up",

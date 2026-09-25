@@ -310,7 +310,10 @@ def test_roadmap_read_is_query_bounded():
     session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     db = session_factory()
     user = register(
-        db, RegisterRequest(email="perf@example.com", password="perf-perf-2026", name="Perf")
+        db,
+        RegisterRequest(
+            email="perf@example.com", password="perf-perf-2026", name="Perf"
+        ),
     ).user
     onboarding_service.complete(
         db,

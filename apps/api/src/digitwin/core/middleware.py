@@ -63,7 +63,11 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
             raise
         latency_ms = (time.perf_counter() - start) * 1000
         response.headers["x-request-id"] = request_id
-        route = request.scope.get("route").path if request.scope.get("route") else request.url.path
+        route = (
+            request.scope.get("route").path
+            if request.scope.get("route")
+            else request.url.path
+        )
         metrics.record(route, response.status_code, latency_ms)
         logger.info(
             "request",

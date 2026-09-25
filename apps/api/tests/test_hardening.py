@@ -53,7 +53,7 @@ def test_health_reports_shape(client):
 
 
 def test_production_refuses_default_secret(monkeypatch):
-    import digitwin.main as main
+    from digitwin import main
 
     class FakeSettings:
         env = "production"
@@ -61,6 +61,5 @@ def test_production_refuses_default_secret(monkeypatch):
         seed_on_startup = False
 
     monkeypatch.setattr(main, "settings", FakeSettings())
-    with pytest.raises(RuntimeError, match="JWT_SECRET"):
-        with TestClient(main.app):
-            pass
+    with pytest.raises(RuntimeError, match="JWT_SECRET"), TestClient(main.app):
+        pass
