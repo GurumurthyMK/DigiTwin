@@ -1,9 +1,25 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, Bell, CalendarDays, Search, Sparkles, Wand2 } from 'lucide-react';
 import { primaryNav } from '@/lib/nav';
 import { Modal } from '@/components/ui/modal';
+
+interface Action {
+  label: string;
+  hint: string;
+  icon: typeof Search;
+  href: string;
+}
+
+const ACTIONS: Action[] = [
+  { label: "Open today's plan", hint: 'study · today', icon: CalendarDays, href: '/study?view=today' },
+  { label: 'Review the week', hint: 'study · week', icon: CalendarDays, href: '/study?view=week' },
+  { label: 'Ask the assistant', hint: 'ai workspace', icon: Sparkles, href: '/ai' },
+  { label: 'Check notifications', hint: 'inbox', icon: Bell, href: '/notifications' },
+  { label: 'Review adaptations', hint: 'roadmap', icon: Wand2, href: '/roadmap' },
+];
 
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const [query, setQuery] = useState('');
@@ -23,11 +39,13 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     if (!open) setQuery('');
   }, [open ]);
 
-  const results = primaryNav.filter((n) => n.label.toLowerCase().includes(query.toLowerCase()));
+  const q = query.toLowerCase();
+  const sections = primaryNav.filter((n) => n.label.toLowerCase().includes(q));
+  const actions = ACTIONS.filter((a) => `${a.label} ${a.hint}`.toLowerCase().includes(q));
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Jump to" description="Structural placeholder — real search and AI actions arrive in later phases.">
-      <CommandBody query={query} setQuery={setQuery} results={results} onNavigate={() => onOpenChange(false)} />
+    <Modal open={open} onOpenChange={onOpenChange} title="Jump to" description="Sections and quick actions. ⌘K anywhere.">
+      <CommandBody query={query} setQuery={setQuery} sections={sections} actions={actions} onNavigate={() => onOpenChange(false)} />
     </Modal>
   );
 }
@@ -35,14 +53,21 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
 function CommandBody({
   query,
   setQuery,
-  results,
+  sections,
+  actions,
   onNavigate,
 }: {
   query: string;
   setQuery: (v: string) => void;
-  results: typeof primaryNav;
+  sections: typeof primaryNav;
+  actions: Action[];
   onNavigate: () => void;
 }) {
+  const router = useRouter();
+  function go(href: string) {
+    onNavigate();
+    router.push(href);
+  }
   return (
     <div>
       <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3">
@@ -51,27 +76,48 @@ function CommandBody({
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Type a section name…"
-          aria-label="Search sections"
+          placeholder="Type a section or action…"
+          aria-label="Search sections and actions"
           className="h-10 w-full bg-transparent text-sm text-white placeholder:text-[#5F6879] focus:outline-none"
         />
       </div>
-      <ul className="mt-2 max-h-64 overflow-y-auto" role="listbox" aria-label="Sections">
-        {results.map((r) => (
+      {actions.length > 0 && (
+        <>
+          <p className="mb-1 mt-3 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5F6879]">Actions</p>
+          <ul className="max-h-48 overflow-y-auto" role="listbox" aria-label="Actions">
+            {actions.map((a) => (
+              <li key={a.label}>
+                <button
+                  type="button"
+                  onClick={() => go(a.href)}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-[#F2F4F8] hover:bg-white/[0.06]"
+                >
+                  <a.icon className="size-4 text-[#42D9FF]" aria-hidden />
+                  <span className="flex-1">{a.label}</span>
+                  <span className="text-xs text-[#5F6879]">{a.hint}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="mb-1 mt-3 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5F6879]">Sections</p>
+      <ul className="max-h-56 overflow-y-auto" role="listbox" aria-label="Sections">
+        {sections.map((r) => (
           <li key={r.href}>
-            <a
-              href={r.href}
-              onClick={onNavigate}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-[#F2F4F8] hover:bg-white/[0.06]"
+            <button
+              type="button"
+              onClick={() => go(r.href)}
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-[#F2F4F8] hover:bg-white/[0.06]"
             >
               <r.icon className="size-4 text-[#9AA3B2]" aria-hidden />
               <span className="flex-1">{r.label}</span>
               <ArrowRight className="size-3.5 text-[#5F6879]" aria-hidden />
-            </a>
+            </button>
           </li>
         ))}
-        {results.length === 0 && (
-          <li className="px-3 py-6 text-center text-[13px] text-[#5F6879]">No sections match “{query}”.</li>
+        {sections.length === 0 && actions.length === 0 && (
+          <li className="px-3 py-6 text-center text-[13px] text-[#5F6879]">Nothing matches “{query}”.</li>
         )}
       </ul>
     </div>

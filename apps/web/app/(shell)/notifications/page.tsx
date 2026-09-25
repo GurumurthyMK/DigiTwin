@@ -1,6 +1,8 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { SectionHeader } from '@/components/shell/section-header';
 import { PageEnter } from '@/components/motion/entrance';
 import { Badge } from '@/components/ui/badge';
@@ -69,6 +71,11 @@ export default function NotificationsPage() {
                   </div>
                   <p className="mt-1.5 text-[14px] font-semibold text-white">{n.title}</p>
                   {n.body && <p className="mt-1 text-[13px] leading-5 text-[#9AA3B2]">{n.body}</p>}
+                  {n.link && (
+                    <Link href={n.link} className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-[#B9B0FF] hover:text-white">
+                      Open <ArrowRight className="size-3.5" aria-hidden />
+                    </Link>
+                  )}
                 </Card>
               </li>
             ))}

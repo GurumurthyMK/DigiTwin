@@ -2,7 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Bookmark, BookmarkCheck, MapPin } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
@@ -24,6 +25,13 @@ export function DiscoverTab() {
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [focusId, setFocusId] = useState<number | null>(null);
+  const params = useSearchParams();
+
+  // Deep link: /opportunities?focus=<id> (used by notification links).
+  useEffect(() => {
+    const focus = params.get('focus');
+    if (focus && /^\d+$/.test(focus)) setFocusId(Number(focus));
+  }, [params]);
 
   const list = useQuery({
     queryKey: ['opportunities', type, submitted],

@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { SectionHeader } from '@/components/shell/section-header';
 import { Tabs } from '@/components/ui/tabs';
 import { DiscoverTab, SavedTab } from './discover';
@@ -16,7 +17,7 @@ export default function OpportunitiesPage() {
       <Tabs
         defaultValue="discover"
         items={[
-          { value: 'discover', label: 'Discover', content: <DiscoverTab /> },
+          { value: 'discover', label: 'Discover', content: <Suspense fallback={null}><DiscoverTab /></Suspense> },
           { value: 'saved', label: 'Saved', content: <SavedTab /> },
           { value: 'tutors', label: 'Tutors', content: <TutorsTab /> },
           { value: 'classes', label: 'Classes', content: <ClassesTab /> },
