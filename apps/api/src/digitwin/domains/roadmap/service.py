@@ -10,6 +10,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from digitwin.domains.goals.models import Goal
+from digitwin.domains.notifications.service import notify as send_notification
 from digitwin.domains.profile.models import Profile
 from digitwin.domains.roadmap.models import (
     Roadmap,
@@ -271,8 +272,17 @@ def generate(db: Session, user_id: int) -> RoadmapDetail:
                 skill.required_level = target.required
         db.commit()
 
-    twin_service.record_snapshot(
+    snapshot = twin_service.record_snapshot(
         db, user_id, reason="roadmap_generated", extra={"roadmap_id": roadmap.id}
+    )
+    send_notification(
+        db,
+        user_id,
+        "roadmap",
+        f"Roadmap v{roadmap.version} ready",
+        f"{roadmap.title} — open it to see phases, effort and reasoning.",
+        link="/roadmap",
+        dedupe_key=f"roadmap-generated:{snapshot.id}",
     )
     return _detail(roadmap, db)
 
@@ -452,6 +462,8 @@ def apply_adaptations(
         existing = db.scalars(
             select(RoadmapMilestone).where(RoadmapMilestone.phase_id == phase.id)
         ).all()
+        if any(m.title == f"{skill_name} reinforcement" for m in existing):
+            continue  # already applied — adaptations must be idempotent
         order = max([m.order for m in existing], default=0) + 1
         milestone = RoadmapMilestone(
             phase_id=phase.id,
@@ -482,10 +494,19 @@ def apply_adaptations(
         applied += 1
     if applied:
         db.commit()
-        twin_service.record_snapshot(
+        snapshot = twin_service.record_snapshot(
             db,
             user_id,
             reason="roadmap_adapted",
             extra={"roadmap_id": roadmap.id, "applied": applied},
+        )
+        send_notification(
+            db,
+            user_id,
+            "roadmap",
+            "Roadmap adapted",
+            f"{applied} reinforcement(s) added with reasoning attached.",
+            link="/roadmap",
+            dedupe_key=f"roadmap-adapted:{snapshot.id}",
         )
     return _detail(roadmap, db)

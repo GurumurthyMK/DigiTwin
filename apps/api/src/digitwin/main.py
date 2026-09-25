@@ -15,7 +15,21 @@ from digitwin.domains.education.models import (
 from digitwin.domains.goals.models import Goal  # noqa: F401
 from digitwin.domains.identity.models import User  # noqa: F401
 from digitwin.domains.identity.router import router as identity_router
+from digitwin.domains.learning.models import (  # noqa: F401 — registered for create_all
+    Class,
+    Enrollment,
+    Tutor,
+    TutorSession,
+)
+from digitwin.domains.learning.router import classes_router, tutors_router
+from digitwin.domains.notifications.models import Notification  # noqa: F401
+from digitwin.domains.notifications.router import router as notifications_router
 from digitwin.domains.onboarding.router import router as onboarding_router
+from digitwin.domains.opportunities.models import (  # noqa: F401
+    Opportunity,
+    SavedOpportunity,
+)
+from digitwin.domains.opportunities.router import router as opportunities_router
 from digitwin.domains.profile.models import Profile  # noqa: F401
 from digitwin.domains.profile.router import router as profile_router
 from digitwin.domains.reads import education_router, goals_router, skills_router
@@ -42,6 +56,17 @@ async def lifespan(app: FastAPI):
     # Development convenience. Versioned migrations arrive in Phase 7.
     Base.metadata.create_all(bind=engine)
     ensure_columns(engine)
+    from digitwin.db.session import SessionLocal
+    from digitwin.domains.learning.service import seed_learning
+    from digitwin.domains.opportunities.service import seed_catalog
+
+    db = SessionLocal()
+    try:
+        if settings.seed_on_startup:
+            seed_catalog(db)
+            seed_learning(db)
+    finally:
+        db.close()
     yield
 
 
@@ -69,6 +94,10 @@ def create_app() -> FastAPI:
         twin_router,
         roadmap_router,
         study_router,
+        opportunities_router,
+        notifications_router,
+        tutors_router,
+        classes_router,
     ):
         app.include_router(router, prefix="/api/v1")
     return app

@@ -1,5 +1,9 @@
 """Isolated test database (in-memory SQLite) with dependency overrides."""
 
+import os
+
+os.environ["SEED_ON_STARTUP"] = "false"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -9,6 +13,8 @@ from sqlalchemy.pool import StaticPool
 from digitwin import main as app_module
 from digitwin.core import deps
 from digitwin.db.base import Base
+from digitwin.domains.learning.service import seed_learning
+from digitwin.domains.opportunities.service import seed_catalog
 
 
 @pytest.fixture()
@@ -20,6 +26,12 @@ def client():
     )
     TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     Base.metadata.create_all(bind=engine)
+    seeder = TestingSession()
+    try:
+        seed_catalog(seeder)
+        seed_learning(seeder)
+    finally:
+        seeder.close()
 
     def override_db():
         db = TestingSession()

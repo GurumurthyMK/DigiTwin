@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_days: int = 7
     cors_origins: str = "http://localhost:3000,http://localhost:3101"
+    seed_on_startup: bool = True
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -1,0 +1,180 @@
+"""Curated opportunity catalog (deterministic seed, idempotent by org+title).
+
+A production ingestion pipeline replaces this module later without
+changing the match or API contracts. Deadlines are relative to seed
+time so the catalog stays demonstrable; one entry is intentionally
+expired to exercise expiry handling.
+"""
+
+from datetime import date, timedelta
+
+
+def _days(n: int) -> date:
+    return date.today() + timedelta(days=n)
+
+
+CATALOG: tuple[dict, ...] = (
+    {
+        "title": "ML Intern",
+        "type": "internship",
+        "organization": "Northwind Labs",
+        "location": "Remote",
+        "remote": True,
+        "deadline": _days(21),
+        "required_skills": [
+            {"name": "Python", "weight": 3, "minimum": 60},
+            {"name": "Machine Learning", "weight": 3, "minimum": 40},
+            {"name": "SQL", "weight": 2, "minimum": 40},
+            {"name": "Docker", "weight": 1, "minimum": 30},
+        ],
+        "nice_skills": ["Open Source", "MLOps"],
+        "min_year": 2,
+        "description": "Three-month remote internship building evaluation pipelines for small models.",
+        "source": "curated",
+        "source_url": "https://example.com/northwind-ml-intern",
+    },
+    {
+        "title": "Backend Intern",
+        "type": "internship",
+        "organization": "Contoso",
+        "location": "Bengaluru (Hybrid)",
+        "remote": False,
+        "deadline": _days(30),
+        "required_skills": [
+            {"name": "Python", "weight": 3, "minimum": 60},
+            {"name": "SQL", "weight": 2, "minimum": 50},
+            {"name": "APIs", "weight": 2, "minimum": 40},
+            {"name": "Git", "weight": 1, "minimum": 40},
+        ],
+        "nice_skills": ["Backend", "Testing"],
+        "min_year": 2,
+        "description": "Ship CRUD services with senior review; Postgres throughout.",
+        "source": "curated",
+        "source_url": "https://example.com/contoso-backend-intern",
+    },
+    {
+        "title": "Junior Data Analyst",
+        "type": "job",
+        "organization": "Fabrikam Insights",
+        "location": "Remote",
+        "remote": True,
+        "deadline": _days(45),
+        "required_skills": [
+            {"name": "SQL", "weight": 3, "minimum": 60},
+            {"name": "Statistics", "weight": 2, "minimum": 40},
+            {"name": "Visualization", "weight": 2, "minimum": 40},
+        ],
+        "nice_skills": ["Data Science"],
+        "min_year": 3,
+        "description": "Entry-level analytics role: dashboards, experimentation support.",
+        "source": "curated",
+        "source_url": "https://example.com/fabrikam-analyst",
+    },
+    {
+        "title": "AI Build Weekend",
+        "type": "competition",
+        "organization": "Hackerspace Collective",
+        "location": "Delhi (In person)",
+        "remote": False,
+        "deadline": _days(6),
+        "required_skills": [
+            {"name": "Python", "weight": 2, "minimum": 40},
+            {"name": "Machine Learning", "weight": 1, "minimum": 20},
+        ],
+        "nice_skills": ["Open Source", "Backend"],
+        "description": "48-hour team hackathon; judging weights working demos over decks.",
+        "source": "curated",
+        "source_url": "https://example.com/build-weekend",
+    },
+    {
+        "title": "Kaggle Playground Series",
+        "type": "competition",
+        "organization": "Kaggle",
+        "location": "Remote",
+        "remote": True,
+        "deadline": _days(60),
+        "required_skills": [
+            {"name": "Python", "weight": 2, "minimum": 50},
+            {"name": "Statistics", "weight": 2, "minimum": 40},
+        ],
+        "nice_skills": ["Machine Learning"],
+        "description": "Monthly beginner-friendly tabular competition.",
+        "source": "curated",
+        "source_url": "https://example.com/kaggle-playground",
+    },
+    {
+        "title": "Women in Tech Scholarship",
+        "type": "scholarship",
+        "organization": "Merit Foundation",
+        "location": "Remote",
+        "remote": True,
+        "deadline": _days(50),
+        "required_skills": [],
+        "nice_skills": ["Machine Learning", "Open Source"],
+        "description": "Covers certification fees plus a mentorship term.",
+        "source": "curated",
+        "source_url": "https://example.com/merit-scholarship",
+    },
+    {
+        "title": "PyCon Sprint Day",
+        "type": "event",
+        "organization": "PyCon India",
+        "location": "Hyderabad (In person)",
+        "remote": False,
+        "deadline": _days(25),
+        "required_skills": [
+            {"name": "Python", "weight": 2, "minimum": 30},
+            {"name": "Git", "weight": 1, "minimum": 30},
+        ],
+        "nice_skills": ["Open Source"],
+        "description": "Guided open-source contribution sprints for first-timers.",
+        "source": "curated",
+        "source_url": "https://example.com/pycon-sprints",
+    },
+    {
+        "title": "MLOps Study Group",
+        "type": "event",
+        "organization": "Campus AI Club",
+        "location": "Remote",
+        "remote": True,
+        "deadline": None,
+        "required_skills": [],
+        "nice_skills": ["MLOps", "Machine Learning"],
+        "description": "Weekly paper-and-pipeline reading group, all levels.",
+        "source": "curated",
+        "source_url": "https://example.com/mlops-group",
+    },
+    {
+        "title": "Data Engineering Intern (closed)",
+        "type": "internship",
+        "organization": "Adventure Works",
+        "location": "Remote",
+        "remote": True,
+        "deadline": _days(-5),
+        "required_skills": [
+            {"name": "SQL", "weight": 3, "minimum": 60},
+            {"name": "Python", "weight": 2, "minimum": 50},
+        ],
+        "nice_skills": [],
+        "description": "Past deadline — kept to exercise expiry handling.",
+        "source": "curated",
+        "source_url": "https://example.com/adventure-closed",
+    },
+    {
+        "title": "Frontend Intern",
+        "type": "internship",
+        "organization": "Tailspin Traders",
+        "location": "Remote",
+        "remote": True,
+        "deadline": _days(18),
+        "required_skills": [
+            {"name": "JavaScript", "weight": 3, "minimum": 60},
+            {"name": "APIs", "weight": 1, "minimum": 30},
+        ],
+        "nice_skills": ["Frontend"],
+        "min_year": 1,
+        "description": "Low overlap on purpose: shows honest low scores, not flattery.",
+        "source": "curated",
+        "source_url": "https://example.com/tailspin-frontend",
+    },
+)
