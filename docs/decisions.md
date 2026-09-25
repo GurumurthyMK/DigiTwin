@@ -91,3 +91,31 @@ the workspace symlink without extra monorepo plumbing.
 
 The two files must be kept in sync until a shared build-time import
 (e.g. Metro `watchFolders`) is introduced — recommended for Phase 2.
+
+---
+
+## ADR-011 — Stateless JWT Sessions (Phase 2)
+
+Phase 2 authentication uses stateless JWT access tokens (7-day expiry,
+bcrypt-hashed passwords, strict Pydantic validation).
+
+`POST /auth/logout` is an explicit acknowledgement endpoint — the client
+discards the token. No server-side revocation exists yet. A token
+denylist (Redis) and refresh-token rotation arrive with production
+hardening (Phase 7). This keeps identity sufficient for onboarding and
+Twin state without overbuilding auth.
+
+---
+
+## ADR-012 — Postgres First, Pragmatic Test Isolation (Phase 2)
+
+PostgreSQL remains the source of truth (ADR-004) and is the default
+`DATABASE_URL` for the server. Two deliberate compromises:
+
+- Development schema creation uses `create_all` on startup; versioned
+  Alembic migrations arrive in Phase 7.
+- Pytest runs against isolated in-memory SQLite via dependency override,
+  never against Postgres, so tests need no infrastructure.
+
+Portability is protected by using `JSON` columns (not Postgres `ARRAY`)
+and timezone-aware timestamps throughout.

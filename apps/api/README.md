@@ -37,6 +37,13 @@ uv run pytest
 
 Tests run against an isolated in-memory SQLite database — never Postgres.
 
+## Lint & format
+
+```bash
+uvx ruff check src tests
+uvx ruff format --check src tests
+```
+
 ## Seed a demo account
 
 ```bash
