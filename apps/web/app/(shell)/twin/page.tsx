@@ -6,6 +6,9 @@ import { Stagger, StaggerItem } from '@/components/motion/entrance';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardDescription, CardHeader, CardTitle, GlassCard } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { Tabs } from '@/components/ui/tabs';
+import { HistoryTab } from './history-tab';
+import { SkillsTab } from './skills-tab';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useTwin } from '@/components/providers';
@@ -69,6 +72,13 @@ export default function TwinPage() {
         description="Seeded from your onboarding. Every belief below links to the evidence behind it."
         action={<Badge tone="brand"><ShieldCheck className="size-3" aria-hidden /> Explainable</Badge>}
       />
+      <Tabs
+        defaultValue="overview"
+        items={[
+          {
+            value: 'overview',
+            label: 'Overview',
+            content: (
       <Stagger>
         <div className="grid gap-4 lg:grid-cols-3">
           <StaggerItem className="lg:col-span-2">
@@ -184,6 +194,12 @@ export default function TwinPage() {
           </StaggerItem>
         </div>
       </Stagger>
+            ),
+          },
+          { value: 'skills', label: 'Skills & trends', content: <SkillsTab twin={data} /> },
+          { value: 'history', label: 'History & evidence', content: <HistoryTab /> },
+        ]}
+      />
     </div>
   );
 }
