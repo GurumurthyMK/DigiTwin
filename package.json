@@ -1,0 +1,17 @@
+{
+  "name": "digitwin",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "npm@11.19.1",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "web:dev": "npm run dev --workspace=@digitwin/web",
+    "web:build": "npm run build --workspace=@digitwin/web",
+    "web:lint": "npm run lint --workspace=@digitwin/web",
+    "mobile:start": "npm run start --workspace=@digitwin/mobile",
+    "tokens:build": "npm run build --workspace=@digitwin/tokens"
+  }
+}

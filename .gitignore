@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+.expo/
+.eas/
+*.log
+.DS_Store
+.env*.local
+coverage/
+.turbo/
+*.tsbuildinfo

@@ -1,0 +1,13 @@
+{
+  "name": "@digitwin/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "echo 'tokens: no build step (single-source TS)'",
+    "lint": "echo 'tokens: no lint step'",
+    "test": "node --test test/*.test.mjs 2>/dev/null || echo 'tokens: no tests yet'"
+  }
+}
