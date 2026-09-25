@@ -9,9 +9,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Enter } from '@/components/motion/entrance';
-import { insight, opportunities, skills, todayPlan } from '@/constants/placeholders';
+import { useQuery } from '@tanstack/react-query';
+import { insight, skills, todayPlan } from '@/constants/placeholders';
 import { useTwin } from '@/lib/query';
 import { useAuth } from '@/lib/auth-store';
+import { api } from '@/lib/api';
+import type { MatchedOpportunity } from '@/lib/ecosystem-types';
 import { colors, spacing } from '@/constants/tokens';
 
 function GoalHero() {
@@ -122,11 +125,29 @@ export default function Home() {
               </View>
             </Link>
           </View>
-          <Text style={styles.match}>{opportunities[0].match}% · {opportunities[0].title}</Text>
-          <Text style={styles.sub}>{opportunities[0].meta}</Text>
+          <TopMatch />
         </Card>
       </Enter>
     </Screen>
+  );
+}
+
+function TopMatch() {
+  const token = useAuth((s) => s.token);
+  const top = useQuery({
+    queryKey: ['opportunities-top'],
+    queryFn: () => api.get<MatchedOpportunity[]>('/api/v1/opportunities', token),
+    staleTime: 60_000,
+  });
+  const best = top.data?.filter((o) => o.eligible)[0];
+  if (!best) {
+    return <Text style={styles.sub}>Generate matches in Opportunities.</Text>;
+  }
+  return (
+    <View>
+      <Text style={styles.match}>{best.relevance}% · {best.title}</Text>
+      <Text style={styles.sub}>{best.organization} · {best.type}</Text>
+    </View>
   );
 }
 

@@ -1,28 +1,59 @@
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell } from 'lucide-react-native';
 import { Avatar } from '@/components/ui/avatar';
-import { useToast } from '@/components/ui/toast';
+import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import { colors, spacing } from '@/constants/tokens';
 
-/** Persistent top utility bar: wordmark, notifications placeholder, profile entry. */
+/** Persistent top utility bar: wordmark, live notifications, profile entry. */
 export function UtilityBar() {
-  const { notify } = useToast();
   const user = useAuth((s) => s.user);
+  const token = useAuth((s) => s.token);
+  const queryClient = useQueryClient();
+  const router = useRouter();
+
+  // Derived digest on shell mount — deadlines, missed work.
+  useEffect(() => {
+    if (!token) return;
+    api.post('/api/v1/notifications/digest', {}, token)
+      .then(() => {
+        void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+        void queryClient.invalidateQueries({ queryKey: ['unread-count'] });
+      })
+      .catch(() => {});
+  }, [token, queryClient]);
+
+  const count = useQuery({
+    queryKey: ['unread-count'],
+    queryFn: () => api.get<{ unread: number }>('/api/v1/notifications/unread-count', token),
+    enabled: !!token,
+    refetchInterval: 60_000,
+  });
+  const unread = count.data?.unread ?? 0;
+
   return (
     <View style={styles.base}>
       <Text style={styles.wordmark}>DigiTwin</Text>
       <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Notifications"
-          onPress={() => notify({ title: 'No new notifications', description: 'Notification center arrives in Phase 5.', tone: 'info' })}
-          hitSlop={10}
-          style={styles.bell}
-        >
-          <Bell size={18} color={colors.muted} />
-        </Pressable>
+        <View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+            onPress={() => router.push('/notifications')}
+            hitSlop={10}
+            style={styles.bell}
+          >
+            <Bell size={18} color={colors.muted} />
+          </Pressable>
+          {unread > 0 && (
+            <View style={styles.dot} pointerEvents="none">
+              <Text style={styles.dotText}>{unread > 9 ? '9+' : unread}</Text>
+            </View>
+          )}
+        </View>
         <Link href="/profile" asChild>
           <Pressable accessibilityRole="button" accessibilityLabel="Open profile">
             <Avatar name={user?.display_name ?? 'Student'} size={32} />
@@ -38,4 +69,6 @@ const styles = StyleSheet.create({
   wordmark: { color: colors.ink, fontSize: 16, fontWeight: '700' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   bell: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: colors.borderDefault },
+  dot: { position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  dotText: { color: '#fff', fontSize: 9, fontWeight: '700' },
 });
