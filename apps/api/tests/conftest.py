@@ -3,6 +3,7 @@
 import os
 
 os.environ["SEED_ON_STARTUP"] = "false"
+os.environ["RATE_LIMIT_AUTH_PER_MINUTE"] = "10000"
 
 import pytest
 from fastapi.testclient import TestClient

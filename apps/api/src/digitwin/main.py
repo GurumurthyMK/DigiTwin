@@ -1,11 +1,20 @@
-"""FastAPI application factory + development server entrypoint."""
+"""FastAPI application factory + production entrypoint."""
 
+import logging
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from digitwin.core.config import settings
+from digitwin.core.middleware import (
+    AuthRateLimitMiddleware,
+    ObservabilityMiddleware,
+    metrics,
+)
 from digitwin.db.base import Base
 from digitwin.db.migrations import ensure_columns
 from digitwin.db.session import engine
@@ -51,9 +60,31 @@ from digitwin.domains.study.router import router as study_router
 from digitwin.domains.twin.models import Twin, TwinSignal, TwinSnapshot  # noqa: F401
 from digitwin.domains.twin.router import router as twin_router
 
+DEV_JWT_SECRET = "dev-only-secret-change-in-production"
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='{"time":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":"%(message)s"}',
+)
+logger = logging.getLogger("digitwin")
+
+if settings.sentry_dsn:
+    try:
+        import sentry_sdk
+
+        sentry_sdk.init(dsn=settings.sentry_dsn, environment=settings.env)
+        logger.info("sentry enabled")
+    except ImportError:
+        logger.warning("SENTRY_DSN set but sentry_sdk is not installed")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if settings.env == "production" and settings.jwt_secret == DEV_JWT_SECRET:
+        raise RuntimeError(
+            "Refusing to boot production with the default JWT secret. "
+            "Set JWT_SECRET to a generated value."
+        )
     # Development convenience. Versioned migrations arrive in Phase 7.
     Base.metadata.create_all(bind=engine)
     ensure_columns(engine)
@@ -72,7 +103,12 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title=settings.app_name, lifespan=lifespan)
+    app = FastAPI(
+        title=settings.app_name,
+        lifespan=lifespan,
+        docs_url="/docs" if settings.env != "production" else None,
+        redoc_url=None,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -80,10 +116,46 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(
+        AuthRateLimitMiddleware,
+        requests_per_minute=settings.rate_limit_auth_per_minute,
+    )
+    # Added last so request IDs, logs and metrics wrap every layer above.
+    app.add_middleware(ObservabilityMiddleware)
+
+    @app.exception_handler(Exception)
+    async def unhandled(request: Request, exc: Exception):
+        # Never leak internals: fixed shape, correlation via x-request-id.
+        logger.exception(
+            "unhandled error",
+            extra={"path": request.url.path, "method": request.method},
+        )
+        return JSONResponse(
+            status_code=500,
+            content={
+                "detail": "Something went wrong on our side. Try again — the error was logged.",
+                "request_id": request.headers.get("x-request-id"),
+            },
+        )
 
     @app.get("/health")
     def health():
-        return {"ok": True}
+        try:
+            with engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            db = "up"
+        except Exception:
+            db = "down"
+        return {
+            "ok": db == "up",
+            "db": db,
+            "env": settings.env,
+            "uptime_s": round(time.time() - metrics.started_at, 1),
+        }
+
+    @app.get("/metrics")
+    def metrics_view():
+        return metrics.snapshot()
 
     for router in (
         identity_router,
