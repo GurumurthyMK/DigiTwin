@@ -1,4 +1,5 @@
 import {
+  Activity,
   BrainCircuit,
   Briefcase,
   Home,
@@ -22,7 +23,8 @@ export const primaryNav: NavItem[] = [
   { href: '/roadmap', label: 'Roadmap', icon: Map },
   { href: '/study', label: 'Study', icon: BookOpen },
   { href: '/twin', label: 'Digital Twin', icon: BrainCircuit },
-  { href: '/opportunities', label: 'Opportunities', icon: Briefcase, badge: '3' },
+  { href: '/analytics', label: 'Analytics', icon: Activity },
+  { href: '/opportunities', label: 'Opportunities', icon: Briefcase },
   { href: '/ai', label: 'AI', icon: Sparkles },
 ];
 
