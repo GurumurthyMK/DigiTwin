@@ -5,7 +5,8 @@ import { PageEnter, Stagger, StaggerItem } from '@/components/motion/entrance';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { opportunities, skills, todayPlan, twinInsight } from '@/lib/placeholders';
+import { skills, todayPlan, twinInsight } from '@/lib/placeholders';
+import { HomeMatches } from './matches';
 import { HomeHeader } from './home-header';
 import { HomeGoalCard } from './goal-card';
 
@@ -96,28 +97,7 @@ export default function HomePage() {
           </StaggerItem>
 
           <StaggerItem>
-            <Card>
-              <CardHeader>
-                <div>
-                  <CardTitle>Relevant opportunities</CardTitle>
-                  <CardDescription>Matched against your Twin state</CardDescription>
-                </div>
-                <Link href="/opportunities" className="inline-flex items-center gap-1 text-[13px] font-medium text-[#B9B0FF] hover:text-white">
-                  All <ArrowRight className="size-3.5" aria-hidden />
-                </Link>
-              </CardHeader>
-              <ul className="flex flex-col gap-2.5">
-                {opportunities.slice(0, 2).map((o) => (
-                  <li key={o.id} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
-                    <span className="text-lg font-bold tracking-tight text-white">{o.match}<span className="text-xs text-[#5F6879]">%</span></span>
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-white">{o.title}</p>
-                      <p className="truncate text-xs text-[#5F6879]">{o.meta}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Card>
+            <HomeMatches />
           </StaggerItem>
 
           <StaggerItem>
