@@ -27,6 +27,12 @@ from digitwin.domains.roadmap.models import (  # noqa: F401 — registered for c
 )
 from digitwin.domains.roadmap.router import router as roadmap_router
 from digitwin.domains.skills.models import Skill  # noqa: F401
+from digitwin.domains.study.models import (  # noqa: F401 — registered for create_all
+    StudyActivity,
+    StudyPlan,
+    StudySession,
+)
+from digitwin.domains.study.router import router as study_router
 from digitwin.domains.twin.models import Twin, TwinSignal, TwinSnapshot  # noqa: F401
 from digitwin.domains.twin.router import router as twin_router
 
@@ -62,6 +68,7 @@ def create_app() -> FastAPI:
         skills_router,
         twin_router,
         roadmap_router,
+        study_router,
     ):
         app.include_router(router, prefix="/api/v1")
     return app

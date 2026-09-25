@@ -36,4 +36,6 @@ target-version = "py312"
 
 [tool.ruff.lint]
 # B008 flags FastAPI's Depends()-in-defaults, which is the framework idiom.
-ignore = ["B008"]
+# DTZ011 flags naive date.today(); calendar scheduling intentionally uses
+# the server-local day while event timestamps stay timezone-aware.
+ignore = ["B008", "DTZ011"]
