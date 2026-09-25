@@ -119,3 +119,18 @@ PostgreSQL remains the source of truth (ADR-004) and is the default
 
 Portability is protected by using `JSON` columns (not Postgres `ARRAY`)
 and timezone-aware timestamps throughout.
+
+---
+
+## ADR-013 — Template Proposer Behind a Validation Gate (Phase 3)
+
+Roadmap generation uses a deterministic `TemplateProposer` over a curated
+role knowledge base. Any future AI proposer must produce the same
+`RoadmapProposal` contract and pass the same validator (bounds, key
+resolution, document order, acyclicity) before persistence — business
+constraints live in code, never exclusively in prompts.
+
+The roadmap UI is a dependency-ordered phase timeline, not a node graph:
+React Flow (or equivalent) is only justified if comprehension evidence
+demands it. Progress is derived from done task minutes (skipped work
+excluded from both sides), never stored.
