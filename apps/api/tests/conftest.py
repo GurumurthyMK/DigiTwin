@@ -1,0 +1,35 @@
+"""Isolated test database (in-memory SQLite) with dependency overrides."""
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from digitwin import main as app_module
+from digitwin.core import deps
+from digitwin.db.base import Base
+
+
+@pytest.fixture()
+def client():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    Base.metadata.create_all(bind=engine)
+
+    def override_db():
+        db = TestingSession()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app_module.app.dependency_overrides[deps.get_db] = override_db
+    with TestClient(app_module.app) as client:
+        yield client
+    app_module.app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=engine)
