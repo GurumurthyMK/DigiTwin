@@ -10,11 +10,13 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Enter } from '@/components/motion/entrance';
 import { useQuery } from '@tanstack/react-query';
-import { insight, skills, todayPlan } from '@/constants/placeholders';
+import { skills } from '@/constants/placeholders';
 import { useTwin } from '@/lib/query';
 import { useAuth } from '@/lib/auth-store';
 import { api } from '@/lib/api';
 import type { MatchedOpportunity } from '@/lib/ecosystem-types';
+import type { StudyPlan } from '@/lib/study-types';
+import type { TwinAggregate } from '@/lib/twin-types';
 import { colors, spacing } from '@/constants/tokens';
 
 function GoalHero() {
@@ -83,26 +85,15 @@ export default function Home() {
       <Enter delay={60}>
         <Card style={styles.card}>
           <CardTitle>Up next</CardTitle>
-          <CardDescription>ML: gradient descent intuition · 55 min</CardDescription>
-          <View style={styles.plan}>
-            {todayPlan.map((t) => (
-              <View key={t.id} style={[styles.row, t.active === true && styles.activeRow]}>
-                {t.done ? <CheckCircle2 size={16} color={colors.success} /> : <Circle size={16} color={colors.faint} />}
-                <View style={styles.rowBody}>
-                  <Text style={[styles.rowTitle, t.done && styles.rowDone]}>{t.title}</Text>
-                  <Text style={styles.rowMeta}>{t.meta}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
+          <CardDescription>Live from your study week</CardDescription>
+          <HomeToday />
         </Card>
       </Enter>
 
       <Enter delay={120}>
         <Card style={styles.card}>
           <CardTitle>Twin insight</CardTitle>
-          <CardDescription>{insight.title}</CardDescription>
-          <Text style={styles.insight}>{insight.body}</Text>
+          <HomeInsight />
         </Card>
       </Enter>
 
@@ -147,6 +138,60 @@ function TopMatch() {
     <View>
       <Text style={styles.match}>{best.relevance}% · {best.title}</Text>
       <Text style={styles.sub}>{best.organization} · {best.type}</Text>
+    </View>
+  );
+}
+
+function HomeToday() {
+  const token = useAuth((s) => s.token);
+  const plan = useQuery({
+    queryKey: ['study-current'],
+    queryFn: () => api.get<StudyPlan>('/api/v1/study/plans/current', token),
+    retry: 1,
+  });
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const sessions = (plan.data?.days.find((x) => x.day === today)?.sessions ?? [])
+    .filter((s) => s.status !== 'rescheduled')
+    .slice(0, 4);
+  if (plan.isLoading) return <Text style={styles.rowMeta}>Loading today…</Text>;
+  if (sessions.length === 0) {
+    return <Text style={styles.rowMeta}>Nothing scheduled — plan a week to fill this space.</Text>;
+  }
+  return (
+    <View style={styles.plan}>
+      {sessions.map((t) => {
+        const done = t.derived_state === 'done';
+        return (
+          <View key={t.id} style={styles.row}>
+            {done ? <CheckCircle2 size={16} color={colors.success} /> : <Circle size={16} color={colors.faint} />}
+            <View style={styles.rowBody}>
+              <Text style={[styles.rowTitle, done && styles.rowDone]} numberOfLines={1}>{t.task_title}</Text>
+              <Text style={styles.rowMeta}>{t.minutes_planned} min · {t.derived_state.replace('_', ' ')}</Text>
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+function HomeInsight() {
+  const token = useAuth((s) => s.token);
+  const twin = useQuery({
+    queryKey: ['twin'],
+    queryFn: () => api.get<TwinAggregate>('/api/v1/twin', token),
+    retry: 1,
+  });
+  const pace = twin.data?.twin.pace;
+  if (twin.isLoading) return <Text style={styles.rowMeta}>Reading your Twin…</Text>;
+  if (!pace) return <Text style={styles.rowMeta}>Seed your Twin to unlock insights.</Text>;
+  return (
+    <View>
+      <Text style={[styles.rowTitle, { marginBottom: 4 }]}>
+        {pace.verdict === 'on_track' ? 'Pace looks sustainable' : 'Pace is tight — focus matters most'}
+      </Text>
+      <Text style={styles.insight} numberOfLines={3}>{pace.explanation}</Text>
     </View>
   );
 }

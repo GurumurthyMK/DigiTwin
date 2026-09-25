@@ -1,0 +1,137 @@
+'use client';
+
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, CheckCircle2, Circle, Sparkles } from 'lucide-react';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth-store';
+import type { StudyPlan } from '@/lib/study-types';
+import type { TwinAggregate } from '@/lib/twin-types';
+
+function todayISO(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Today's plan from the live study week — deep-links to the workspace. */
+export function HomeToday() {
+  const token = useAuth((s) => s.token);
+  const plan = useQuery({
+    queryKey: ['study-current'],
+    queryFn: () => api.get<StudyPlan>('/api/v1/study/plans/current', token),
+    retry: 1,
+  });
+  const today = todayISO();
+  const sessions = (plan.data?.days.find((d) => d.day === today)?.sessions ?? [])
+    .filter((s) => s.status !== 'rescheduled')
+    .slice(0, 4);
+
+  return (
+    <Card className="h-full">
+      <CardHeader>
+        <div>
+          <CardTitle>Today&apos;s plan</CardTitle>
+          <CardDescription>Live from your study week</CardDescription>
+        </div>
+        <Link href="/study?view=today" className="inline-flex items-center gap-1 text-[13px] font-medium text-[#B9B0FF] hover:text-white">
+          Open <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </CardHeader>
+      {plan.isLoading && <p className="text-[13px] text-[#5F6879]">Loading today…</p>}
+      {!plan.isLoading && sessions.length === 0 && (
+        <p className="text-[13px] text-[#5F6879]">Nothing scheduled — plan a week to fill this space.</p>
+      )}
+      <ul className="flex flex-col gap-1">
+        {sessions.map((t) => {
+          const done = t.derived_state === 'done';
+          return (
+            <li key={t.id} className="flex items-center gap-3 rounded-xl px-2.5 py-2">
+              {done ? (
+                <CheckCircle2 className="size-4 shrink-0 text-[#35D07F]" aria-label="Completed" />
+              ) : (
+                <Circle className="size-4 shrink-0 text-[#5F6879]" aria-label={t.derived_state} />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className={`truncate text-[13.5px] font-medium ${done ? 'text-[#5F6879] line-through' : 'text-white'}`}>{t.task_title}</p>
+                <p className="truncate text-xs text-[#5F6879]">{t.minutes_planned} min · {t.derived_state.replace('_', ' ')}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
+/** Twin insight from live pace and capacity — no invented streaks. */
+export function HomeInsight() {
+  const token = useAuth((s) => s.token);
+  const twin = useQuery({
+    queryKey: ['twin'],
+    queryFn: () => api.get<TwinAggregate>('/api/v1/twin', token),
+    retry: 1,
+  });
+  const pace = twin.data?.twin.pace;
+  const weak = twin.data?.twin.development_areas[0];
+
+  return (
+    <Card className="h-full border-[rgba(66,217,255,0.18)] bg-gradient-to-b from-[rgba(66,217,255,0.06)] to-transparent">
+      <CardHeader>
+        <div>
+          <CardTitle>Twin insight</CardTitle>
+          <CardDescription>Why DigiTwin thinks this</CardDescription>
+        </div>
+        <Sparkles className="size-4 text-[#42D9FF]" aria-hidden />
+      </CardHeader>
+      {twin.isLoading && <p className="text-[13px] text-[#5F6879]">Reading your Twin…</p>}
+      {twin.data && pace && (
+        <>
+          <p className="text-sm font-medium text-white">
+            {pace.verdict === 'on_track' ? 'Pace looks sustainable' : 'Pace is tight — focus matters most'}
+          </p>
+          <p className="mt-1.5 line-clamp-3 text-[13px] leading-5 text-[#9AA3B2]">{pace.explanation}</p>
+          {weak && <p className="mt-3 text-xs text-[#5F6879]">Weakest link: {weak.skill} at {weak.confidence}%</p>}
+        </>
+      )}
+      <Link href="/twin" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#B9B0FF] hover:text-white">
+        Open Digital Twin <ArrowRight className="size-3.5" aria-hidden />
+      </Link>
+    </Card>
+  );
+}
+
+/** Skill status from live Twin confidences. */
+export function HomeSkills() {
+  const token = useAuth((s) => s.token);
+  const twin = useQuery({
+    queryKey: ['twin'],
+    queryFn: () => api.get<TwinAggregate>('/api/v1/twin', token),
+    retry: 1,
+  });
+  const skills = (twin.data?.skills ?? []).slice(0, 4);
+
+  return (
+    <Card>
+      <CardHeader>
+        <div>
+          <CardTitle>Skill status</CardTitle>
+          <CardDescription>Live Twin confidences with bands</CardDescription>
+        </div>
+      </CardHeader>
+      {twin.isLoading && <p className="text-[13px] text-[#5F6879]">Loading skills…</p>}
+      <ul className="flex flex-col gap-3.5">
+        {skills.map((s) => (
+          <li key={s.id}>
+            <div className="mb-1.5 flex items-baseline justify-between">
+              <span className="text-[13px] font-medium text-white">{s.name}</span>
+              <span className="text-xs text-[#5F6879]">{s.band} · {s.confidence}%</span>
+            </div>
+            <Progress value={s.confidence} ariaLabel={`${s.name} proficiency`} />
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
