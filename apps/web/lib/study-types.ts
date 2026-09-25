@@ -15,6 +15,7 @@ export interface StudySessionItem {
   reason: string | null;
   overflow: boolean;
   rescheduled_from_id: number | null;
+  resources?: StudyResource[];
 }
 
 export interface StudyDay {
@@ -40,12 +41,13 @@ export interface StudyPlan {
 }
 
 export interface StudyResource {
+  id?: number;
   title: string;
   kind: string;
   minutes: number;
   skill: string;
-  url: string;
-  note: string;
+  url: string | null;
+  note: string | null;
 }
 
 export interface Consistency {

@@ -159,6 +159,9 @@ export default function AnalyticsPage() {
         <StaggerItem>
           <ActivityFeed />
         </StaggerItem>
+        <StaggerItem>
+          <GoalMilestones />
+        </StaggerItem>
       </Stagger>
       <PageEnter delay={0.05}>
         <p className="mt-6 text-xs leading-5 text-[#79839A]">
@@ -175,6 +178,48 @@ function Metric({ label, value, hint, icon }: { label: string; value: string; hi
       <p className="flex items-center gap-1.5 text-xs text-[#79839A]">{icon}{label}</p>
       <p className="mt-1 text-[26px] font-bold tabular-nums tracking-tight text-white">{value}</p>
       <p className="mt-0.5 text-xs text-[#79839A]">{hint}</p>
+    </Card>
+  );
+}
+
+interface GoalMilestone {
+  id: number;
+  title: string;
+  order: number;
+  status: string;
+  progress: number;
+}
+
+/** Goal milestones mirrored from roadmap phases — goal and trajectory agree. */
+function GoalMilestones() {
+  const token = useAuth((s) => s.token);
+  const milestones = useQuery({
+    queryKey: ['goal-milestones'],
+    queryFn: () => api.get<GoalMilestone[]>('/api/v1/goals/current/milestones', token),
+    retry: 1,
+  });
+  if (milestones.isLoading || milestones.isError || !milestones.data || milestones.data.length === 0) {
+    return null;
+  }
+  return (
+    <Card className="mt-4">
+      <CardHeader>
+        <div>
+          <CardTitle>Goal milestones</CardTitle>
+          <CardDescription>Mirrored from roadmap phases — they cannot disagree</CardDescription>
+        </div>
+      </CardHeader>
+      <ol className="flex flex-col gap-2.5">
+        {milestones.data.map((m) => (
+          <li key={m.id}>
+            <div className="mb-1 flex items-baseline justify-between gap-2">
+              <span className="text-[13px] font-medium text-white">{m.order}. {m.title}</span>
+              <span className="shrink-0 text-xs tabular-nums text-[#79839A]">{Math.round(m.progress)}% · {m.status}</span>
+            </div>
+            <Progress value={m.progress} ariaLabel={`${m.title} milestone progress`} />
+          </li>
+        ))}
+      </ol>
     </Card>
   );
 }

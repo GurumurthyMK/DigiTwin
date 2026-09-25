@@ -18,6 +18,7 @@ export interface RoadmapMilestone {
   order: number;
   title: string;
   description: string | null;
+  rationale: string | null;
   status: string;
   estimated_hours: number;
   progress: number;
@@ -50,6 +51,7 @@ export interface RoadmapDetail {
   estimated_hours: number;
   phases: RoadmapPhase[];
   created_at: string;
+  change_note: string | null;
 }
 
 export interface RoadmapSummary {
@@ -62,6 +64,7 @@ export interface RoadmapSummary {
   progress: number;
   estimated_hours: number;
   created_at: string;
+  change_note: string | null;
 }
 
 export interface RoadmapTimeline {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eraser, Send, Sparkles } from 'lucide-react';
 import { SectionHeader } from '@/components/shell/section-header';
 import { PageEnter } from '@/components/motion/entrance';
@@ -15,15 +15,19 @@ import { useAuth } from '@/lib/auth-store';
 import type { AssistResult } from '@/lib/study-types';
 import type { TwinAggregate } from '@/lib/twin-types';
 
-interface Message {
+interface ApiMessage {
   id: number;
   role: 'user' | 'assistant';
   title: string;
-  body?: string;
-  bullets?: string[];
+  body: string | null;
+  bullets: string[];
+  action: string | null;
 }
 
-let nextId = 1;
+interface Conversation {
+  id: number;
+  messages: ApiMessage[];
+}
 
 const QUICK_ACTIONS = [
   { label: 'Explain today', match: ['today', 'plan', 'do'], action: 'explain_plan' },
@@ -37,17 +41,22 @@ function routeQuestion(text: string): (typeof QUICK_ACTIONS)[number] | null {
   return QUICK_ACTIONS.find((a) => a.match.some((m) => lower.includes(m))) ?? null;
 }
 
+const GREETING: ApiMessage = {
+  id: 0,
+  role: 'assistant',
+  title: 'Grounded in your Twin — ask about today, progress, or adjustments.',
+  body: 'I answer from your actual plan, roadmap and evidence. Conversations persist here so you can pick up where you left off.',
+  bullets: [],
+  action: null,
+};
+
 export default function AIPage() {
   const token = useAuth((s) => s.token);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 0,
-      role: 'assistant',
-      title: 'Grounded in your Twin — ask about today, progress, or adjustments.',
-      body: 'I answer from your actual plan, roadmap and evidence. Try a suggestion below, or type in your own words.',
-    },
-  ]);
+  const queryClient = useQueryClient();
+  const [conversationId, setConversationId] = useState<number | null>(null);
   const [draft, setDraft] = useState('');
+  // Ungrounded input stays local and explicit — never persisted as fact.
+  const [extras, setExtras] = useState<ApiMessage[]>([]);
 
   const twin = useQuery({
     queryKey: ['twin'],
@@ -55,36 +64,85 @@ export default function AIPage() {
     retry: (count, err) => (err instanceof ApiError && err.status === 404 ? false : count < 1),
   });
 
-  const ask = useMutation({
-    mutationFn: ({ action, minutes }: { action: string; minutes?: number }) =>
-      api.post<AssistResult>('/api/v1/study/assist', { action, ...(minutes ? { minutes } : {}) }, token),
-    onSuccess: (res, vars) => {
-      push('assistant', res.title, res.body, res.bullets);
-      void vars;
+  // Resume the latest home-context conversation, or start one.
+  const bootstrap = useQuery({
+    queryKey: ['ai-bootstrap'],
+    queryFn: async () => {
+      const list = await api.get<{ id: number }[]>('/api/v1/ai/conversations', token);
+      if (list.length > 0) {
+        const full = await api.get<Conversation>(`/api/v1/ai/conversations/${list[0].id}`, token);
+        setConversationId(full.id);
+        return full;
+      }
+      const created = await api.post<Conversation>('/api/v1/ai/conversations', { context: 'home', title: 'Workspace session' }, token);
+      setConversationId(created.id);
+      return { ...created, messages: [] };
     },
-    onError: (e) =>
-      push('assistant', 'That did not work', e instanceof ApiError ? e.message : 'Try again in a moment.'),
   });
 
-  function push(role: Message['role'], title: string, body?: string, bullets?: string[]) {
-    setMessages((prev) => [...prev.slice(-19), { id: nextId++, role, title, body, bullets }]);
-  }
+  const ask = useMutation({
+    mutationFn: async ({ action, minutes }: { action: string; minutes?: number }) => {
+      let cid = conversationId;
+      if (cid === null) {
+        const created = await api.post<Conversation>('/api/v1/ai/conversations', { context: 'home', title: 'Workspace session' }, token);
+        cid = created.id;
+        setConversationId(cid);
+      }
+      return api.post<AssistResult & { id?: number }>(
+        `/api/v1/ai/conversations/${cid}/messages`,
+        { action, ...(minutes ? { minutes } : {}) },
+        token,
+      );
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['ai-bootstrap'] });
+      if (conversationId !== null) {
+        void queryClient.invalidateQueries({ queryKey: ['ai-conversation', conversationId] });
+      }
+    },
+  });
+
+  const live = useQuery({
+    queryKey: ['ai-conversation', conversationId],
+    queryFn: () => api.get<Conversation>(`/api/v1/ai/conversations/${conversationId}`, token),
+    enabled: conversationId !== null && !ask.isPending,
+  });
+
+  const messages: ApiMessage[] = live.data?.messages ?? bootstrap.data?.messages ?? [];
+  const shown = [...(messages.length > 0 ? messages : [GREETING]), ...extras];
 
   function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed || ask.isPending) return;
-    push('user', trimmed);
     setDraft('');
     const routed = routeQuestion(trimmed);
     if (routed) {
       ask.mutate(routed.action === 'shorten_plan' ? { action: 'shorten_plan', minutes: 45 } : { action: routed.action });
     } else {
-      push(
-        'assistant',
-        'I work from your state, not open chat',
-        'I can explain today, explain progress, suggest adjustments, or compress your day into fewer minutes. Pick a suggestion — each answer cites the plan or evidence behind it.',
-      );
+      const stamp = Date.now();
+      setExtras((prev) => [
+        ...prev.slice(-7),
+        { id: stamp, role: 'user', title: trimmed, body: null, bullets: [], action: null },
+        {
+          id: stamp + 1,
+          role: 'assistant',
+          title: 'I work from your state, not open chat',
+          body: 'I can explain today, explain progress, suggest adjustments, or compress your day into fewer minutes. Pick a suggestion — each answer cites the plan or evidence behind it.',
+          bullets: [],
+          action: null,
+        },
+      ]);
     }
+  }
+
+  function clearSession() {
+    if (conversationId === null) return;
+    setExtras([]);
+    api.delete(`/api/v1/ai/conversations/${conversationId}`, token).then(() => {
+      setConversationId(null);
+      void queryClient.invalidateQueries({ queryKey: ['ai-bootstrap'] });
+      void queryClient.invalidateQueries({ queryKey: ['ai-conversation'] });
+    });
   }
 
   const goal = twin.data?.goal;
@@ -95,23 +153,20 @@ export default function AIPage() {
       <SectionHeader
         eyebrow="Intelligence layer"
         title="AI workspace"
-        description="Deterministic assistance grounded in your plan, roadmap and Twin — every answer cites its source. Open-ended chat arrives with a model provider."
+        description="Deterministic assistance grounded in your plan, roadmap and Twin — conversations persist. Open-ended chat arrives with a model provider."
       />
       <PageEnter>
         <div className="grid gap-4 xl:grid-cols-5">
           <Card className="flex min-h-[480px] flex-col xl:col-span-3">
             <div className="mb-4 flex items-center justify-between gap-2">
               <Badge tone="brand"><Sparkles className="size-3" aria-hidden /> grounded session</Badge>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setMessages((prev) => prev.slice(0, 1))}
-              >
-                <Eraser aria-hidden /> Clear
+              <Button size="sm" variant="ghost" onClick={clearSession}>
+                <Eraser aria-hidden /> New session
               </Button>
             </div>
+            {bootstrap.isLoading && <p className="text-[13px] text-[#79839A]">Opening session…</p>}
             <div className="flex flex-1 flex-col gap-4 overflow-y-auto" role="log" aria-label="Assistant conversation" aria-live="polite">
-              {messages.map((m) =>
+              {shown.map((m) =>
                 m.role === 'user' ? (
                   <div key={m.id} className="flex justify-end">
                     <div className="max-w-[85%] rounded-2xl rounded-tr-md bg-[#6D5DFB] px-4 py-3 text-[13.5px] leading-6 text-white">
@@ -210,8 +265,8 @@ export default function AIPage() {
               <CardTitle>How this works</CardTitle>
               <CardDescription>Honest boundaries</CardDescription>
               <ul className="mt-2 flex flex-col gap-1.5 text-[13px] leading-5 text-[#9AA3B2]">
-                <li>· Answers come from /study/assist — the same validated layer as the UI.</li>
-                <li>· Shortening proposes first; nothing reschedules silently.</li>
+                <li>· Answers come from validated assist actions — the same layer as the UI.</li>
+                <li>· This session persists server-side; start a new one any time.</li>
                 <li>· Free-form chat needs a model provider — that is a later phase.</li>
               </ul>
             </Card>

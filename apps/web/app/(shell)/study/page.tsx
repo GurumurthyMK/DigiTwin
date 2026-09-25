@@ -19,7 +19,7 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useToast } from '@/components/ui/toast';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
-import type { AssistResult, Consistency, StudyPlan, StudyResource, StudySessionItem } from '@/lib/study-types';
+import type { AssistResult, Consistency, StudyPlan, StudySessionItem } from '@/lib/study-types';
 import { cn } from '@/lib/utils';
 
 const PLAN_KEY = ['study-current'];
@@ -256,11 +256,13 @@ function SessionDetailSheet({ session, open, onOpenChange }: { session: StudySes
   const [actual, setActual] = useState(String(session.minutes_planned));
 
   const done = session.derived_state === 'done';
-  const resources = useQuery({
-    queryKey: ['study-resources', session.skill_name],
-    queryFn: () => api.get<StudyResource[]>(`/api/v1/study/resources${session.skill_name ? `?skill=${encodeURIComponent(session.skill_name)}` : ''}`, token),
+  // Full detail carries linked learning resources (DB-backed since Phase 8).
+  const detailQuery = useQuery({
+    queryKey: ['study-session', session.id],
+    queryFn: () => api.get<StudySessionItem>(`/api/v1/study/sessions/${session.id}`, token),
     enabled: open,
   });
+  const resources = detailQuery.data?.resources ?? [];
   const explain = useMutation({
     mutationFn: () => api.post<AssistResult>('/api/v1/study/assist', { action: 'explain_task', task_id: session.roadmap_task_id }, token),
   });
@@ -298,14 +300,21 @@ function SessionDetailSheet({ session, open, onOpenChange }: { session: StudySes
       </div>
 
       <div className="mt-4">
-        <p className="mb-1.5 text-[12.5px] font-medium text-[#9AA3B2]">Resources</p>
-        {resources.isLoading && <p className="text-[13px] text-[#79839A]">Loading resources…</p>}
-        {resources.data && (
+        <p className="mb-1.5 text-[12.5px] font-medium text-[#9AA3B2]">Resources · linked to this task&apos;s skills</p>
+        {detailQuery.isLoading && <p className="text-[13px] text-[#79839A]">Loading resources…</p>}
+        {resources.length === 0 && !detailQuery.isLoading && (
+          <p className="text-[13px] text-[#79839A]">No linked resources yet.</p>
+        )}
+        {resources.length > 0 && (
           <ul className="flex flex-col gap-1.5">
-            {resources.data.map((r) => (
-              <li key={r.url} className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px]">
-                <a href={r.url} target="_blank" rel="noreferrer" className="font-medium text-white hover:underline">{r.title}</a>
-                <span className="ml-2 text-xs text-[#79839A]">{r.kind} · {r.minutes} min</span>
+            {resources.map((r, i) => (
+              <li key={r.url ?? `${r.title}-${i}`} className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px]">
+                {r.url ? (
+                  <a href={r.url} target="_blank" rel="noreferrer" className="font-medium text-white hover:underline">{r.title}</a>
+                ) : (
+                  <span className="font-medium text-white">{r.title}</span>
+                )}
+                <span className="ml-2 text-xs text-[#79839A]">{r.kind} · {r.minutes} min · {r.skill}</span>
               </li>
             ))}
           </ul>

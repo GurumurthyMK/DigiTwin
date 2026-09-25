@@ -210,6 +210,11 @@ function Milestone({ milestone }: { milestone: RoadmapDetail['phases'][number]['
             className="overflow-hidden"
           >
             <div className="flex flex-col gap-1 px-2 pb-2">
+              {milestone.rationale && (
+                <p className="px-2 pt-1 text-xs leading-5 text-[#B9B0FF]">
+                  <span className="font-semibold">Why here: </span>{milestone.rationale}
+                </p>
+              )}
               {milestone.tasks.map((t) => <TaskRow key={t.id} task={t} />)}
             </div>
           </motion.ul>
@@ -328,11 +333,14 @@ function History() {
   return (
     <ol className="grid gap-2">
       {(query.data ?? []).map((r) => (
-        <li key={r.id} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
-          <span className="text-[13px] font-semibold text-white">v{r.version}</span>
-          <span className="min-w-0 flex-1 truncate text-[13px] text-[#9AA3B2]">{r.title}</span>
-          {r.is_current && <Badge tone="brand">current</Badge>}
-          <span className="text-xs tabular-nums text-[#79839A]">{r.progress}%</span>
+        <li key={r.id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+          <div className="flex items-center gap-3">
+            <span className="text-[13px] font-semibold text-white">v{r.version}</span>
+            <span className="min-w-0 flex-1 truncate text-[13px] text-[#9AA3B2]">{r.title}</span>
+            {r.is_current && <Badge tone="brand">current</Badge>}
+            <span className="text-xs tabular-nums text-[#79839A]">{r.progress}%</span>
+          </div>
+          {r.change_note && <p className="mt-1 text-xs leading-5 text-[#79839A]">Why it changed: {r.change_note}</p>}
         </li>
       ))}
     </ol>

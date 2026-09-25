@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CheckCircle2, Circle, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, Circle, Sparkles } from 'lucide-react';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageEnter } from '@/components/motion/entrance';
 import { Progress } from '@/components/ui/progress';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
+import type { RoadmapDetail } from '@/lib/roadmap-types';
 import type { StudyPlan } from '@/lib/study-types';
 import type { TwinAggregate } from '@/lib/twin-types';
 
@@ -98,6 +100,57 @@ export function HomeInsight() {
       <Link href="/twin" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#B9B0FF] hover:text-white">
         Open Digital Twin <ArrowRight className="size-3.5" aria-hidden />
       </Link>
+    </Card>
+  );
+}
+
+/** Next milestone from the live roadmap — the honest "upcoming" card. */
+export function HomeNextMilestone() {
+  const token = useAuth((s) => s.token);
+  const roadmap = useQuery({
+    queryKey: ['roadmap-current'],
+    queryFn: () => api.get<RoadmapDetail>('/api/v1/roadmaps/current', token),
+    retry: 1,
+  });
+  const next = (() => {
+    for (const phase of roadmap.data?.phases ?? []) {
+      for (const m of phase.milestones) {
+        if (m.status !== 'done') return { phase, milestone: m };
+      }
+    }
+    return null;
+  })();
+
+  return (
+    <Card className="flex h-full flex-col">
+      <CardHeader>
+        <div>
+          <CardTitle>Next milestone</CardTitle>
+          <CardDescription>First unfinished step on your trajectory</CardDescription>
+        </div>
+        <CalendarDays className="size-4 text-[#9AA3B2]" aria-hidden />
+      </CardHeader>
+      {roadmap.isLoading && <p className="text-[13px] text-[#79839A]">Finding your next step…</p>}
+      {!roadmap.isLoading && !next && (
+        <p className="text-[13px] text-[#79839A]">Everything is done — generate a fresh roadmap to keep moving.</p>
+      )}
+      {next && (
+        <>
+          <p className="text-sm font-medium text-white">{next.milestone.title}</p>
+          <p className="mt-0.5 text-xs text-[#79839A]">{next.phase.title} · {next.milestone.tasks.length} tasks · {next.milestone.estimated_hours}h</p>
+          {next.milestone.rationale && (
+            <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-[#9AA3B2]">{next.milestone.rationale}</p>
+          )}
+          <div className="mt-3">
+            <Progress value={next.milestone.progress} ariaLabel={`${next.milestone.title} progress`} />
+          </div>
+        </>
+      )}
+      <PageEnter delay={0.1}>
+        <Link href="/ai" className="mt-auto inline-flex items-center gap-2 pt-5 text-[13px] font-medium text-[#B9B0FF] hover:text-white">
+          <Sparkles className="size-3.5" aria-hidden /> Ask DigiTwin anything
+        </Link>
+      </PageEnter>
     </Card>
   );
 }
