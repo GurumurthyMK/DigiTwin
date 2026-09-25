@@ -31,6 +31,7 @@ interface Conversation {
 
 const QUICK_ACTIONS = [
   { label: 'Explain today', match: ['today', 'plan', 'do'], action: 'explain_plan' },
+  { label: 'What should I focus on?', match: ['focus', 'next', 'priority'], action: 'focus_now' },
   { label: 'Explain progress', match: ['progress', 'doing', 'am i'], action: 'explain_progress' },
   { label: 'Suggest adjustments', match: ['adjust', 'suggest', 'improve', 'stuck'], action: 'suggest_adjustments' },
   { label: 'Compress my day', match: ['short', 'less time', 'compress', 'busy'], action: 'shorten_plan' },

@@ -118,6 +118,7 @@ function RoadmapView({ roadmap }: { roadmap: RoadmapDetail }) {
           <p className="mt-1.5 text-xs text-[#9AA3B2]">{roadmap.progress}% complete · counted from finished task minutes, skipped work excluded</p>
         </div>
       </div>
+      <PositionBanner roadmap={roadmap} />
       <Tabs
         defaultValue="overview"
         items={[
@@ -129,6 +130,36 @@ function RoadmapView({ roadmap }: { roadmap: RoadmapDetail }) {
         ]}
       />
     </div>
+  );
+}
+
+function PositionBanner({ roadmap }: { roadmap: RoadmapDetail }) {
+  const current = (() => {
+    for (const phase of roadmap.phases) {
+      const open = phase.milestones.find((m) => m.status !== 'done');
+      if (open) return { phase, milestone: open };
+    }
+    return null;
+  })();
+  if (!current) {
+    return (
+      <p className="mb-6 rounded-2xl border border-[rgba(53,208,127,0.3)] bg-[rgba(53,208,127,0.07)] px-4 py-3 text-[13px] text-[#5FE3A1]" role="status">
+        Trajectory complete — every phase is done. Generate a fresh roadmap to set the next goal.
+      </p>
+    );
+  }
+  return (
+    <a
+      href={`#phase-${current.phase.id}`}
+      className="mb-6 flex items-center gap-3 rounded-2xl border border-[rgba(109,93,251,0.35)] bg-[rgba(109,93,251,0.1)] px-4 py-3 transition-colors hover:bg-[rgba(109,93,251,0.15)]"
+      aria-label={`You are here: ${current.phase.title}, ${current.milestone.title}. Jump to it.`}
+    >
+      <span className="size-2 shrink-0 animate-pulse rounded-full bg-[#B9B0FF]" aria-hidden />
+      <span className="text-[13px] text-white">
+        <span className="font-semibold">You are here:</span> {current.phase.title} → {current.milestone.title}
+      </span>
+      <span className="ml-auto shrink-0 text-xs text-[#B9B0FF]">Jump ↓</span>
+    </a>
   );
 }
 
@@ -153,7 +184,7 @@ function PhaseTimeline({ roadmap }: { roadmap: RoadmapDetail }) {
 
 function PhaseCard({ phase }: { phase: RoadmapDetail['phases'][number] }) {
   return (
-    <Card className="flex-1">
+    <Card className="flex-1 scroll-mt-32" id={`phase-${phase.id}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-[#79839A]">Phase {phase.order}</span>
         <Badge tone={toneFor(phase.status) as 'success' | 'brand' | 'neutral'}>{phase.status}</Badge>

@@ -27,6 +27,7 @@ interface Conversation {
 
 const QUICK = [
   { label: 'Explain today', match: ['today', 'plan', 'do'], action: 'explain_plan' },
+  { label: 'What should I focus on?', match: ['focus', 'next', 'priority'], action: 'focus_now' },
   { label: 'Explain progress', match: ['progress', 'doing'], action: 'explain_progress' },
   { label: 'Catch me up', match: ['miss', 'catch', 'yesterday'], action: 'catch_up' },
   { label: 'Compress my day', match: ['short', 'compress', 'busy', '45'], action: 'shorten_plan' },

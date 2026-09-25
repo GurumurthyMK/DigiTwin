@@ -8,6 +8,7 @@ import { Card, CardDescription, CardHeader, CardTitle, GlassCard } from '@/compo
 import { Progress } from '@/components/ui/progress';
 import { Tabs } from '@/components/ui/tabs';
 import { HistoryTab } from './history-tab';
+import { InsightFeed, TwinPortrait } from './portrait';
 import { SkillsTab } from './skills-tab';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
@@ -149,6 +150,15 @@ export default function TwinPage() {
               </Card>
             </StaggerItem>
           </div>
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <StaggerItem>
+            <TwinPortrait twin={data} />
+          </StaggerItem>
+          <StaggerItem className="lg:col-span-2">
+            <InsightFeed />
+          </StaggerItem>
         </div>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
