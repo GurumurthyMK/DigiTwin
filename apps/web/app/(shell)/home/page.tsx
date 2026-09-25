@@ -1,54 +1,25 @@
 import type { Metadata } from 'next';
-import { ArrowRight, CalendarDays, CheckCircle2, Circle, Flame, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, Circle, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { SectionHeader } from '@/components/shell/section-header';
 import { PageEnter, Stagger, StaggerItem } from '@/components/motion/entrance';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardHeader, CardTitle, GlassCard } from '@/components/ui/card';
-import { Progress, ProgressRing } from '@/components/ui/progress';
-import { opportunities, skills, student, todayPlan, twinInsight } from '@/lib/placeholders';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { opportunities, skills, todayPlan, twinInsight } from '@/lib/placeholders';
+import { HomeHeader } from './home-header';
+import { HomeGoalCard } from './goal-card';
 
 export const metadata: Metadata = { title: 'Home' };
 
 export default function HomePage() {
-  const done = todayPlan.filter((t) => t.done).length;
   return (
     <div>
-      <SectionHeader
-        eyebrow="Tuesday · Week 14"
-        title={`Good evening, ${student.name.split(' ')[0]}.`}
-        description="You're 38% toward AI Engineer. Two sessions left today — starting with gradient descent."
-        action={
-          <>
-            <Button variant="secondary">View plan</Button>
-            <Button>Continue studying</Button>
-          </>
-        }
-      />
+      <HomeHeader />
 
       <Stagger>
         <div className="grid gap-4 lg:grid-cols-3">
           <StaggerItem>
-            <GlassCard className="relative overflow-hidden lg:col-span-1">
-              <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[rgba(109,93,251,0.22)] blur-3xl" aria-hidden />
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#7FE3FF]">Current goal</p>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight">
-                Become an <span className="brand-gradient-text">AI Engineer</span>
-              </h2>
-              <p className="mt-1 text-[13px] text-[#9AA3B2]">{student.goalTimeline} timeline · Phase 2 of 4 · Core ML</p>
-              <div className="mt-4 flex items-center gap-4">
-                <ProgressRing value={student.goalProgress} />
-                <div className="flex-1">
-                  <Progress value={student.goalProgress} ariaLabel="Goal progress" />
-                  <p className="mt-2 text-xs text-[#9AA3B2]">{done} of {todayPlan.length} sessions complete today</p>
-                </div>
-              </div>
-              <div className="mt-4 flex items-center gap-2 text-xs text-[#9AA3B2]">
-                <Flame className="size-3.5 text-[#FFB84D]" aria-hidden />
-                {student.streakDays}-day streak · {student.focusToday} focused today
-              </div>
-            </GlassCard>
+            <HomeGoalCard />
           </StaggerItem>
 
           <StaggerItem>

@@ -6,10 +6,14 @@ import { Hexagon } from 'lucide-react';
 import { primaryNav, secondaryNav } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 import { Avatar } from '@/components/ui/avatar';
-import { student } from '@/lib/placeholders';
+import { useAuth } from '@/lib/auth-store';
+import { useTwin } from '@/components/providers';
 
 export function Sidebar() {
   const pathname = usePathname();
+  const user = useAuth((s) => s.user);
+  const twinQuery = useTwin();
+  const goalLabel = twinQuery.data?.goal ? `${twinQuery.data.goal.target_role} · ${twinQuery.data.goal.timeline_months}mo` : 'No goal yet';
   return (
     <aside
       aria-label="Primary navigation"
@@ -82,10 +86,10 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.03] p-2.5">
-        <Avatar name={student.name} size="sm" />
+        <Avatar name={user?.display_name ?? 'Student'} size="sm" />
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-medium text-white">{student.name}</p>
-          <p className="truncate text-xs text-[#5F6879]">{student.goal} · {student.goalTimeline}</p>
+          <p className="truncate text-[13px] font-medium text-white">{user?.display_name ?? 'Student'}</p>
+          <p className="truncate text-xs text-[#5F6879]">{goalLabel}</p>
         </div>
       </div>
     </aside>

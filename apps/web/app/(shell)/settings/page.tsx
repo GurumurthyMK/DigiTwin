@@ -6,6 +6,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { SettingsForm } from './settings-form';
+import { SignOutButton } from './sign-out';
 
 export const metadata: Metadata = { title: 'Settings' };
 
@@ -50,6 +51,15 @@ export default function SettingsPage() {
               <Button size="sm">Save changes</Button>
               <Button size="sm" variant="secondary">Reset</Button>
             </div>
+          </Card>
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle>Account</CardTitle>
+                <CardDescription>End the session on this device</CardDescription>
+              </div>
+            </CardHeader>
+            <SignOutButton />
           </Card>
         </div>
       </PageEnter>

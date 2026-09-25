@@ -1,21 +1,72 @@
-import type { Metadata } from 'next';
-import { BrainCircuit, ShieldCheck, History } from 'lucide-react';
+'use client';
+
+import { BrainCircuit, History, ShieldCheck } from 'lucide-react';
 import { SectionHeader } from '@/components/shell/section-header';
 import { Stagger, StaggerItem } from '@/components/motion/entrance';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardDescription, CardHeader, CardTitle, GlassCard } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { skills, twinInsight } from '@/lib/placeholders';
-
-export const metadata: Metadata = { title: 'Digital Twin' };
+import { SkeletonCard } from '@/components/ui/skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/states';
+import { useTwin } from '@/components/providers';
+import { SnapshotHistory } from './snapshot-history';
+import { ApiError } from '@/lib/api';
+import Link from 'next/link';
 
 export default function TwinPage() {
+  const twinQuery = useTwin();
+
+  if (twinQuery.isLoading) {
+    return (
+      <div>
+        <SectionHeader eyebrow="State layer" title="Digital Twin" />
+        <div className="grid gap-4 lg:grid-cols-3">
+          <SkeletonCard /><SkeletonCard /><SkeletonCard />
+        </div>
+      </div>
+    );
+  }
+
+  if (twinQuery.isError) {
+    const err = twinQuery.error;
+    if (err instanceof ApiError && err.status === 404) {
+      return (
+        <div>
+          <SectionHeader eyebrow="State layer" title="Digital Twin" description="Your Twin has not been seeded yet." />
+          <EmptyState
+            title="No Twin yet"
+            description="Complete the guided setup so DigiTwin can assemble your initial state from your reality, goals and time."
+            actionLabel="Start onboarding"
+            onAction={() => { window.location.href = '/onboarding'; }}
+          />
+        </div>
+      );
+    }
+    return (
+      <div>
+        <SectionHeader eyebrow="State layer" title="Digital Twin" />
+        <ErrorState description={err.message} onRetry={() => twinQuery.refetch()} />
+      </div>
+    );
+  }
+
+  const data = twinQuery.data;
+  if (!data) {
+    return (
+      <div>
+        <SectionHeader eyebrow="State layer" title="Digital Twin" />
+        <ErrorState onRetry={() => twinQuery.refetch()} />
+      </div>
+    );
+  }
+  const t = data.twin;
+
   return (
     <div>
       <SectionHeader
-        eyebrow="State layer · updated 2h ago"
+        eyebrow={`State layer · ${t.builder}`}
         title="Digital Twin"
-        description="A living representation of skills, habits and trajectory. Live state and evidence arrive in Phase 2."
+        description="Seeded from your onboarding. Every belief below links to the evidence behind it."
         action={<Badge tone="brand"><ShieldCheck className="size-3" aria-hidden /> Explainable</Badge>}
       />
       <Stagger>
@@ -27,66 +78,111 @@ export default function TwinPage() {
                   <BrainCircuit className="size-5 text-white" aria-hidden />
                 </span>
                 <div>
-                  <h2 className="text-[16px] font-semibold text-white">Twin snapshot</h2>
-                  <p className="text-[13px] text-[#9AA3B2]">Goal alignment 81% · Consistency 74% · Momentum rising</p>
+                  <h2 className="text-[16px] font-semibold text-white">
+                    {data.goal ? `Becoming ${data.goal.target_role}` : 'Goal not set'} · {t.weekly_capacity_hours}h/week
+                  </h2>
+                  <p className="text-[13px] text-[#9AA3B2]">
+                    {data.education ? `${data.education.degree} · ${data.education.department}` : 'Education not set'}
+                  </p>
                 </div>
-                <Badge tone="success" className="ml-auto">Healthy</Badge>
+                <Badge tone="success" className="ml-auto">{t.stage}</Badge>
               </div>
+              <p className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 text-[13px] leading-5 text-[#9AA3B2]">
+                <span className="font-medium text-white">Why this stage: </span>{t.stage_explanation}
+              </p>
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                {skills.map((s) => (
-                  <div key={s.name}>
-                    <div className="mb-1.5 flex items-baseline justify-between">
-                      <span className="text-[13.5px] font-medium text-white">{s.name}</span>
-                      <span className="text-xs tabular-nums text-[#9AA3B2]">{s.level}%</span>
-                    </div>
-                    <Progress value={s.level} ariaLabel={`${s.name} confidence`} />
-                    <p className="mt-1 text-xs text-[#5F6879]">{s.trend}</p>
-                  </div>
+                {data.skills.map((s) => (
+                  <details key={s.id} className="group rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                    <summary className="cursor-pointer list-none">
+                      <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                        <span className="text-[13.5px] font-medium text-white">{s.name}</span>
+                        <Badge tone={s.band === 'strong' ? 'success' : s.band === 'developing' ? 'brand' : 'warning'}>{s.band}</Badge>
+                      </div>
+                      <Progress value={s.confidence} ariaLabel={`${s.name} confidence`} />
+                      <p className="mt-1.5 text-xs text-[#5F6879] underline-offset-2 group-open:no-underline">Why? <span className="underline">show evidence</span></p>
+                    </summary>
+                    <ul className="mt-2 flex flex-col gap-1.5 border-t border-white/[0.06] pt-2.5">
+                      {s.evidence.map((e, i) => (
+                        <li key={i} className="flex gap-2 text-xs leading-5 text-[#9AA3B2]">
+                          <History className="mt-1 size-3 shrink-0 text-[#5F6879]" aria-hidden />{e}
+                        </li>
+                      ))}
+                      <li className="text-xs text-[#5F6879]">Evidence confidence: {s.evidence_confidence}</li>
+                    </ul>
+                  </details>
                 ))}
               </div>
             </GlassCard>
           </StaggerItem>
+          <div className="flex flex-col gap-4">
+            <StaggerItem>
+              <Card>
+                <CardHeader>
+                  <div>
+                    <CardTitle>Pace</CardTitle>
+                    <CardDescription>{t.pace.verdict === 'on_track' ? 'Sustainable' : 'Tight'}</CardDescription>
+                  </div>
+                  <Badge tone={t.pace.verdict === 'on_track' ? 'success' : 'warning'}>{t.pace.required_weekly_hours}h/wk needed</Badge>
+                </CardHeader>
+                <p className="text-[13px] leading-5 text-[#9AA3B2]">{t.pace.explanation}</p>
+              </Card>
+            </StaggerItem>
+            <StaggerItem>
+              <Card>
+                <CardHeader>
+                  <div>
+                    <CardTitle>Capacity</CardTitle>
+                    <CardDescription>{t.weekly_capacity_hours}h per week</CardDescription>
+                  </div>
+                </CardHeader>
+                <p className="text-[13px] leading-5 text-[#9AA3B2]">{t.capacity_explanation}</p>
+              </Card>
+            </StaggerItem>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <StaggerItem>
-            <Card className="h-full">
+            <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Why DigiTwin thinks this</CardTitle>
-                  <CardDescription>Evidence trail</CardDescription>
+                  <CardTitle>Development areas</CardTitle>
+                  <CardDescription>Lowest-confidence skills first</CardDescription>
                 </div>
               </CardHeader>
-              <p className="text-sm font-medium text-white">{twinInsight.title}</p>
-              <p className="mt-1.5 text-[13px] leading-5 text-[#9AA3B2]">{twinInsight.body}</p>
-              <ul className="mt-4 flex flex-col gap-2 border-t border-white/[0.06] pt-4 text-[13px]">
-                <li className="flex gap-2"><History className="mt-0.5 size-3.5 shrink-0 text-[#5F6879]" aria-hidden /><span className="text-[#9AA3B2]">28 evening sessions · 91% completion</span></li>
-                <li className="flex gap-2"><History className="mt-0.5 size-3.5 shrink-0 text-[#5F6879]" aria-hidden /><span className="text-[#9AA3B2]">9 morning sessions · 39% completion</span></li>
-                <li className="flex gap-2"><History className="mt-0.5 size-3.5 shrink-0 text-[#5F6879]" aria-hidden /><span className="text-[#9AA3B2]">ML quiz scores +18% after spaced review</span></li>
+              <ul className="flex flex-col gap-3">
+                {t.development_areas.map((d) => (
+                  <li key={d.skill} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                    <p className="text-[13.5px] font-medium text-white">{d.skill} <span className="ml-1 text-xs font-normal text-[#5F6879]">{d.confidence}%</span></p>
+                    <p className="mt-1 text-[13px] leading-5 text-[#9AA3B2]">{d.reason}</p>
+                  </li>
+                ))}
               </ul>
             </Card>
           </StaggerItem>
-        </div>
-        <StaggerItem>
-          <Card className="mt-4">
-            <CardHeader>
-              <div>
-                <CardTitle>Habits & signals</CardTitle>
-                <CardDescription>Behavioral inputs the Twin learns from</CardDescription>
-              </div>
-            </CardHeader>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {[
-                { k: 'Consistency', v: '12-day streak', d: 'Best window 19:00–22:00' },
-                { k: 'Depth', v: '52 min avg session', d: '+11 min vs last month' },
-                { k: 'Reflection', v: '4.2 / week', d: 'Correlates with retention' },
-              ].map((h) => (
-                <div key={h.k} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
-                  <p className="text-xs uppercase tracking-[0.08em] text-[#5F6879]">{h.k}</p>
-                  <p className="mt-1 text-[15px] font-semibold text-white">{h.v}</p>
-                  <p className="mt-0.5 text-xs text-[#9AA3B2]">{h.d}</p>
+          <StaggerItem>
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Context</CardTitle>
+                  <CardDescription>Interests, strengths, history</CardDescription>
                 </div>
-              ))}
-            </div>
-          </Card>
-        </StaggerItem>
+                <Link href="/onboarding" className="text-[13px] font-medium text-[#B9B0FF] hover:text-white">Refresh state</Link>
+              </CardHeader>
+              <p className="text-[13px] leading-5 text-[#9AA3B2]">{t.interests_note}</p>
+              <p className="mt-2 text-[13px] text-[#9AA3B2]">
+                <span className="font-medium text-white">Strengths: </span>
+                {t.strengths.length > 0 ? t.strengths.join(', ') : 'None yet — strengths emerge as confidence grows.'}
+              </p>
+              <p className="mt-3 border-t border-white/[0.06] pt-3 text-xs text-[#5F6879]">
+                Snapshot #{t.latest_snapshot?.id} · {t.latest_snapshot?.reason} · {t.latest_snapshot ? new Date(t.latest_snapshot.created_at).toLocaleString() : '—'}
+              </p>
+              <div className="mt-4">
+                <SnapshotHistory />
+              </div>
+            </Card>
+          </StaggerItem>
+        </div>
       </Stagger>
     </div>
   );
