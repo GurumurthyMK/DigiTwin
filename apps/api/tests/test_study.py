@@ -182,6 +182,17 @@ def test_skip_and_reschedule_flows(client):
     assert bad_date.status_code == 409
 
 
+def test_current_week_never_schedules_the_past(client):
+    headers = auth_header(client, email="nopast@example.com")
+    setup(client, headers)
+    plan = client.post("/api/v1/study/plans/generate", json={}, headers=headers).json()
+    past = [
+        s for d in plan["days"] for s in d["sessions"] if d["day"] < date.today().isoformat()
+    ]
+    assert past == []
+    assert plan["missed_count"] == 0
+
+
 def test_missed_sessions_derived_and_carried_forward(client):
     headers = auth_header(client)
     setup(client, headers)

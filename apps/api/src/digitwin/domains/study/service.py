@@ -197,6 +197,14 @@ def generate_week(
     ] + [t for t in tasks if t.id not in set(carry_ids)]
 
     days = planner.week_budgets(start, weekday_min, weekend_min)
+    # Never schedule the past for the current week: days before today get
+    # no budget, so a mid-week first generate never creates instant-missed
+    # sessions. Explicit historical weeks keep full budgets (carry-over and
+    # missed-derivation rely on them).
+    if start == monday_of(today):
+        for day in days:
+            if day.day < today:
+                day.budget_minutes = 0
     result = planner.build_plan(inputs, days)
 
     for old in db.scalars(
