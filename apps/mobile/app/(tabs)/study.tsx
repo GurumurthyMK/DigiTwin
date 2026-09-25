@@ -1,64 +1,380 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { CheckCircle2, Circle } from 'lucide-react-native';
-import { UtilityBar } from '@/components/shell/utility-bar';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CheckCircle2, ChevronRight, Circle, Flame, Sparkles } from 'lucide-react-native';
 import { Screen, ScreenHeader } from '@/components/shell/screen';
+import { UtilityBar } from '@/components/shell/utility-bar';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { SkeletonCard } from '@/components/ui/skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/states';
+import { BottomSheet } from '@/components/ui/modal';
 import { Enter } from '@/components/motion/entrance';
-import { todayPlan } from '@/constants/placeholders';
+import { useToast } from '@/components/ui/toast';
+import { api, ApiError } from '@/lib/api';
+import { useAuth } from '@/lib/auth-store';
+import type { AssistResult, Consistency, StudyPlan, StudyResource, StudySessionItem } from '@/lib/study-types';
 import { colors, spacing } from '@/constants/tokens';
 
+const PLAN_KEY = ['study-current'];
+
+function usePlan() {
+  const token = useAuth((s) => s.token);
+  return useQuery({
+    queryKey: PLAN_KEY,
+    queryFn: () => api.get<StudyPlan>('/api/v1/study/plans/current', token),
+    retry: (count, err) => (err instanceof ApiError && err.status === 404 ? false : count < 1),
+  });
+}
+
+function todayISO(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export default function Study() {
+  const planQuery = usePlan();
+  const token = useAuth((s) => s.token);
+  const consistencyQuery = useQuery({
+    queryKey: ['study-consistency'],
+    queryFn: () => api.get<Consistency>('/api/v1/study/consistency', token),
+    enabled: !planQuery.isLoading && !planQuery.isError,
+  });
+
+  if (planQuery.isLoading) {
+    return (
+      <Screen>
+        <UtilityBar />
+        <ScreenHeader eyebrow="Execution" title="Today" />
+        <SkeletonCard />
+      </Screen>
+    );
+  }
+  if (planQuery.isError || !planQuery.data) {
+    const missing = planQuery.error instanceof ApiError && planQuery.error.status === 404;
+    return (
+      <Screen>
+        <UtilityBar />
+        <ScreenHeader eyebrow="Execution" title="Today" />
+        {missing ? <GenerateEmpty /> : <ErrorState onRetry={() => planQuery.refetch()} />}
+      </Screen>
+    );
+  }
+  const plan = planQuery.data;
+  const today = todayISO();
+  const todaySessions = (plan.days.find((d) => d.day === today)?.sessions ?? []).filter((s) => s.status !== 'rescheduled');
+  const remaining = todaySessions.filter((s) => ['planned', 'in_progress'].includes(s.derived_state));
+  const remainingMin = remaining.reduce((a, s) => a + s.minutes_planned, 0);
+
   return (
     <Screen>
       <UtilityBar />
       <ScreenHeader
-        eyebrow="Execution · 3h available"
+        eyebrow={`Execution · week of ${plan.week_start}`}
         title="Today"
-        description="Adaptive sequence. Completion and rescheduling arrive in Phase 4."
+        description={plan.missed_count > 0 ? `${plan.missed_count} missed earlier — replan to pull them forward.` : `${remainingMin} min remaining today.`}
       />
       <Enter>
         <Card>
-          <CardTitle>Today · 3 hours</CardTitle>
-          <CardDescription>Sequence adapts to your energy</CardDescription>
-          <View style={styles.list}>
-            {todayPlan.map((t) => (
-              <View key={t.id} style={styles.row}>
-                {t.done ? <CheckCircle2 size={16} color={colors.success} /> : <Circle size={16} color={colors.faint} />}
-                <View style={styles.body}>
-                  <Text style={styles.title}>{t.title}</Text>
-                  <Text style={styles.meta}>{t.meta}</Text>
-                </View>
-                <Button title={t.done ? 'Review' : 'Start'} variant="ghost" size="sm" />
-              </View>
-            ))}
+          <View style={styles.splitHead}>
+            <View>
+              <CardTitle>Today · {remainingMin} min</CardTitle>
+              <CardDescription>{remaining.length > 0 ? `${remaining.length} sessions left` : 'All clear'}</CardDescription>
+            </View>
+            <Badge tone={remaining.length > 0 ? 'brand' : 'success'} label={remaining.length > 0 ? 'active' : 'clear'} />
           </View>
-          <View style={styles.cta}>
-            <Button title="Start session" />
+          <View style={styles.list}>
+            {todaySessions.length === 0 && (
+              <Text style={styles.empty}>Nothing scheduled today. Rest — or replan to pull work forward.</Text>
+            )}
+            {todaySessions.map((s) => <TodayRow key={s.id} session={s} />)}
           </View>
         </Card>
       </Enter>
-      <Enter delay={80}>
-        <Card style={styles.card}>
-          <CardTitle>This week</CardTitle>
-          <CardDescription>58% of goal · 7h 20m focused</CardDescription>
-          <View style={styles.week}>
-            <Progress value={58} label="Weekly goal progress" />
-          </View>
-        </Card>
+      <Enter delay={60}>
+        <WeekStrip plan={plan} />
+      </Enter>
+      <Enter delay={100}>
+        <AssistCard />
+      </Enter>
+      <Enter delay={140}>
+        <ConsistencyCard consistency={consistencyQuery.data ?? null} />
       </Enter>
     </Screen>
   );
 }
 
+function GenerateEmpty() {
+  const queryClient = useQueryClient();
+  const { notify } = useToast();
+  const token = useAuth((s) => s.token);
+  const generate = useMutation({
+    mutationFn: () => api.post<StudyPlan>('/api/v1/study/plans/generate', {}, token),
+    onSuccess: (plan) => {
+      queryClient.setQueryData(PLAN_KEY, plan);
+      notify({ title: 'Week planned', description: `${plan.total_minutes} min across the week.`, tone: 'success' });
+    },
+    onError: (e) => notify({ title: 'Planning failed', description: e instanceof ApiError ? e.message : 'Try again.', tone: 'danger' }),
+  });
+  return (
+    <EmptyState
+      title="No plan this week"
+      description="DigiTwin distributes roadmap work across your time — dependencies, carry-over and explanations included."
+      actionLabel={generate.isPending ? 'Planning…' : 'Plan my week'}
+      onAction={() => generate.mutate()}
+    />
+  );
+}
+
+function TodayRow({ session }: { session: StudySessionItem }) {
+  const queryClient = useQueryClient();
+  const { notify } = useToast();
+  const token = useAuth((s) => s.token);
+  const [open, setOpen] = useState(false);
+  const done = session.derived_state === 'done';
+  const missed = session.derived_state === 'missed';
+  const mutate = useMutation({
+    mutationFn: ({ action, payload }: { action: string; payload: unknown }) =>
+      api.post<StudyPlan>(`/api/v1/study/sessions/${session.id}/${action}`, payload, token),
+    onSuccess: (plan) => {
+      queryClient.setQueryData(PLAN_KEY, plan);
+      setOpen(false);
+      notify({ title: 'Session updated', description: 'Roadmap and Twin follow automatically.', tone: 'success' });
+    },
+    onError: (e) => notify({ title: 'Update failed', description: e instanceof ApiError ? e.message : 'Try again.', tone: 'danger' }),
+  });
+
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${session.task_title} (${session.derived_state}). Open details`}
+        onPress={() => setOpen(true)}
+        style={[styles.row, missed && styles.rowMissed]}
+      >
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={`Mark ${session.task_title} done`}
+          accessibilityState={{ checked: done, disabled: done || mutate.isPending }}
+          disabled={done || mutate.isPending}
+          onPress={() => mutate.mutate({ action: 'complete', payload: {} })}
+          hitSlop={10}
+        >
+          {done ? <CheckCircle2 size={18} color={colors.success} /> : <Circle size={18} color={colors.faint} />}
+        </Pressable>
+        <View style={styles.rowBody}>
+          <Text style={[styles.rowTitle, done && styles.rowDone]} numberOfLines={1}>{session.task_title}</Text>
+          <Text style={styles.rowMeta}>{session.minutes_planned} min · {session.kind}{session.skill_name ? ` · ${session.skill_name}` : ''}</Text>
+        </View>
+        {missed && <Badge tone="warning" label="missed" />}
+        <ChevronRight size={15} color={colors.faint} />
+      </Pressable>
+      {open && (
+        <BottomSheet title={session.task_title} onClose={() => setOpen(false)}>
+          <SessionSheet session={session} onAction={(action, payload) => mutate.mutate({ action, payload })} busy={mutate.isPending} />
+        </BottomSheet>
+      )}
+    </View>
+  );
+}
+
+function SessionSheet({ session, onAction, busy }: { session: StudySessionItem; onAction: (action: string, payload: unknown) => void; busy: boolean }) {
+  const token = useAuth((s) => s.token);
+  const [actual, setActual] = useState(String(session.minutes_planned));
+  const [skipReason, setSkipReason] = useState('');
+  const [moveDate, setMoveDate] = useState('');
+  const resources = useQuery({
+    queryKey: ['study-resources', session.skill_name],
+    queryFn: () => api.get<StudyResource[]>(`/api/v1/study/resources${session.skill_name ? `?skill=${encodeURIComponent(session.skill_name)}` : ''}`, token),
+  });
+  const explain = useMutation({
+    mutationFn: () => api.post<AssistResult>('/api/v1/study/assist', { action: 'explain_task', task_id: session.roadmap_task_id }, token),
+  });
+  const done = session.derived_state === 'done';
+  const nextWeek = new Date();
+  nextWeek.setDate(nextWeek.getDate() + 1);
+  const fallbackDate = `${nextWeek.getFullYear()}-${String(nextWeek.getMonth() + 1).padStart(2, '0')}-${String(nextWeek.getDate()).padStart(2, '0')}`;
+
+  return (
+    <View style={styles.sheet}>
+      <Text style={styles.sheetMeta}>{session.minutes_planned} min · {session.kind} · {session.derived_state}</Text>
+      {session.reason ? <Text style={styles.reason}>{session.reason}</Text> : null}
+      <Button title={explain.isPending ? 'Reading task…' : 'Why this task?'} variant="secondary" size="sm" loading={explain.isPending} onPress={() => explain.mutate()} />
+      {explain.data ? (
+        <View style={styles.explain}>
+          <Text style={styles.explainTitle}>{explain.data.title}</Text>
+          <Text style={styles.explainBody}>{explain.data.body}</Text>
+        </View>
+      ) : null}
+      <Text style={styles.fieldLabel}>Resources</Text>
+      {resources.data?.map((r) => (
+        <Text key={r.url} style={styles.resource}>· {r.title} ({r.kind} · {r.minutes} min)</Text>
+      ))}
+      {!done && (
+        <View style={styles.actions}>
+          <Text style={styles.fieldLabel}>Actual minutes</Text>
+          <View style={styles.inlineRow}>
+            <TextInput value={actual} onChangeText={setActual} keyboardType="number-pad" style={styles.miniInput} accessibilityLabel="Actual minutes" />
+            <Button title="Complete" size="sm" loading={busy} onPress={() => onAction('complete', { minutes_actual: Number(actual) || null })} />
+            {session.derived_state === 'planned' && (
+              <Button title="Start" size="sm" variant="secondary" loading={busy} onPress={() => onAction('start', {})} />
+            )}
+          </View>
+          <Text style={styles.fieldLabel}>Skip with reason (optional)</Text>
+          <View style={styles.inlineRow}>
+            <TextInput value={skipReason} onChangeText={setSkipReason} placeholder="Why skip?" placeholderTextColor={colors.faint} style={[styles.miniInput, styles.flex]} accessibilityLabel="Skip reason" />
+            <Button title="Skip" size="sm" variant="ghost" loading={busy} onPress={() => onAction('skip', { reason: skipReason || null })} />
+          </View>
+          <Text style={styles.fieldLabel}>Move to date (YYYY-MM-DD)</Text>
+          <View style={styles.inlineRow}>
+            <TextInput value={moveDate} onChangeText={setMoveDate} placeholder={fallbackDate} placeholderTextColor={colors.faint} style={[styles.miniInput, styles.flex]} accessibilityLabel="Move to date" />
+            <Button title="Move" size="sm" variant="secondary" loading={busy} onPress={() => onAction('reschedule', { to_date: moveDate || fallbackDate })} />
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function WeekStrip({ plan }: { plan: StudyPlan }) {
+  const maxUsed = Math.max(...plan.days.map((d) => d.used_minutes), 1);
+  return (
+    <Card style={styles.card}>
+      <CardTitle>This week</CardTitle>
+      <CardDescription>{plan.total_minutes} min planned</CardDescription>
+      <View style={styles.strip}>
+        {plan.days.map((d) => {
+          const done = d.sessions.length > 0 && d.sessions.every((s) => ['done', 'skipped'].includes(s.derived_state));
+          return (
+            <View key={d.day} style={styles.stripCol} accessibilityLabel={`${d.day}: ${d.used_minutes} of ${d.budget_minutes} minutes`}>
+              <View style={styles.stripTrack}>
+                <View style={[styles.stripFill, done ? styles.stripDone : d.used_minutes > 0 ? styles.stripSome : undefined, { height: `${d.budget_minutes === 0 ? 8 : Math.max(14, Math.round((d.used_minutes / maxUsed) * 100))}%` }]} />
+              </View>
+              <Text style={styles.stripDay}>{['S', 'M', 'T', 'W', 'T', 'F', 'S'][new Date(`${d.day}T12:00:00`).getDay()]}</Text>
+            </View>
+          );
+        })}
+      </View>
+      {plan.missed_count > 0 && <Text style={styles.missed}>{plan.missed_count} missed — replan to pull them forward.</Text>}
+    </Card>
+  );
+}
+
+function AssistCard() {
+  const queryClient = useQueryClient();
+  const { notify } = useToast();
+  const token = useAuth((s) => s.token);
+  const [shortenMin, setShortenMin] = useState('45');
+  const [preview, setPreview] = useState<AssistResult | null>(null);
+  const explain = useMutation({
+    mutationFn: () => api.post<AssistResult>('/api/v1/study/assist', { action: 'explain_plan' }, token),
+    onSuccess: (res) => notify({ title: res.title, description: res.body.slice(0, 140), tone: 'info' }),
+    onError: (e) => notify({ title: 'Assist failed', description: e instanceof ApiError ? e.message : 'Try again.', tone: 'danger' }),
+  });
+  const shorten = useMutation({
+    mutationFn: (apply: boolean) =>
+      api.post<AssistResult>('/api/v1/study/assist', { action: 'shorten_plan', minutes: Number(shortenMin) || 30, apply }, token),
+    onSuccess: (res) => {
+      if (res.applied) {
+        void queryClient.invalidateQueries({ queryKey: PLAN_KEY });
+        setPreview(null);
+        notify({ title: res.title, description: 'Moved sessions keep their links.', tone: 'success' });
+      } else {
+        setPreview(res);
+      }
+    },
+    onError: (e) => notify({ title: 'Assist failed', description: e instanceof ApiError ? e.message : 'Try again.', tone: 'danger' }),
+  });
+  return (
+    <Card style={[styles.card, styles.assist]}>
+      <View style={styles.splitHead}>
+        <View>
+          <CardTitle>Study assistant</CardTitle>
+          <CardDescription>Grounded in your plan</CardDescription>
+        </View>
+        <Sparkles size={16} color={colors.accent} />
+      </View>
+      <View style={styles.assistRow}>
+        <Button title="Why today?" variant="secondary" size="sm" loading={explain.isPending} onPress={() => explain.mutate()} />
+      </View>
+      <Text style={styles.fieldLabel}>Short day? Minutes available</Text>
+      <View style={styles.inlineRow}>
+        <TextInput value={shortenMin} onChangeText={setShortenMin} keyboardType="number-pad" style={[styles.miniInput, styles.flex]} accessibilityLabel="Minutes available" />
+        <Button title="Preview" variant="secondary" size="sm" loading={shorten.isPending} onPress={() => shorten.mutate(false)} />
+      </View>
+      {preview && !preview.applied && (
+        <View style={styles.preview}>
+          <Text style={styles.previewTitle}>{preview.title}</Text>
+          <Text style={styles.previewBody}>{preview.body}</Text>
+          <Button title="Apply shortening" size="sm" loading={shorten.isPending} onPress={() => shorten.mutate(true)} />
+        </View>
+      )}
+    </Card>
+  );
+}
+
+function ConsistencyCard({ consistency }: { consistency: Consistency | null }) {
+  if (!consistency) return null;
+  return (
+    <Card style={styles.card}>
+      <View style={styles.splitHead}>
+        <View>
+          <CardTitle>Consistency</CardTitle>
+          <CardDescription>Finished work, not planned hours</CardDescription>
+        </View>
+        <View style={styles.streak}>
+          <Flame size={15} color={colors.warning} />
+          <Text style={styles.streakText}>{consistency.streak_days}</Text>
+        </View>
+      </View>
+      <Text style={styles.consistency}>{consistency.explanation}</Text>
+      <View style={styles.consRow}>
+        <Progress value={Math.round(consistency.completion_rate_14d * 100)} label="14-day finish rate" />
+      </View>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { marginTop: spacing.lg },
-  list: { marginTop: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.borderSubtle },
-  body: { flex: 1 },
-  title: { color: colors.ink, fontSize: 13.5, fontWeight: '500' },
-  meta: { color: colors.faint, fontSize: 12, marginTop: 1 },
-  cta: { marginTop: spacing.lg },
-  week: { marginTop: spacing.md },
+  splitHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  list: { marginTop: spacing.md, gap: 8 },
+  empty: { color: colors.faint, fontSize: 13, textAlign: 'center', paddingVertical: spacing.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.borderSubtle, borderRadius: 12, padding: 12, backgroundColor: 'rgba(255,255,255,0.02)' },
+  rowMissed: { borderColor: 'rgba(255,184,77,0.35)', backgroundColor: colors.warningMuted },
+  rowBody: { flex: 1 },
+  rowTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '500' },
+  rowDone: { color: colors.faint, textDecorationLine: 'line-through' },
+  rowMeta: { color: colors.faint, fontSize: 12, marginTop: 2 },
+  sheet: { gap: 10 },
+  sheetMeta: { color: colors.muted, fontSize: 12.5 },
+  reason: { color: '#B9B0FF', fontSize: 13 },
+  fieldLabel: { color: colors.muted, fontSize: 12.5, fontWeight: '500', marginTop: 4 },
+  explain: { backgroundColor: colors.accentMuted, borderRadius: 10, padding: 12 },
+  explainTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '600' },
+  explainBody: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
+  resource: { color: colors.muted, fontSize: 12.5, lineHeight: 19 },
+  actions: { gap: 8, borderTopWidth: 1, borderTopColor: colors.borderSubtle, paddingTop: 12, marginTop: 4 },
+  inlineRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  miniInput: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: colors.borderDefault, backgroundColor: 'rgba(255,255,255,0.04)', paddingHorizontal: 12, color: colors.ink, fontSize: 14, minWidth: 90 },
+  flex: { flex: 1 },
+  strip: { flexDirection: 'row', gap: 6, marginTop: spacing.md },
+  stripCol: { flex: 1, alignItems: 'center', gap: 4 },
+  stripTrack: { height: 64, width: '100%', borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.04)', justifyContent: 'flex-end', padding: 3 },
+  stripFill: { width: '100%', borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.08)' },
+  stripSome: { backgroundColor: colors.brand },
+  stripDone: { backgroundColor: colors.success },
+  stripDay: { color: colors.faint, fontSize: 10 },
+  missed: { color: colors.warning, fontSize: 12, marginTop: 8 },
+  assist: { borderColor: 'rgba(66,217,255,0.2)' },
+  assistRow: { marginTop: spacing.md, flexDirection: 'row' },
+  preview: { marginTop: spacing.md, borderWidth: 1, borderColor: colors.borderDefault, borderRadius: 10, padding: 12, gap: 8 },
+  previewTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '600' },
+  previewBody: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  streakText: { color: colors.ink, fontSize: 14, fontWeight: '700' },
+  consistency: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8 },
+  consRow: { marginTop: spacing.md },
 });
