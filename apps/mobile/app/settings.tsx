@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Screen } from '@/components/shell/screen';
 import { BackHeader } from '@/components/shell/back-header';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
@@ -9,12 +10,25 @@ import { Select } from '@/components/ui/select';
 import { SegmentedControl } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
 import { Enter } from '@/components/motion/entrance';
+import { useAuth } from '@/lib/auth-store';
 import { spacing } from '@/constants/tokens';
 
 export default function Settings() {
+  const router = useRouter();
+  const logout = useAuth((s) => s.logout);
   const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
   const [session, setSession] = useState('50');
+  const [signingOut, setSigningOut] = useState(false);
   const { notify } = useToast();
+
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await logout();
+    } finally {
+      router.replace('/(auth)/login');
+    }
+  }
 
   return (
     <Screen>
@@ -60,6 +74,15 @@ export default function Settings() {
               onPress={() => notify({ title: 'Preferences saved', description: 'Phase 1 placeholder — nothing persisted.', tone: 'success' })}
             />
             <Button title="Reset" size="sm" variant="secondary" />
+          </View>
+        </Card>
+      </Enter>
+      <Enter delay={110}>
+        <Card style={styles.card}>
+          <CardTitle>Account</CardTitle>
+          <CardDescription>End the session on this device</CardDescription>
+          <View style={styles.block}>
+            <Button title="Sign out" variant="danger" size="sm" loading={signingOut} onPress={signOut} />
           </View>
         </Card>
       </Enter>

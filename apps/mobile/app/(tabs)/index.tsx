@@ -1,43 +1,80 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import { ArrowRight, CheckCircle2, Circle, Flame } from 'lucide-react-native';
-import { UtilityBar } from '@/components/shell/utility-bar';
+import { ArrowRight, CheckCircle2, Circle } from 'lucide-react-native';
 import { Screen, ScreenHeader } from '@/components/shell/screen';
+import { UtilityBar } from '@/components/shell/utility-bar';
 import { Card, CardDescription, CardTitle, GlassCard } from '@/components/ui/card';
 import { Progress, ProgressRing } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Enter } from '@/components/motion/entrance';
-import { insight, opportunities, skills, student, todayPlan } from '@/constants/placeholders';
+import { insight, opportunities, skills, todayPlan } from '@/constants/placeholders';
+import { useTwin } from '@/lib/query';
+import { useAuth } from '@/lib/auth-store';
 import { colors, spacing } from '@/constants/tokens';
 
+function GoalHero() {
+  const twinQuery = useTwin();
+  if (twinQuery.isLoading) {
+    return (
+      <GlassCard>
+        <Skeleton width="40%" />
+        <View style={{ height: 8 }} />
+        <Skeleton width="75%" height={20} />
+      </GlassCard>
+    );
+  }
+  const goal = twinQuery.data?.goal;
+  const twin = twinQuery.data?.twin;
+  if (!goal || !twin) {
+    return (
+      <GlassCard>
+        <Badge tone="brand" label="Current goal" />
+        <Text style={styles.goal}>Seed your Twin to set a goal</Text>
+        <Text style={styles.sub}>Onboarding takes about two minutes.</Text>
+        <Link href="/(onboarding)/onboarding" asChild>
+          <Button title="Start setup" />
+        </Link>
+      </GlassCard>
+    );
+  }
+  const coverage = twin.pace.required_weekly_hours > 0
+    ? Math.min(100, (twin.weekly_capacity_hours / twin.pace.required_weekly_hours) * 100)
+    : 0;
+  return (
+    <GlassCard>
+      <Badge tone="brand" label="Current goal" />
+      <Text style={styles.goal}>Become an {goal.target_role}</Text>
+      <Text style={styles.sub}>{goal.timeline_months}-month timeline · {twin.weekly_capacity_hours}h/week · Twin {twin.stage}</Text>
+      <View style={styles.ringRow}>
+        <ProgressRing value={coverage} />
+        <View style={styles.ringMeta}>
+          <Progress value={coverage} label="Capacity versus required pace" />
+          <Text style={styles.streakText}>
+            {twin.pace.verdict === 'on_track' ? 'Capacity covers the required pace' : 'Pace is tight — see Twin for why'}
+          </Text>
+        </View>
+      </View>
+      <Button title="Continue studying" />
+    </GlassCard>
+  );
+}
+
 export default function Home() {
+  const user = useAuth((s) => s.user);
+  const firstName = user?.display_name?.split(' ')[0] ?? 'there';
   return (
     <Screen>
       <UtilityBar />
       <ScreenHeader
-        eyebrow="Tuesday · Week 14"
-        title={`Good evening, ${student.name.split(' ')[0]}.`}
-        description="38% toward AI Engineer. Two sessions left — starting with gradient descent."
+        eyebrow="Daily command center"
+        title={`Good evening, ${firstName}.`}
+        description="Your Twin, today's focus, and what needs attention."
       />
 
       <Enter>
-        <GlassCard>
-          <Badge tone="brand" label="Current goal" />
-          <Text style={styles.goal}>Become an AI Engineer</Text>
-          <Text style={styles.sub}>{student.timeline} timeline · Phase 2 of 4</Text>
-          <View style={styles.ringRow}>
-            <ProgressRing value={student.progress} />
-            <View style={styles.ringMeta}>
-              <Progress value={student.progress} label="Goal progress" />
-              <View style={styles.streak}>
-                <Flame size={13} color={colors.warning} />
-                <Text style={styles.streakText}>{student.streak}-day streak</Text>
-              </View>
-            </View>
-          </View>
-          <Button title="Continue studying" />
-        </GlassCard>
+        <GoalHero />
       </Enter>
 
       <Enter delay={60}>
@@ -69,17 +106,8 @@ export default function Home() {
       <Enter delay={160}>
         <Card style={styles.card}>
           <CardTitle>Skills</CardTitle>
-          <View style={styles.skills}>
-            {skills.map((s) => (
-              <View key={s.name} style={styles.skill}>
-                <View style={styles.skillHead}>
-                  <Text style={styles.skillName}>{s.name}</Text>
-                  <Text style={styles.skillPct}>{s.level}%</Text>
-                </View>
-                <Progress value={s.level} label={`${s.name} proficiency`} />
-              </View>
-            ))}
-          </View>
+          <CardDescription>From your Twin · tap Twin for evidence</CardDescription>
+          <RealSkills />
         </Card>
       </Enter>
 
@@ -99,6 +127,24 @@ export default function Home() {
         </Card>
       </Enter>
     </Screen>
+  );
+}
+
+function RealSkills() {
+  const twinQuery = useTwin();
+  const list = twinQuery.data?.skills ?? skills.map((s) => ({ id: 0, name: s.name, confidence: s.level, band: '', evidence_confidence: '', evidence: [] as string[] }));
+  return (
+    <View style={styles.skills}>
+      {list.map((s) => (
+        <View key={s.name} style={styles.skill}>
+          <View style={styles.skillHead}>
+            <Text style={styles.skillName}>{s.name}</Text>
+            <Text style={styles.skillPct}>{s.confidence}%</Text>
+          </View>
+          <Progress value={s.confidence} label={`${s.name} proficiency`} />
+        </View>
+      ))}
+    </View>
   );
 }
 
