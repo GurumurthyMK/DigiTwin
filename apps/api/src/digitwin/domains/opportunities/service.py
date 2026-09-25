@@ -131,6 +131,7 @@ def list_matched(
     query: str | None = None,
     include_expired: bool = False,
     include_ineligible: bool = True,
+    sort: str = "relevance",
 ) -> list[MatchedOpportunity]:
     stmt = select(Opportunity).order_by(
         Opportunity.deadline.is_(None), Opportunity.deadline
@@ -156,7 +157,12 @@ def list_matched(
         if not result.eligible and not include_ineligible:
             continue
         out.append(_serialize(opp, result, saved.get(opp.id), today))
-    out.sort(key=lambda m: (not m.eligible, -m.relevance))
+    if sort == "deadline":
+        out.sort(
+            key=lambda m: (m.deadline is None, m.deadline or date.max, not m.eligible)
+        )
+    else:
+        out.sort(key=lambda m: (not m.eligible, -m.relevance))
     return out
 
 

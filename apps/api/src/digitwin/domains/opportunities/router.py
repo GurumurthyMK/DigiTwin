@@ -25,6 +25,7 @@ def discover(
     ),
     q: str | None = Query(default=None, max_length=120),
     include_expired: bool = False,
+    sort: str = Query(default="relevance", pattern="^(relevance|deadline)$"),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -33,7 +34,9 @@ def discover(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Unknown type '{type}'",
         )
-    return service.list_matched(db, user.id, date.today(), type, q, include_expired)
+    return service.list_matched(
+        db, user.id, date.today(), type, q, include_expired, True, sort
+    )
 
 
 @router.get("/saved", response_model=list[MatchedOpportunity])

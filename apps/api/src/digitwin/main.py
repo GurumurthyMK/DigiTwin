@@ -9,6 +9,7 @@ from digitwin.core.config import settings
 from digitwin.db.base import Base
 from digitwin.db.migrations import ensure_columns
 from digitwin.db.session import engine
+from digitwin.domains.analytics.router import router as analytics_router
 from digitwin.domains.education.models import (
     Education,  # noqa: F401 — registered for create_all
 )
@@ -86,6 +87,7 @@ def create_app() -> FastAPI:
 
     for router in (
         identity_router,
+        analytics_router,
         onboarding_router,
         profile_router,
         education_router,

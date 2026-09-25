@@ -65,6 +65,11 @@ def read_week(
         ) from None
 
 
+@router.get("/plans/history")
+def plan_history(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return service.list_plans(db, user.id, _today())
+
+
 @router.get("/plans/current", response_model=PlanDetail)
 def current_plan(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     try:

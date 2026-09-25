@@ -1,5 +1,7 @@
 """Roadmap HTTP surface: generate / read / update / adapt."""
 
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -63,6 +65,17 @@ def update_task(
     except TaskNotFoundError:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Task not found"
+        ) from None
+
+
+@router.get("/current/timeline")
+def timeline(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    try:
+        return service.timeline(db, user.id, date.today())
+    except RoadmapNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No roadmap yet — generate one first.",
         ) from None
 
 

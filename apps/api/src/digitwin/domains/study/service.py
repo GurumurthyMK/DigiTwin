@@ -9,7 +9,7 @@ one), always trailed by a TwinSignal.
 
 from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
 
 from digitwin.domains.profile.models import Profile
@@ -279,6 +279,36 @@ def get_current(db: Session, user_id: int, today: date) -> PlanDetail:
     if plan is None:
         raise StudyNotReadyError
     return _detail(db, plan, today)
+
+
+def list_plans(db: Session, user_id: int, today: date) -> list[dict]:
+    """Plan history for the planning workspace, newest first."""
+    rows = list(
+        db.scalars(
+            select(StudyPlan)
+            .where(StudyPlan.user_id == user_id)
+            .order_by(desc(StudyPlan.week_start))
+            .limit(12)
+        )
+    )
+    out = []
+    for plan in rows:
+        sessions = list(
+            db.scalars(select(StudySession).where(StudySession.plan_id == plan.id))
+        )
+        done = sum(1 for s in sessions if s.status == "done")
+        out.append(
+            {
+                "id": plan.id,
+                "week_start": plan.week_start.isoformat(),
+                "status": plan.status,
+                "total_minutes": plan.total_minutes,
+                "sessions": len(sessions),
+                "sessions_done": done,
+                "is_current_week": plan.week_start == monday_of(today),
+            }
+        )
+    return out
 
 
 def _own_session(db: Session, user_id: int, session_id: int) -> StudySession:

@@ -11,7 +11,7 @@ from digitwin.domains.profile.models import Profile
 from digitwin.domains.profile.schemas import ProfilePublic
 from digitwin.domains.skills.models import Skill
 from digitwin.domains.twin import builder
-from digitwin.domains.twin.models import Twin, TwinSnapshot
+from digitwin.domains.twin.models import Twin, TwinSignal, TwinSnapshot
 from digitwin.domains.twin.schemas import (
     SkillWithEvidence,
     SnapshotPublic,
@@ -155,3 +155,41 @@ def list_snapshots(db: Session, user_id: int) -> list[SnapshotPublic]:
         .order_by(desc(TwinSnapshot.id))
     )
     return [SnapshotPublic.model_validate(r) for r in rows]
+
+
+class SnapshotNotFoundError(Exception):
+    pass
+
+
+def get_snapshot(db: Session, user_id: int, snapshot_id: int) -> dict:
+    row = db.get(TwinSnapshot, snapshot_id)
+    if row is None or row.user_id != user_id:
+        raise SnapshotNotFoundError
+    return {
+        "id": row.id,
+        "reason": row.reason,
+        "derived": row.derived,
+        "created_at": row.created_at,
+    }
+
+
+def list_signals(db: Session, user_id: int, limit: int = 50) -> list[dict]:
+    rows = list(
+        db.scalars(
+            select(TwinSignal)
+            .where(TwinSignal.user_id == user_id)
+            .order_by(desc(TwinSignal.id))
+            .limit(limit)
+        )
+    )
+    return [
+        {
+            "id": r.id,
+            "kind": r.kind,
+            "label": r.label,
+            "detail": r.detail,
+            "weight": r.weight,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in rows
+    ]

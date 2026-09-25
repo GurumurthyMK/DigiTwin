@@ -510,3 +510,59 @@ def apply_adaptations(
             dedupe_key=f"roadmap-adapted:{snapshot.id}",
         )
     return _detail(roadmap, db)
+
+
+def timeline(db: Session, user_id: int, today) -> dict:
+    """Lay phases across calendar weeks from estimated hours and capacity.
+
+    Pure arithmetic over the current roadmap: each phase consumes
+    ceil(hours / weekly_capacity) weeks starting where the previous one
+    ends. Done phases collapse to their actual span marker. The result is
+    a planning sketch, labelled as such — execution reality comes from
+    study plans, not this projection.
+    """
+    from datetime import timedelta
+
+    detail = get_current(db, user_id)
+    profile = db.get(Profile, user_id)
+    capacity = 0.0
+    if profile is not None:
+        capacity = 5 * profile.weekday_hours + 2 * profile.weekend_hours
+    assumed = False
+    if capacity <= 0:
+        capacity = 5.0
+        assumed = True
+    week0 = today - timedelta(days=today.weekday())
+    cursor = 0
+    phases = []
+    for phase in detail.phases:
+        weeks = max(1, int(-(-phase.estimated_hours // capacity)))
+        phases.append(
+            {
+                "id": phase.id,
+                "title": phase.title,
+                "status": phase.status,
+                "progress": phase.progress,
+                "estimated_hours": phase.estimated_hours,
+                "start_week": (week0 + timedelta(weeks=cursor)).isoformat(),
+                "end_week": (week0 + timedelta(weeks=cursor + weeks - 1)).isoformat(),
+                "weeks": weeks,
+            }
+        )
+        cursor += weeks
+    return {
+        "week_start": week0.isoformat(),
+        "today": today.isoformat(),
+        "weekly_capacity_hours": round(capacity, 1),
+        "capacity_assumed": assumed,
+        "total_weeks": cursor,
+        "phases": phases,
+        "note": (
+            "Projection from estimates and availability — study plans record what actually happens."
+            + (
+                " Capacity assumed at 5h/week: set availability for a personal projection."
+                if assumed
+                else ""
+            )
+        ),
+    }
