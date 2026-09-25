@@ -173,6 +173,13 @@ Core entities include:
 - Class
 - Notification
 
+Deferred until the capability needs them (no speculative tables):
+`GoalMilestone` (goal decomposition lives in roadmap phases),
+`SkillEvidence` (covered by `TwinSignal`), `LearningResource` (curated
+in-code catalog until an ingestion pipeline exists), `AIConversation` /
+`AIMessage` / `AIInsight` (no model provider wired yet; assist outputs
+are derived, not persisted).
+
 ---
 
 # State Management

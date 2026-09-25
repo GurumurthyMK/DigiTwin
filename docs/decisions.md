@@ -183,3 +183,22 @@ Mobile is untouched by Phase 6 except home-panel honesty fixes; all
 backend additions are read-only or additive, so shared behavior cannot
 regress. The AI workspace stays deterministic — free-form chat waits
 for a model provider rather than pretending.
+
+---
+
+## ADR-017 — Production Posture (Phase 7)
+
+- **Auth**: stateless JWT stands; brute force is slowed by an
+  in-memory per-IP window on `/auth/*` (edge termination required for
+  multi-instance). Production boots refuse the default secret, hide API
+  docs, and hide demo entry; the demo seeder refuses production.
+- **Schema**: Alembic owns fresh/prod databases (`RUN_MIGRATIONS=true`);
+  the dev path stays idempotent. Deferred entities are listed in
+  `architecture.md` rather than created speculatively.
+- **Reliability/observability**: fixed 500 envelope, request-ID
+  correlation, JSON access logs, `/metrics`, DB-aware `/health`,
+  optional Sentry. 15s client timeouts with offline-mapped errors.
+- **Contrast**: tertiary text raised to 5.11:1 (AA) across all surfaces.
+- **Tests**: backend suite is hermetic (throwaway SQLite, no services);
+  CI runs all three apps. Browser/device interaction testing remains
+  manual — no E2E harness is wired yet.
