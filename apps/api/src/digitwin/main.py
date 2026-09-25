@@ -1,6 +1,7 @@
 """FastAPI application factory + production entrypoint."""
 
 import logging
+import os
 import time
 from contextlib import asynccontextmanager
 
@@ -86,9 +87,19 @@ async def lifespan(app: FastAPI):
             "Refusing to boot production with the default JWT secret. "
             "Set JWT_SECRET to a generated value."
         )
-    # Development convenience. Versioned migrations arrive in Phase 7.
-    Base.metadata.create_all(bind=engine)
-    ensure_columns(engine)
+    if os.getenv("RUN_MIGRATIONS", "false").lower() == "true":
+        # Deploys and compose: Alembic owns the schema, then seeds run.
+        from pathlib import Path
+
+        from alembic import command
+        from alembic.config import Config
+
+        cfg = Config(str(Path(__file__).resolve().parents[2] / "alembic.ini"))
+        command.upgrade(cfg, "head")
+    else:
+        # Local development: idempotent create + legacy column bridge.
+        Base.metadata.create_all(bind=engine)
+        ensure_columns(engine)
     from digitwin.db.session import SessionLocal
     from digitwin.domains.learning.service import seed_learning
     from digitwin.domains.opportunities.service import seed_catalog
