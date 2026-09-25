@@ -66,34 +66,18 @@ def _rollup(tasks: list[RoadmapTask]) -> str:
 
 
 def _detail(roadmap: Roadmap, db: Session) -> RoadmapDetail:
-    phases = list(
-        db.scalars(
-            select(RoadmapPhase)
-            .where(RoadmapPhase.roadmap_id == roadmap.id)
-            .order_by(RoadmapPhase.order)
-        )
-    )
+    # Tree is eager-loaded via selectin relationships: walking attributes
+    # below issues no per-level queries (see test_roadmap query-count test).
+    phases = sorted(roadmap.phases, key=lambda p: p.order)
     phase_details: list[PhaseDetail] = []
     all_tasks: list[RoadmapTask] = []
     id_to_key: dict[int, str] = {}
     for phase in phases:
-        milestones = list(
-            db.scalars(
-                select(RoadmapMilestone)
-                .where(RoadmapMilestone.phase_id == phase.id)
-                .order_by(RoadmapMilestone.order)
-            )
-        )
+        milestones = sorted(phase.milestones, key=lambda m: m.order)
         milestone_details: list[MilestoneDetail] = []
         phase_tasks: list[RoadmapTask] = []
         for milestone in milestones:
-            tasks = list(
-                db.scalars(
-                    select(RoadmapTask)
-                    .where(RoadmapTask.milestone_id == milestone.id)
-                    .order_by(RoadmapTask.order)
-                )
-            )
+            tasks = sorted(milestone.tasks, key=lambda t: t.order)
             phase_tasks.extend(tasks)
             pct, done_min, total_min = _task_progress(tasks)
             milestone_details.append(
@@ -494,6 +478,9 @@ def apply_adaptations(
         applied += 1
     if applied:
         db.commit()
+        # The tree may already be loaded in this session (recommendations
+        # walk it); expire so the final read sees the appended milestones.
+        db.expire_all()
         snapshot = twin_service.record_snapshot(
             db,
             user_id,

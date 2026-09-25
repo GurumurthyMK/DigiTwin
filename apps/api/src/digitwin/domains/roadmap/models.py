@@ -17,7 +17,7 @@ from sqlalchemy import (
     Text,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from digitwin.db.base import Base
 
@@ -40,6 +40,13 @@ class Roadmap(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # Eager tree: reading a roadmap must not fan out into per-level queries.
+    phases: Mapped[list["RoadmapPhase"]] = relationship(
+        back_populates="roadmap",
+        cascade="all, delete-orphan",
+        order_by="RoadmapPhase.order",
+        lazy="selectin",
+    )
 
 
 class RoadmapPhase(Base):
@@ -57,6 +64,13 @@ class RoadmapPhase(Base):
     focus_skills: Mapped[list[str]] = mapped_column(JSON, default=list)
     status: Mapped[str] = mapped_column(String(20), default="locked")
     estimated_hours: Mapped[float] = mapped_column(default=0)
+    roadmap: Mapped["Roadmap"] = relationship(back_populates="phases")
+    milestones: Mapped[list["RoadmapMilestone"]] = relationship(
+        back_populates="phase",
+        cascade="all, delete-orphan",
+        order_by="RoadmapMilestone.order",
+        lazy="selectin",
+    )
 
 
 class RoadmapMilestone(Base):
@@ -71,6 +85,13 @@ class RoadmapMilestone(Base):
     description: Mapped[str | None] = mapped_column(Text, default=None)
     status: Mapped[str] = mapped_column(String(20), default="pending")
     estimated_hours: Mapped[float] = mapped_column(default=0)
+    phase: Mapped["RoadmapPhase"] = relationship(back_populates="milestones")
+    tasks: Mapped[list["RoadmapTask"]] = relationship(
+        back_populates="milestone",
+        cascade="all, delete-orphan",
+        order_by="RoadmapTask.order",
+        lazy="selectin",
+    )
 
 
 class RoadmapTask(Base):
@@ -89,3 +110,4 @@ class RoadmapTask(Base):
     # Ids of RoadmapTasks (same roadmap) that must complete first.
     depends_on: Mapped[list[int]] = mapped_column(JSON, default=list)
     status: Mapped[str] = mapped_column(String(20), default="pending")
+    milestone: Mapped["RoadmapMilestone"] = relationship(back_populates="tasks")

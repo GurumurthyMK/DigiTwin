@@ -287,3 +287,60 @@ def test_validation_rejects_bad_proposals():
         ],
     )
     assert any("ceiling" in e for e in validate_proposal(over))
+
+
+def test_roadmap_read_is_query_bounded():
+    """The roadmap tree must load eagerly: get_current stays flat
+    regardless of phase/milestone/task counts (was 1+P+M+T queries)."""
+    from sqlalchemy import create_engine, event
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+
+    from digitwin.db.base import Base
+    from digitwin.domains.identity.schemas import RegisterRequest
+    from digitwin.domains.identity.service import register
+    from digitwin.domains.onboarding import service as onboarding_service
+    from digitwin.domains.onboarding.schemas import OnboardingPayload
+    from digitwin.domains.roadmap import service as roadmap_service
+
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    Base.metadata.create_all(bind=engine)
+    session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    db = session_factory()
+    user = register(
+        db, RegisterRequest(email="perf@example.com", password="perf-perf-2026", name="Perf")
+    ).user
+    onboarding_service.complete(
+        db,
+        user.id,
+        OnboardingPayload(
+            education={
+                "university": "U",
+                "degree": "B",
+                "department": "C",
+                "year": 1,
+                "semester": 1,
+                "subjects": [],
+            },
+            skills=[{"name": "Python", "confidence": 10}],
+            goal={"target_role": "AI Engineer", "timeline_months": 10},
+            current_state={},
+            availability={"weekday_hours": 2, "weekend_hours": 2},
+            preferences={},
+        ),
+    )
+    roadmap_service.generate(db, user.id)
+    db.expire_all()
+
+    count = 0
+
+    @event.listens_for(engine, "before_cursor_execute")
+    def _count(*args):
+        nonlocal count
+        count += 1
+
+    detail = roadmap_service.get_current(db, user.id)
+    assert detail.total_minutes > 0
+    assert count <= 5, f"roadmap read took {count} queries"
