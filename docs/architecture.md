@@ -180,6 +180,13 @@ in-code catalog until an ingestion pipeline exists), `AIConversation` /
 `AIMessage` / `AIInsight` (no model provider wired yet; assist outputs
 are derived, not persisted).
 
+Update (Phase 8): `GoalMilestone`, `LearningResource`,
+`AIConversation`, `AIMessage` and `AIInsight` graduated from this list
+— milestones mirror roadmap phases, resources seed from the curated
+catalog into an ingestion-ready table, and conversations/insights
+persist grounded assist outputs. `SkillEvidence` remains covered by
+`TwinSignal` by design.
+
 ---
 
 # State Management

@@ -202,3 +202,19 @@ for a model provider rather than pretending.
 - **Tests**: backend suite is hermetic (throwaway SQLite, no services);
   CI runs all three apps. Browser/device interaction testing remains
   manual — no E2E harness is wired yet.
+
+---
+
+## ADR-018 — Intelligence Without Oracles (Phase 8)
+
+- Goal milestones mirror roadmap phases (linked, rolled up on read) so
+  goal progress and trajectory progress cannot disagree.
+- Twin stage advances on a counted evidence rule (5 observed sessions),
+  never on vibes; missed work trails signals without lowering estimates;
+  untracked-skill completions still record evidence.
+- Assist actions are validated dispatch over owned state, persisted as
+  conversations; free-form chat waits for a model provider.
+- Relevance scores stay capped and cited; roadmap focus overlap is an
+  appended reason, never a hidden bonus.
+- Migrations stay explicit per-revision; the baseline is frozen
+  generated DDL, verified by scratch-database round-trips.
