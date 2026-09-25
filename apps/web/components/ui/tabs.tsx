@@ -5,15 +5,17 @@ import { cn } from '@/lib/utils';
 
 export function Tabs({
   defaultValue,
+  value,
   items,
   onValueChange,
 }: {
-  defaultValue: string;
+  defaultValue?: string;
+  value?: string;
   items: { value: string; label: string; content?: React.ReactNode }[];
   onValueChange?: (v: string) => void;
 }) {
   return (
-    <TabsPrimitive.Root defaultValue={defaultValue} onValueChange={onValueChange}>
+    <TabsPrimitive.Root defaultValue={defaultValue} value={value} onValueChange={onValueChange}>
       <TabsPrimitive.List
         aria-label="Tabs"
         className="inline-flex items-center gap-1 rounded-xl border border-white/[0.07] bg-white/[0.03] p-1"

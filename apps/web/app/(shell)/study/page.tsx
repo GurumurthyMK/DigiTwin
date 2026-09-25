@@ -1,10 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, CheckCircle2, ChevronRight, Circle, Flame, History, Play, RotateCcw, Sparkles, Wand2 } from 'lucide-react';
 import { SectionHeader } from '@/components/shell/section-header';
 import { PageEnter, Stagger, StaggerItem } from '@/components/motion/entrance';
+import { Tabs } from '@/components/ui/tabs';
+import { useUrlTab } from '@/hooks/use-url-tab';
+import { PlansTab, WeekGrid } from './workspace';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -100,11 +103,6 @@ function StudyView({ plan, consistency }: { plan: StudyPlan; consistency: Consis
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const token = useAuth((s) => s.token);
-  const today = todayISO();
-  const todayDay = plan.days.find((d) => d.day === today);
-  const todaySessions = (todayDay?.sessions ?? []).filter((s) => !['rescheduled'].includes(s.status));
-  const remaining = todaySessions.filter((s) => ['planned', 'in_progress'].includes(s.derived_state));
-  const remainingMin = remaining.reduce((a, s) => a + s.minutes_planned, 0);
 
   const regenerate = useMutation({
     mutationFn: () => api.post<StudyPlan>('/api/v1/study/plans/generate', {}, token),
@@ -114,15 +112,55 @@ function StudyView({ plan, consistency }: { plan: StudyPlan; consistency: Consis
     },
     onError: (e) => notify({ title: 'Replan failed', description: e instanceof ApiError ? e.message : 'Try again.', tone: 'danger' }),
   });
+  return (
+    <Suspense fallback={null}>
+      <StudyTabs plan={plan} consistency={consistency} regeneratePending={regenerate.isPending} onRegenerate={() => regenerate.mutate()} />
+    </Suspense>
+  );
+}
 
+function StudyTabs({ plan, consistency, regeneratePending, onRegenerate }: {
+  plan: StudyPlan;
+  consistency: Consistency | null;
+  regeneratePending: boolean;
+  onRegenerate: () => void;
+}) {
+  const today = todayISO();
+  const todayDay = plan.days.find((d) => d.day === today);
+  const todaySessions = (todayDay?.sessions ?? []).filter((s) => !['rescheduled'].includes(s.status));
+  const remaining = todaySessions.filter((s) => ['planned', 'in_progress'].includes(s.derived_state));
+  const remainingMin = remaining.reduce((a, s) => a + s.minutes_planned, 0);
+  const [tab, setTab] = useUrlTab('today', ['today', 'week', 'plans']);
   return (
     <div>
       <SectionHeader
         eyebrow={`Execution · week of ${plan.week_start}`}
-        title="Today"
+        title="Study workspace"
         description={plan.missed_count > 0 ? `${plan.missed_count} missed earlier this week — replan to pull them forward.` : plan.explanation}
-        action={<Button variant="secondary" loading={regenerate.isPending} onClick={() => regenerate.mutate()}><RotateCcw aria-hidden /> Replan week</Button>}
+        action={<Button variant="secondary" loading={regeneratePending} onClick={onRegenerate}><RotateCcw aria-hidden /> Replan week</Button>}
       />
+      <Tabs
+        value={tab}
+        onValueChange={setTab}
+        items={[
+          { value: 'today', label: 'Today', content: <TodayPanel plan={plan} consistency={consistency} todaySessions={todaySessions} todayDay={todayDay} remaining={remaining} remainingMin={remainingMin} /> },
+          { value: 'week', label: 'Week', content: <WeekGrid plan={plan} renderRow={(s) => <TodayRow session={s} />} /> },
+          { value: 'plans', label: 'Plans', content: <PlansTab onRegenerated={() => setTab('today')} /> },
+        ]}
+      />
+    </div>
+  );
+}
+
+function TodayPanel({ plan, consistency, todaySessions, todayDay, remaining, remainingMin }: {
+  plan: StudyPlan;
+  consistency: Consistency | null;
+  todaySessions: StudySessionItem[];
+  todayDay: StudyPlan['days'][number] | undefined;
+  remaining: StudySessionItem[];
+  remainingMin: number;
+}) {
+  return (
       <Stagger>
         <div className="grid gap-4 lg:grid-cols-5">
           <div className="flex flex-col gap-4 lg:col-span-3">
@@ -160,7 +198,6 @@ function StudyView({ plan, consistency }: { plan: StudyPlan; consistency: Consis
           </div>
         </div>
       </Stagger>
-    </div>
   );
 }
 
