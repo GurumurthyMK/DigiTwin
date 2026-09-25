@@ -17,6 +17,7 @@ import { useToast } from '@/components/ui/toast';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import type { AdaptationRecommendation, RoadmapDetail, RoadmapSummary, RoadmapTask } from '@/lib/roadmap-types';
+import { DependenciesTab, TimelineTab } from './workspace-tabs';
 import { cn } from '@/lib/utils';
 
 function useRoadmap() {
@@ -121,6 +122,8 @@ function RoadmapView({ roadmap }: { roadmap: RoadmapDetail }) {
         defaultValue="overview"
         items={[
           { value: 'overview', label: 'Overview', content: <PhaseTimeline roadmap={roadmap} /> },
+          { value: 'timeline', label: 'Timeline', content: <TimelineTab /> },
+          { value: 'deps', label: 'Dependencies', content: <DependenciesTab roadmap={roadmap} /> },
           { value: 'adapt', label: 'Adaptations', content: <Adaptations /> },
           { value: 'history', label: 'History', content: <History /> },
         ]}

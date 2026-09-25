@@ -64,6 +64,25 @@ export interface RoadmapSummary {
   created_at: string;
 }
 
+export interface RoadmapTimeline {
+  week_start: string;
+  today: string;
+  weekly_capacity_hours: number;
+  capacity_assumed: boolean;
+  total_weeks: number;
+  phases: {
+    id: number;
+    title: string;
+    status: string;
+    progress: number;
+    estimated_hours: number;
+    start_week: string;
+    end_week: string;
+    weeks: number;
+  }[];
+  note: string;
+}
+
 export interface AdaptationRecommendation {
   id: string;
   type: string;
