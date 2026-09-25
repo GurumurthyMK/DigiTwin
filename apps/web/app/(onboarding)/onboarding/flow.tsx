@@ -99,7 +99,7 @@ export function OnboardingFlow() {
           <Hexagon className="size-4 text-white" />
         </span>
         <span className="text-[15px] font-semibold">DigiTwin setup</span>
-        <span className="ml-auto text-xs tabular-nums text-[#5F6879]">Step {step + 1} of {STEPS.length}</span>
+        <span className="ml-auto text-xs tabular-nums text-[#79839A]">Step {step + 1} of {STEPS.length}</span>
       </div>
 
       <Progress value={pct} ariaLabel={`Onboarding progress, step ${step + 1} of ${STEPS.length}`} />
@@ -160,7 +160,7 @@ function Review({ d }: { d: Draft }) {
     <dl className="flex flex-col gap-3.5">
       {rows.map(([k, v]) => (
         <div key={k} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-          <dt className="text-xs uppercase tracking-[0.06em] text-[#5F6879]">{k}</dt>
+          <dt className="text-xs uppercase tracking-[0.06em] text-[#79839A]">{k}</dt>
           <dd className="mt-1 text-[13.5px] leading-5 text-white">{v}</dd>
         </div>
       ))}

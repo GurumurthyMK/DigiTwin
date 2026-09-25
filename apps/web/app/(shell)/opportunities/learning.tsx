@@ -53,7 +53,7 @@ export function TutorsTab() {
             <Card key={t.id}>
               <div className="flex items-center gap-2 text-xs text-[#FFC878]">
                 <Star className="size-3.5" aria-hidden /> {t.rating} · {t.total_sessions} sessions
-                {t.hourly_rate != null && <span className="text-[#5F6879]">· ${t.hourly_rate}/h</span>}
+                {t.hourly_rate != null && <span className="text-[#79839A]">· ${t.hourly_rate}/h</span>}
               </div>
               <CardTitle className="mt-1.5">{t.name}</CardTitle>
               <CardDescription>{t.headline}</CardDescription>
@@ -74,7 +74,7 @@ export function TutorsTab() {
             {sessions.data.map((s) => (
               <li key={s.id} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[13px]">
                 <span className="flex-1 text-white">{s.subject} · {s.tutor_name}</span>
-                <span className="text-xs text-[#5F6879]">{new Date(s.scheduled_at).toLocaleString()}</span>
+                <span className="text-xs text-[#79839A]">{new Date(s.scheduled_at).toLocaleString()}</span>
                 <Badge tone={s.status === 'cancelled' ? 'neutral' : 'brand'}>{s.status}</Badge>
               </li>
             ))}
@@ -120,7 +120,7 @@ function TutorProfileSheet({ tutorId, onClose }: { tutorId: number | null; onClo
           <div className="mt-3 flex flex-wrap gap-1.5">
             {tutor.subjects.map((s) => <Badge key={s} tone="neutral">{s}</Badge>)}
           </div>
-          <p className="mt-2 text-xs text-[#5F6879]">Available: {tutor.availability.join(', ') || '—'}</p>
+          <p className="mt-2 text-xs text-[#79839A]">Available: {tutor.availability.join(', ') || '—'}</p>
           <div className="mt-4 grid gap-3 border-t border-white/[0.06] pt-4">
             <Select label="Subject" value={subject} onValueChange={setSubject} placeholder="Choose a subject…" options={tutor.subjects.map((s) => ({ value: s, label: s }))} />
             <Input label="Preferred time" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
@@ -165,7 +165,7 @@ export function ClassesTab() {
             <Badge tone={c.enrollment_status === 'enrolled' ? 'success' : c.enrollment_status === 'waitlisted' ? 'warning' : 'neutral'}>
               {c.enrollment_status ?? (c.spots_left === 0 ? 'full' : `${c.spots_left} spots`)}
             </Badge>
-            <span className="text-xs text-[#5F6879]">{c.subject} · {c.level}</span>
+            <span className="text-xs text-[#79839A]">{c.subject} · {c.level}</span>
           </div>
           <CardTitle className="mt-1.5">{c.title}</CardTitle>
           <CardDescription>{c.description}</CardDescription>
@@ -173,7 +173,7 @@ export function ClassesTab() {
             <CalendarDays className="size-3.5 text-[#9AA3B2]" aria-hidden />
             {(c.schedule.days ?? []).join(' & ')}{c.schedule.time ? ` · ${c.schedule.time}` : ''} · starts {new Date(c.starts_at).toLocaleDateString()}
           </p>
-          {c.tutor_name && <p className="mt-1 text-xs text-[#5F6879]">Led by {c.tutor_name}</p>}
+          {c.tutor_name && <p className="mt-1 text-xs text-[#79839A]">Led by {c.tutor_name}</p>}
           {!c.enrollment_status && (
             <Button size="sm" variant="secondary" loading={enroll.isPending} onClick={() => enroll.mutate(c.id)} className="mt-3">
               {c.spots_left === 0 ? 'Join waitlist' : 'Enroll'}

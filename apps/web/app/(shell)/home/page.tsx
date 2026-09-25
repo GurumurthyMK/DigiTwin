@@ -49,9 +49,9 @@ export default function HomePage() {
                 <CalendarDays className="size-4 text-[#9AA3B2]" aria-hidden />
               </CardHeader>
               <ul className="flex flex-col gap-2.5 text-[13px]">
-                <li className="flex justify-between gap-2"><span className="text-white">Milestone review: Core ML</span><span className="shrink-0 text-[#5F6879]">Thu</span></li>
-                <li className="flex justify-between gap-2"><span className="text-white">Practice set: SQL joins</span><span className="shrink-0 text-[#5F6879]">Fri</span></li>
-                <li className="flex justify-between gap-2"><span className="text-white">Weekly reflection</span><span className="shrink-0 text-[#5F6879]">Sun</span></li>
+                <li className="flex justify-between gap-2"><span className="text-white">Milestone review: Core ML</span><span className="shrink-0 text-[#79839A]">Thu</span></li>
+                <li className="flex justify-between gap-2"><span className="text-white">Practice set: SQL joins</span><span className="shrink-0 text-[#79839A]">Fri</span></li>
+                <li className="flex justify-between gap-2"><span className="text-white">Weekly reflection</span><span className="shrink-0 text-[#79839A]">Sun</span></li>
               </ul>
               <PageEnter delay={0.1}>
                 <Link href="/ai" className="mt-auto inline-flex items-center gap-2 pt-5 text-[13px] font-medium text-[#B9B0FF] hover:text-white">

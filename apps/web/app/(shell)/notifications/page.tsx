@@ -62,7 +62,7 @@ export default function NotificationsPage() {
                 <Card className={n.read_at === null ? 'border-[rgba(109,93,251,0.3)]' : undefined}>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={toneFor(n.kind) as 'warning' | 'brand' | 'accent' | 'success' | 'neutral'}>{n.kind}</Badge>
-                    <span className="text-xs text-[#5F6879]">{new Date(n.created_at).toLocaleString()}</span>
+                    <span className="text-xs text-[#79839A]">{new Date(n.created_at).toLocaleString()}</span>
                     {n.read_at === null && (
                       <button type="button" onClick={() => read.mutate(n.id)} className="ml-auto text-xs font-medium text-[#B9B0FF] hover:text-white">
                         Mark read

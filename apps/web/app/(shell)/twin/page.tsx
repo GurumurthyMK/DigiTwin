@@ -109,15 +109,15 @@ export default function TwinPage() {
                         <Badge tone={s.band === 'strong' ? 'success' : s.band === 'developing' ? 'brand' : 'warning'}>{s.band}</Badge>
                       </div>
                       <Progress value={s.confidence} ariaLabel={`${s.name} confidence`} />
-                      <p className="mt-1.5 text-xs text-[#5F6879] underline-offset-2 group-open:no-underline">Why? <span className="underline">show evidence</span></p>
+                      <p className="mt-1.5 text-xs text-[#79839A] underline-offset-2 group-open:no-underline">Why? <span className="underline">show evidence</span></p>
                     </summary>
                     <ul className="mt-2 flex flex-col gap-1.5 border-t border-white/[0.06] pt-2.5">
                       {s.evidence.map((e, i) => (
                         <li key={i} className="flex gap-2 text-xs leading-5 text-[#9AA3B2]">
-                          <History className="mt-1 size-3 shrink-0 text-[#5F6879]" aria-hidden />{e}
+                          <History className="mt-1 size-3 shrink-0 text-[#79839A]" aria-hidden />{e}
                         </li>
                       ))}
-                      <li className="text-xs text-[#5F6879]">Evidence confidence: {s.evidence_confidence}</li>
+                      <li className="text-xs text-[#79839A]">Evidence confidence: {s.evidence_confidence}</li>
                     </ul>
                   </details>
                 ))}
@@ -163,7 +163,7 @@ export default function TwinPage() {
               <ul className="flex flex-col gap-3">
                 {t.development_areas.map((d) => (
                   <li key={d.skill} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-                    <p className="text-[13.5px] font-medium text-white">{d.skill} <span className="ml-1 text-xs font-normal text-[#5F6879]">{d.confidence}%</span></p>
+                    <p className="text-[13.5px] font-medium text-white">{d.skill} <span className="ml-1 text-xs font-normal text-[#79839A]">{d.confidence}%</span></p>
                     <p className="mt-1 text-[13px] leading-5 text-[#9AA3B2]">{d.reason}</p>
                   </li>
                 ))}
@@ -184,7 +184,7 @@ export default function TwinPage() {
                 <span className="font-medium text-white">Strengths: </span>
                 {t.strengths.length > 0 ? t.strengths.join(', ') : 'None yet — strengths emerge as confidence grows.'}
               </p>
-              <p className="mt-3 border-t border-white/[0.06] pt-3 text-xs text-[#5F6879]">
+              <p className="mt-3 border-t border-white/[0.06] pt-3 text-xs text-[#79839A]">
                 Snapshot #{t.latest_snapshot?.id} · {t.latest_snapshot?.reason} · {t.latest_snapshot ? new Date(t.latest_snapshot.created_at).toLocaleString() : '—'}
               </p>
               <div className="mt-4">

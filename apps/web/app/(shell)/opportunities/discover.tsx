@@ -122,7 +122,7 @@ export function OpportunityCard({ opp, onOpen }: { opp: MatchedOpportunity; onOp
       <div className="flex items-start justify-between gap-3">
         <span className="flex items-baseline gap-1">
           <span className="text-xl font-bold tabular-nums tracking-tight text-white">{opp.relevance}</span>
-          <span className="text-xs text-[#5F6879]">% match</span>
+          <span className="text-xs text-[#79839A]">% match</span>
         </span>
         <button
           type="button"
@@ -139,7 +139,7 @@ export function OpportunityCard({ opp, onOpen }: { opp: MatchedOpportunity; onOp
         <CardTitle className="hover:underline">{opp.title}</CardTitle>
       </button>
       <CardDescription>{opp.organization} · {opp.type}</CardDescription>
-      <p className="mt-1 flex items-center gap-1 text-xs text-[#5F6879]">
+      <p className="mt-1 flex items-center gap-1 text-xs text-[#79839A]">
         <MapPin className="size-3" aria-hidden /> {opp.remote ? 'Remote' : opp.location || 'Location TBA'}
         {opp.deadline && <span> · due {opp.deadline}</span>}
       </p>
@@ -152,7 +152,7 @@ export function OpportunityCard({ opp, onOpen }: { opp: MatchedOpportunity; onOp
         </p>
       )}
       {opp.gaps.length > 0 && (
-        <p className="mt-1 truncate text-xs text-[#5F6879]" title={opp.gaps.join(' · ')}>
+        <p className="mt-1 truncate text-xs text-[#79839A]" title={opp.gaps.join(' · ')}>
           <span className="font-medium">Gap: </span>{opp.gaps[0]}
         </p>
       )}
@@ -218,21 +218,21 @@ export function OpportunityDetailSheet({ opportunityId, onClose }: { opportunity
           )}
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5F6879]">Because</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#79839A]">Because</p>
               <ul className="mt-1.5 flex flex-col gap-1">
                 {opp.because.map((b, i) => <li key={i} className="text-[13px] text-white">· {b}</li>)}
-                {opp.because.length === 0 && <li className="text-[13px] text-[#5F6879]">No stated requirements overlap yet.</li>}
+                {opp.because.length === 0 && <li className="text-[13px] text-[#79839A]">No stated requirements overlap yet.</li>}
               </ul>
             </div>
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5F6879]">Gaps to close</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#79839A]">Gaps to close</p>
               <ul className="mt-1.5 flex flex-col gap-1">
                 {opp.gaps.map((g, i) => <li key={i} className="text-[13px] text-[#9AA3B2]">· {g}</li>)}
-                {opp.gaps.length === 0 && <li className="text-[13px] text-[#5F6879]">None — you cover the stated bar.</li>}
+                {opp.gaps.length === 0 && <li className="text-[13px] text-[#79839A]">None — you cover the stated bar.</li>}
               </ul>
             </div>
           </div>
-          <p className="mt-3 text-xs text-[#5F6879]">Relevance is weighted skill overlap plus small disclosed bonuses — capped at 99, never an objective score.</p>
+          <p className="mt-3 text-xs text-[#79839A]">Relevance is weighted skill overlap plus small disclosed bonuses — capped at 99, never an objective score.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {opp.saved ? (
               <>

@@ -17,7 +17,7 @@ export function Input({ label, hint, error, id, className, ...props }: InputProp
       <input
         id={inputId}
         className={cn(
-          'h-10 w-full rounded-xl border bg-white/[0.04] px-3.5 text-sm text-[#F2F4F8] placeholder:text-[#5F6879]',
+          'h-10 w-full rounded-xl border bg-white/[0.04] px-3.5 text-sm text-[#F2F4F8] placeholder:text-[#79839A]',
           'transition-colors focus:border-[rgba(109,93,251,0.65)] focus:outline-none',
           error ? 'border-[rgba(255,92,108,0.5)]' : 'border-white/10 hover:border-white/15',
           className,
@@ -31,7 +31,7 @@ export function Input({ label, hint, error, id, className, ...props }: InputProp
           {error}
         </span>
       ) : hint ? (
-        <span id={`${inputId}-hint`} className="mt-1.5 block text-xs text-[#5F6879]">
+        <span id={`${inputId}-hint`} className="mt-1.5 block text-xs text-[#79839A]">
           {hint}
         </span>
       ) : null}

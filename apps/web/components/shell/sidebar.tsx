@@ -28,7 +28,7 @@ export function Sidebar() {
 
       <nav className="flex flex-1 flex-col gap-5 overflow-y-auto scrollbar-thin" aria-label="Sections">
         <div>
-          <p className="mb-1.5 px-2 text-[11px] font-medium uppercase tracking-[0.08em] text-[#5F6879]">Workspace</p>
+          <p className="mb-1.5 px-2 text-[11px] font-medium uppercase tracking-[0.08em] text-[#79839A]">Workspace</p>
           <ul className="flex flex-col gap-0.5">
             {primaryNav.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -59,7 +59,7 @@ export function Sidebar() {
         </div>
 
         <div>
-          <p className="mb-1.5 px-2 text-[11px] font-medium uppercase tracking-[0.08em] text-[#5F6879]">Account</p>
+          <p className="mb-1.5 px-2 text-[11px] font-medium uppercase tracking-[0.08em] text-[#79839A]">Account</p>
           <ul className="flex flex-col gap-0.5">
             {secondaryNav.map((item) => {
               const active = pathname === item.href;
@@ -89,7 +89,7 @@ export function Sidebar() {
         <Avatar name={user?.display_name ?? 'Student'} size="sm" />
         <div className="min-w-0">
           <p className="truncate text-[13px] font-medium text-white">{user?.display_name ?? 'Student'}</p>
-          <p className="truncate text-xs text-[#5F6879]">{goalLabel}</p>
+          <p className="truncate text-xs text-[#79839A]">{goalLabel}</p>
         </div>
       </div>
     </aside>

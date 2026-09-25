@@ -28,17 +28,17 @@ export function HomeMatches() {
           All <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       </CardHeader>
-      {top.isLoading && <p className="text-[13px] text-[#5F6879]">Scoring the catalog…</p>}
+      {top.isLoading && <p className="text-[13px] text-[#79839A]">Scoring the catalog…</p>}
       {!top.isLoading && best.length === 0 && (
-        <p className="text-[13px] text-[#5F6879]">No eligible matches right now — check Discover.</p>
+        <p className="text-[13px] text-[#79839A]">No eligible matches right now — check Discover.</p>
       )}
       <ul className="flex flex-col gap-2.5">
         {best.map((o) => (
           <li key={o.id} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
-            <span className="text-lg font-bold tabular-nums tracking-tight text-white">{o.relevance}<span className="text-xs text-[#5F6879]">%</span></span>
+            <span className="text-lg font-bold tabular-nums tracking-tight text-white">{o.relevance}<span className="text-xs text-[#79839A]">%</span></span>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-medium text-white">{o.title}</p>
-              <p className="truncate text-xs text-[#5F6879]">{o.organization} · {o.type}</p>
+              <p className="truncate text-xs text-[#79839A]">{o.organization} · {o.type}</p>
             </div>
           </li>
         ))}

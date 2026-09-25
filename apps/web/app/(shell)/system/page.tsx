@@ -90,7 +90,7 @@ export default function SystemPage() {
                 <ModalDemoButton sheet />
                 <SystemToastButtons />
               </div>
-              <p className="mt-4 text-xs text-[#5F6879]">Density control, empty and error states demo below.</p>
+              <p className="mt-4 text-xs text-[#79839A]">Density control, empty and error states demo below.</p>
             </Card>
           </StaggerItem>
           <StaggerItem>
@@ -108,7 +108,7 @@ export default function SystemPage() {
         </StaggerItem>
       </Stagger>
       <PageEnter delay={0.05}>
-        <p className="mt-6 text-xs text-[#5F6879]">Motion respects <code className="text-[#9AA3B2]">prefers-reduced-motion</code> globally — entrance, progress, modal and toast all collapse to instant fades.</p>
+        <p className="mt-6 text-xs text-[#79839A]">Motion respects <code className="text-[#9AA3B2]">prefers-reduced-motion</code> globally — entrance, progress, modal and toast all collapse to instant fades.</p>
       </PageEnter>
     </div>
   );

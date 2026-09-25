@@ -11,7 +11,7 @@ interface Props extends Omit<PressableProps, 'children'> {
   loading?: boolean;
 }
 
-const heights: Record<Size, number> = { sm: 34, md: 44, lg: 50 };
+const heights: Record<Size, number> = { sm: 40, md: 44, lg: 50 };
 
 export function Button({ title, variant = 'primary', size = 'md', loading, disabled, style, ...rest }: Props) {
   return (

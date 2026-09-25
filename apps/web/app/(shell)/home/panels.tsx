@@ -39,9 +39,9 @@ export function HomeToday() {
           Open <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       </CardHeader>
-      {plan.isLoading && <p className="text-[13px] text-[#5F6879]">Loading today…</p>}
+      {plan.isLoading && <p className="text-[13px] text-[#79839A]">Loading today…</p>}
       {!plan.isLoading && sessions.length === 0 && (
-        <p className="text-[13px] text-[#5F6879]">Nothing scheduled — plan a week to fill this space.</p>
+        <p className="text-[13px] text-[#79839A]">Nothing scheduled — plan a week to fill this space.</p>
       )}
       <ul className="flex flex-col gap-1">
         {sessions.map((t) => {
@@ -51,11 +51,11 @@ export function HomeToday() {
               {done ? (
                 <CheckCircle2 className="size-4 shrink-0 text-[#35D07F]" aria-label="Completed" />
               ) : (
-                <Circle className="size-4 shrink-0 text-[#5F6879]" aria-label={t.derived_state} />
+                <Circle className="size-4 shrink-0 text-[#79839A]" aria-label={t.derived_state} />
               )}
               <div className="min-w-0 flex-1">
-                <p className={`truncate text-[13.5px] font-medium ${done ? 'text-[#5F6879] line-through' : 'text-white'}`}>{t.task_title}</p>
-                <p className="truncate text-xs text-[#5F6879]">{t.minutes_planned} min · {t.derived_state.replace('_', ' ')}</p>
+                <p className={`truncate text-[13.5px] font-medium ${done ? 'text-[#79839A] line-through' : 'text-white'}`}>{t.task_title}</p>
+                <p className="truncate text-xs text-[#79839A]">{t.minutes_planned} min · {t.derived_state.replace('_', ' ')}</p>
               </div>
             </li>
           );
@@ -85,14 +85,14 @@ export function HomeInsight() {
         </div>
         <Sparkles className="size-4 text-[#42D9FF]" aria-hidden />
       </CardHeader>
-      {twin.isLoading && <p className="text-[13px] text-[#5F6879]">Reading your Twin…</p>}
+      {twin.isLoading && <p className="text-[13px] text-[#79839A]">Reading your Twin…</p>}
       {twin.data && pace && (
         <>
           <p className="text-sm font-medium text-white">
             {pace.verdict === 'on_track' ? 'Pace looks sustainable' : 'Pace is tight — focus matters most'}
           </p>
           <p className="mt-1.5 line-clamp-3 text-[13px] leading-5 text-[#9AA3B2]">{pace.explanation}</p>
-          {weak && <p className="mt-3 text-xs text-[#5F6879]">Weakest link: {weak.skill} at {weak.confidence}%</p>}
+          {weak && <p className="mt-3 text-xs text-[#79839A]">Weakest link: {weak.skill} at {weak.confidence}%</p>}
         </>
       )}
       <Link href="/twin" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#B9B0FF] hover:text-white">
@@ -120,13 +120,13 @@ export function HomeSkills() {
           <CardDescription>Live Twin confidences with bands</CardDescription>
         </div>
       </CardHeader>
-      {twin.isLoading && <p className="text-[13px] text-[#5F6879]">Loading skills…</p>}
+      {twin.isLoading && <p className="text-[13px] text-[#79839A]">Loading skills…</p>}
       <ul className="flex flex-col gap-3.5">
         {skills.map((s) => (
           <li key={s.id}>
             <div className="mb-1.5 flex items-baseline justify-between">
               <span className="text-[13px] font-medium text-white">{s.name}</span>
-              <span className="text-xs text-[#5F6879]">{s.band} · {s.confidence}%</span>
+              <span className="text-xs text-[#79839A]">{s.band} · {s.confidence}%</span>
             </div>
             <Progress value={s.confidence} ariaLabel={`${s.name} proficiency`} />
           </li>

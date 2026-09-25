@@ -8,7 +8,7 @@
 const INDIGO = '#6D5DFB';
 const CYAN = '#42D9FF';
 const GRID = 'rgba(255, 255, 255, 0.07)';
-const AXIS = '#5F6879';
+const AXIS = '#79839A';
 
 interface Point {
   x: string;
@@ -90,7 +90,7 @@ export function Sparkline({
 }) {
   if (values.length < 2) {
     return (
-      <span className="text-xs text-[#5F6879]" role="img" aria-label={`${label}: not enough data yet`}>
+      <span className="text-xs text-[#79839A]" role="img" aria-label={`${label}: not enough data yet`}>
         —
       </span>
     );

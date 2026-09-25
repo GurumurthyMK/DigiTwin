@@ -21,7 +21,7 @@ export const colors = {
   accentMuted: 'rgba(66, 217, 255, 0.12)',
   ink: '#F2F4F8',
   muted: '#9AA3B2',
-  faint: '#5F6879',
+  faint: '#79839A',
   borderSubtle: 'rgba(255, 255, 255, 0.06)',
   borderDefault: 'rgba(255, 255, 255, 0.09)',
   borderStrong: 'rgba(255, 255, 255, 0.14)',

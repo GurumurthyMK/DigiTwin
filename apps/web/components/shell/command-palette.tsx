@@ -71,19 +71,19 @@ function CommandBody({
   return (
     <div>
       <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3">
-        <Search className="size-4 text-[#5F6879]" aria-hidden />
+        <Search className="size-4 text-[#79839A]" aria-hidden />
         <input
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Type a section or action…"
           aria-label="Search sections and actions"
-          className="h-10 w-full bg-transparent text-sm text-white placeholder:text-[#5F6879] focus:outline-none"
+          className="h-10 w-full bg-transparent text-sm text-white placeholder:text-[#79839A] focus:outline-none"
         />
       </div>
       {actions.length > 0 && (
         <>
-          <p className="mb-1 mt-3 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5F6879]">Actions</p>
+          <p className="mb-1 mt-3 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#79839A]">Actions</p>
           <ul className="max-h-48 overflow-y-auto" role="listbox" aria-label="Actions">
             {actions.map((a) => (
               <li key={a.label}>
@@ -94,14 +94,14 @@ function CommandBody({
                 >
                   <a.icon className="size-4 text-[#42D9FF]" aria-hidden />
                   <span className="flex-1">{a.label}</span>
-                  <span className="text-xs text-[#5F6879]">{a.hint}</span>
+                  <span className="text-xs text-[#79839A]">{a.hint}</span>
                 </button>
               </li>
             ))}
           </ul>
         </>
       )}
-      <p className="mb-1 mt-3 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5F6879]">Sections</p>
+      <p className="mb-1 mt-3 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#79839A]">Sections</p>
       <ul className="max-h-56 overflow-y-auto" role="listbox" aria-label="Sections">
         {sections.map((r) => (
           <li key={r.href}>
@@ -112,12 +112,12 @@ function CommandBody({
             >
               <r.icon className="size-4 text-[#9AA3B2]" aria-hidden />
               <span className="flex-1">{r.label}</span>
-              <ArrowRight className="size-3.5 text-[#5F6879]" aria-hidden />
+              <ArrowRight className="size-3.5 text-[#79839A]" aria-hidden />
             </button>
           </li>
         ))}
         {sections.length === 0 && actions.length === 0 && (
-          <li className="px-3 py-6 text-center text-[13px] text-[#5F6879]">Nothing matches “{query}”.</li>
+          <li className="px-3 py-6 text-center text-[13px] text-[#79839A]">Nothing matches “{query}”.</li>
         )}
       </ul>
     </div>

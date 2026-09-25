@@ -1,4 +1,11 @@
-"""Seed a demo account for manual UI verification: demo@digitwin.app / digitwin-demo-2026."""
+"""Seed a demo account for manual UI verification: demo@digitwin.app / digitwin-demo-2026.
+
+Development-only: refuses to run with ENV=production unless --force is
+passed explicitly, so demo credentials can never land in prod by habit.
+"""
+
+import os
+import sys
 
 from digitwin.db.base import Base
 from digitwin.db.session import SessionLocal, engine
@@ -21,6 +28,8 @@ PASSWORD = "digitwin-demo-2026"
 
 
 def main() -> None:
+    if os.getenv("ENV", "development") == "production" and "--force" not in sys.argv:
+        raise SystemExit("Refusing to seed demo credentials in production (pass --force to override).")
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:

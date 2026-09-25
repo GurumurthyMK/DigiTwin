@@ -67,7 +67,9 @@ export default function Login() {
               <Text accessibilityRole="alert" style={styles.error}>{fieldError ?? error}</Text>
             ) : null}
             <Button title="Continue" loading={busy} onPress={submit} />
-            <Button title="Explore the seeded demo" variant="secondary" loading={demoBusy} onPress={demo} />
+            {process.env.EXPO_PUBLIC_ENABLE_DEMO !== 'false' && (
+              <Button title="Explore the seeded demo" variant="secondary" loading={demoBusy} onPress={demo} />
+            )}
             <Link href="/(auth)/register" asChild>
               <Button title="Create an account" variant="ghost" />
             </Link>

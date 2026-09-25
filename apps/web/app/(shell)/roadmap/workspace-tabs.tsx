@@ -47,7 +47,7 @@ export function TimelineTab() {
           <div className="mb-2 flex" aria-hidden>
             <span className="w-40 shrink-0" />
             {Array.from({ length: t.total_weeks }, (_, i) => (
-              <span key={i} className={cn('flex-1 text-center text-[10px] tabular-nums', i === todayIdx ? 'font-bold text-white' : 'text-[#5F6879]')}>
+              <span key={i} className={cn('flex-1 text-center text-[10px] tabular-nums', i === todayIdx ? 'font-bold text-white' : 'text-[#79839A]')}>
                 {i === todayIdx ? '● ' : ''}W{i + 1}
               </span>
             ))}
@@ -68,14 +68,14 @@ export function TimelineTab() {
                       <span className="absolute top-0 h-full w-px bg-white/70" style={{ left: `${((todayIdx + 0.5) / t.total_weeks) * 100}%` }} aria-hidden />
                     )}
                   </div>
-                  <span className="w-14 shrink-0 text-right text-[11px] tabular-nums text-[#5F6879]">{p.weeks}w</span>
+                  <span className="w-14 shrink-0 text-right text-[11px] tabular-nums text-[#79839A]">{p.weeks}w</span>
                 </div>
               );
             })}
           </div>
         </div>
       </div>
-      <p className="mt-3 text-xs leading-5 text-[#5F6879]">{t.note}</p>
+      <p className="mt-3 text-xs leading-5 text-[#79839A]">{t.note}</p>
     </Card>
   );
 }
@@ -118,7 +118,7 @@ export function DependenciesTab({ roadmap }: { roadmap: RoadmapDetail }) {
           <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[13px]">
             <Badge tone={STATUS_TONE[e.fromStatus] ?? 'neutral'}>{e.fromStatus}</Badge>
             <span className="min-w-0 flex-1 truncate text-[#9AA3B2]">{e.from}</span>
-            <span className="shrink-0 text-[#5F6879]" aria-hidden>→</span>
+            <span className="shrink-0 text-[#79839A]" aria-hidden>→</span>
             <Badge tone={STATUS_TONE[e.toStatus] ?? 'neutral'}>{e.toStatus}</Badge>
             <span className="min-w-0 flex-1 truncate text-white">{e.to}</span>
           </li>

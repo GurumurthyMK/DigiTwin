@@ -67,7 +67,7 @@ export function ListInput({ label, placeholder, values, onChange, hint }: { labe
           }}
           placeholder={placeholder}
           aria-label={label}
-          className="h-10 flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-white placeholder:text-[#5F6879] focus:border-[rgba(109,93,251,0.65)] focus:outline-none"
+          className="h-10 flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-white placeholder:text-[#79839A] focus:border-[rgba(109,93,251,0.65)] focus:outline-none"
         />
         <button type="button" onClick={add} aria-label={`Add ${label}`} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-white hover:bg-white/[0.1]">
           <Plus className="size-4" aria-hidden />
@@ -85,7 +85,7 @@ export function ListInput({ label, placeholder, values, onChange, hint }: { labe
           ))}
         </div>
       )}
-      {hint && <p className="mt-1.5 text-xs text-[#5F6879]">{hint}</p>}
+      {hint && <p className="mt-1.5 text-xs text-[#79839A]">{hint}</p>}
     </div>
   );
 }
@@ -110,7 +110,7 @@ export function EducationStep({ d, set }: { d: Draft; set: (fn: (p: Draft) => Dr
         <ListInput label="Current subjects" placeholder="Add a subject and press Enter" values={edu.subjects} onChange={(v) => setEdu('subjects', v)} />
         <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Subject suggestions">
           {SUBJECT_SUGGESTIONS.filter((s) => !edu.subjects.includes(s)).slice(0, 4).map((s) => (
-            <button key={s} type="button" onClick={() => setEdu('subjects', [...edu.subjects, s])} className="rounded-full border border-dashed border-white/15 px-2.5 py-1 text-xs text-[#5F6879] hover:text-white">
+            <button key={s} type="button" onClick={() => setEdu('subjects', [...edu.subjects, s])} className="rounded-full border border-dashed border-white/15 px-2.5 py-1 text-xs text-[#79839A] hover:text-white">
               + {s}
             </button>
           ))}
@@ -132,16 +132,16 @@ export function SkillsStep({ d, set }: { d: Draft; set: (fn: (p: Draft) => Draft
                 onChange={(e) => set((p) => ({ ...p, skills: p.skills.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) }))}
                 placeholder="Skill — e.g. Python"
                 aria-label={`Skill ${i + 1} name`}
-                className="h-10 flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm text-white placeholder:text-[#5F6879] focus:border-[rgba(109,93,251,0.65)] focus:outline-none"
+                className="h-10 flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm text-white placeholder:text-[#79839A] focus:border-[rgba(109,93,251,0.65)] focus:outline-none"
               />
               {d.skills.length > 1 && (
-                <button type="button" aria-label={`Remove skill ${i + 1}`} onClick={() => set((p) => ({ ...p, skills: p.skills.filter((_, j) => j !== i) }))} className="rounded-lg p-2 text-[#5F6879] hover:text-white">
+                <button type="button" aria-label={`Remove skill ${i + 1}`} onClick={() => set((p) => ({ ...p, skills: p.skills.filter((_, j) => j !== i) }))} className="rounded-lg p-2 text-[#79839A] hover:text-white">
                   <X className="size-4" aria-hidden />
                 </button>
               )}
             </div>
             <div className="mt-3 flex items-center gap-3">
-              <label htmlFor={`conf-${i}`} className="w-20 shrink-0 text-xs text-[#5F6879]">Confidence</label>
+              <label htmlFor={`conf-${i}`} className="w-20 shrink-0 text-xs text-[#79839A]">Confidence</label>
               <input
                 id={`conf-${i}`}
                 type="range"
@@ -249,7 +249,7 @@ export function PreferencesStep({ d, set }: { d: Draft; set: (fn: (p: Draft) => 
           onChange={(e) => set((p) => ({ ...p, current_state: { ...p.current_state, experience_text: e.target.value } }))}
           placeholder="Projects, internships, coursework you're proud of…"
           rows={3}
-          className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-[#5F6879] focus:border-[rgba(109,93,251,0.65)] focus:outline-none"
+          className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-[#79839A] focus:border-[rgba(109,93,251,0.65)] focus:outline-none"
         />
       </div>
       <ListInput label="Projects (optional)" placeholder="Add a project and press Enter" values={d.current_state.projects} onChange={(v) => set((p) => ({ ...p, current_state: { ...p.current_state, projects: v } }))} />

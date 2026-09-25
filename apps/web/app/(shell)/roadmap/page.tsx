@@ -140,7 +140,7 @@ function PhaseTimeline({ roadmap }: { roadmap: RoadmapDetail }) {
           <StaggerItem key={p.id}>
             <li className="relative flex gap-4">
               <span className="z-10 flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#171B24]">
-                {p.status === 'done' ? <CheckCircle2 className="size-4 text-[#35D07F]" aria-label="Done" /> : p.status === 'active' ? <Sparkles className="size-4 text-[#B9B0FF]" aria-label="Active" /> : <Lock className="size-4 text-[#5F6879]" aria-label={p.status} />}
+                {p.status === 'done' ? <CheckCircle2 className="size-4 text-[#35D07F]" aria-label="Done" /> : p.status === 'active' ? <Sparkles className="size-4 text-[#B9B0FF]" aria-label="Active" /> : <Lock className="size-4 text-[#79839A]" aria-label={p.status} />}
               </span>
               <PhaseCard phase={p} />
             </li>
@@ -155,7 +155,7 @@ function PhaseCard({ phase }: { phase: RoadmapDetail['phases'][number] }) {
   return (
     <Card className="flex-1">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-[#5F6879]">Phase {phase.order}</span>
+        <span className="text-xs text-[#79839A]">Phase {phase.order}</span>
         <Badge tone={toneFor(phase.status) as 'success' | 'brand' | 'neutral'}>{phase.status}</Badge>
         <span className="ml-auto text-xs tabular-nums text-[#9AA3B2]">{phase.estimated_hours}h · {phase.progress}%</span>
       </div>
@@ -193,10 +193,10 @@ function Milestone({ milestone }: { milestone: RoadmapDetail['phases'][number]['
         aria-expanded={open}
         className="flex w-full items-center gap-2.5 px-3.5 py-3 text-left"
       >
-        <ChevronDown className={cn('size-4 shrink-0 text-[#5F6879] transition-transform', open && 'rotate-180')} aria-hidden />
+        <ChevronDown className={cn('size-4 shrink-0 text-[#79839A] transition-transform', open && 'rotate-180')} aria-hidden />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13.5px] font-medium text-white">{milestone.title}</span>
-          <span className="block text-xs text-[#5F6879]">{doneCount}/{milestone.tasks.length} tasks · {milestone.estimated_hours}h</span>
+          <span className="block text-xs text-[#79839A]">{doneCount}/{milestone.tasks.length} tasks · {milestone.estimated_hours}h</span>
         </span>
         <Badge tone={toneFor(milestone.status) as 'success' | 'brand' | 'neutral'}>{milestone.status}</Badge>
       </button>
@@ -243,11 +243,11 @@ function TaskRow({ task }: { task: RoadmapTask }) {
         onClick={() => patch.mutate(done ? 'pending' : 'done')}
         className="mt-0.5 shrink-0 rounded-full"
       >
-        {done ? <CheckCircle2 className="size-[18px] text-[#35D07F]" aria-hidden /> : <Circle className="size-[18px] text-[#5F6879]" aria-hidden />}
+        {done ? <CheckCircle2 className="size-[18px] text-[#35D07F]" aria-hidden /> : <Circle className="size-[18px] text-[#79839A]" aria-hidden />}
       </button>
       <div className="min-w-0 flex-1">
-        <p className={cn('text-[13px] font-medium', done ? 'text-[#5F6879] line-through' : skipped ? 'text-[#5F6879] italic' : 'text-white')}>{task.title}</p>
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5F6879]">
+        <p className={cn('text-[13px] font-medium', done ? 'text-[#79839A] line-through' : skipped ? 'text-[#79839A] italic' : 'text-white')}>{task.title}</p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#79839A]">
           <span className="rounded bg-white/[0.06] px-1.5 py-0.5">{task.kind}</span>
           <span>{task.estimated_minutes} min</span>
           {task.skill_name && <span>{task.skill_name}</span>}
@@ -259,7 +259,7 @@ function TaskRow({ task }: { task: RoadmapTask }) {
           Resume
         </button>
       ) : !done ? (
-        <button type="button" onClick={() => patch.mutate('skipped')} disabled={patch.isPending} aria-label={`Skip ${task.title}`} className="shrink-0 rounded-md p-1 text-[#5F6879] hover:text-white">
+        <button type="button" onClick={() => patch.mutate('skipped')} disabled={patch.isPending} aria-label={`Skip ${task.title}`} className="shrink-0 rounded-md p-1 text-[#79839A] hover:text-white">
           <SkipForward className="size-3.5" aria-hidden />
         </button>
       ) : null}
@@ -332,7 +332,7 @@ function History() {
           <span className="text-[13px] font-semibold text-white">v{r.version}</span>
           <span className="min-w-0 flex-1 truncate text-[13px] text-[#9AA3B2]">{r.title}</span>
           {r.is_current && <Badge tone="brand">current</Badge>}
-          <span className="text-xs tabular-nums text-[#5F6879]">{r.progress}%</span>
+          <span className="text-xs tabular-nums text-[#79839A]">{r.progress}%</span>
         </li>
       ))}
     </ol>

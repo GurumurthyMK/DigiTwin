@@ -33,7 +33,7 @@ export function SnapshotHistory() {
   return (
     <div>
       <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Hide history</Button>
-      {query.isLoading && <p className="mt-2 text-[13px] text-[#5F6879]">Loading snapshots…</p>}
+      {query.isLoading && <p className="mt-2 text-[13px] text-[#79839A]">Loading snapshots…</p>}
       {query.data && (
         <ol className="mt-2 flex flex-col gap-2">
           {query.data.map((s) => (

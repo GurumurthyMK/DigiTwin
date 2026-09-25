@@ -147,7 +147,7 @@ export default function AnalyticsPage() {
                     </div>
                     <div className="mt-2 flex items-end justify-between gap-2">
                       <Sparkline values={s.points.map((p) => p.confidence)} label={`${s.name} confidence trend`} />
-                      <p className="text-xs tabular-nums text-[#5F6879]">{s.baseline ?? '—'} → {s.current}</p>
+                      <p className="text-xs tabular-nums text-[#79839A]">{s.baseline ?? '—'} → {s.current}</p>
                     </div>
                   </li>
                 ))}
@@ -161,7 +161,7 @@ export default function AnalyticsPage() {
         </StaggerItem>
       </Stagger>
       <PageEnter delay={0.05}>
-        <p className="mt-6 text-xs leading-5 text-[#5F6879]">
+        <p className="mt-6 text-xs leading-5 text-[#79839A]">
           Progress curves use actual finished minutes against estimate totals, so they can trail the roadmap&apos;s estimate-based percentage — that gap is honest, not a bug.
         </p>
       </PageEnter>
@@ -172,9 +172,9 @@ export default function AnalyticsPage() {
 function Metric({ label, value, hint, icon }: { label: string; value: string; hint: string; icon?: React.ReactNode }) {
   return (
     <Card className="!p-4">
-      <p className="flex items-center gap-1.5 text-xs text-[#5F6879]">{icon}{label}</p>
+      <p className="flex items-center gap-1.5 text-xs text-[#79839A]">{icon}{label}</p>
       <p className="mt-1 text-[26px] font-bold tabular-nums tracking-tight text-white">{value}</p>
-      <p className="mt-0.5 text-xs text-[#5F6879]">{hint}</p>
+      <p className="mt-0.5 text-xs text-[#79839A]">{hint}</p>
     </Card>
   );
 }
@@ -214,8 +214,8 @@ function ActivityFeed() {
           ))}
         </select>
       </CardHeader>
-      {feed.isLoading && <p className="text-[13px] text-[#5F6879]">Loading…</p>}
-      {feed.data && feed.data.items.length === 0 && <p className="text-[13px] text-[#5F6879]">No activity yet — finish a study session to start the trail.</p>}
+      {feed.isLoading && <p className="text-[13px] text-[#79839A]">Loading…</p>}
+      {feed.data && feed.data.items.length === 0 && <p className="text-[13px] text-[#79839A]">No activity yet — finish a study session to start the trail.</p>}
       {feed.data && (
         <>
           <ol className="relative flex flex-col gap-0 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-white/10">
@@ -225,9 +225,9 @@ function ActivityFeed() {
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] text-white">
                     {KIND_LABELS[a.kind] ?? a.kind}
-                    {a.minutes != null && <span className="text-[#5F6879]"> · {a.minutes} min</span>}
+                    {a.minutes != null && <span className="text-[#79839A]"> · {a.minutes} min</span>}
                   </p>
-                  <p className="text-xs text-[#5F6879]">{a.created_at ? new Date(a.created_at).toLocaleString() : '—'}</p>
+                  <p className="text-xs text-[#79839A]">{a.created_at ? new Date(a.created_at).toLocaleString() : '—'}</p>
                 </div>
               </li>
             ))}
@@ -235,7 +235,7 @@ function ActivityFeed() {
           <div className="mt-3 flex items-center gap-3">
             <Button size="sm" variant="secondary" disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - 10))}>Newer</Button>
             <Button size="sm" variant="secondary" disabled={offset + 10 >= (feed.data?.total ?? 0)} onClick={() => setOffset((o) => o + 10)}>Older</Button>
-            <span className="text-xs text-[#5F6879]">{feed.data.total} total</span>
+            <span className="text-xs text-[#79839A]">{feed.data.total} total</span>
           </div>
         </>
       )}

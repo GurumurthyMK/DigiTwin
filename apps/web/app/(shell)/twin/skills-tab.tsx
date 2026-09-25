@@ -36,7 +36,7 @@ export function SkillsTab({ twin }: { twin: TwinAggregate }) {
             Analytics <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         </CardHeader>
-        {trails.isLoading && <p className="text-[13px] text-[#5F6879]">Loading trails…</p>}
+        {trails.isLoading && <p className="text-[13px] text-[#79839A]">Loading trails…</p>}
         {trails.isError && <ErrorState onRetry={() => trails.refetch()} />}
         {trails.data && (
           <ul className="flex flex-col gap-4">
@@ -54,7 +54,7 @@ export function SkillsTab({ twin }: { twin: TwinAggregate }) {
                     </span>
                   </div>
                   <Progress value={s.confidence} ariaLabel={`${s.name} confidence`} />
-                  <p className="mt-1 text-xs text-[#5F6879]">
+                  <p className="mt-1 text-xs text-[#79839A]">
                     {s.confidence}% now
                     {trail && trail.baseline != null && trail.delta !== 0 && (
                       <> · {trail.delta > 0 ? '+' : ''}{trail.delta} since onboarding (observed)</>
@@ -91,11 +91,11 @@ export function SkillsTab({ twin }: { twin: TwinAggregate }) {
               {trails.data.filter((s) => s.delta !== 0).map((s) => (
                 <li key={s.name} className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[13px]">
                   <span className="text-white">{s.name}</span>
-                  <span className="text-xs tabular-nums text-[#5F6879]">{s.baseline} → {s.current} <span className="text-[#5FE3A1]">({s.delta > 0 ? '+' : ''}{s.delta})</span></span>
+                  <span className="text-xs tabular-nums text-[#79839A]">{s.baseline} → {s.current} <span className="text-[#5FE3A1]">({s.delta > 0 ? '+' : ''}{s.delta})</span></span>
                 </li>
               ))}
               {trails.data.every((s) => s.delta === 0) && (
-                <li className="text-[13px] text-[#5F6879]">Estimates match onboarding baselines — no observed movement yet.</li>
+                <li className="text-[13px] text-[#79839A]">Estimates match onboarding baselines — no observed movement yet.</li>
               )}
             </ul>
           )}

@@ -138,7 +138,7 @@ export default function AIPage() {
               {ask.isPending && (
                 <div className="flex gap-3" aria-label="Thinking">
                   <Avatar name="DigiTwin AI" size="sm" />
-                  <div className="rounded-2xl rounded-tl-md border border-white/[0.07] bg-white/[0.04] px-4 py-3 text-[13px] text-[#5F6879]">
+                  <div className="rounded-2xl rounded-tl-md border border-white/[0.07] bg-white/[0.04] px-4 py-3 text-[13px] text-[#79839A]">
                     Reading your state…
                   </div>
                 </div>
@@ -169,7 +169,7 @@ export default function AIPage() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Ask about today, progress, or adjustments…"
-                className="h-11 flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm text-white placeholder:text-[#5F6879] focus:border-[rgba(109,93,251,0.65)] focus:outline-none"
+                className="h-11 flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm text-white placeholder:text-[#79839A] focus:border-[rgba(109,93,251,0.65)] focus:outline-none"
               />
               <button type="submit" aria-label="Send message" disabled={ask.isPending} className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#6D5DFB] text-white transition-colors hover:bg-[#7D6FFF] disabled:opacity-50">
                 <Send className="size-4" aria-hidden />
@@ -185,17 +185,17 @@ export default function AIPage() {
                   <CardDescription>What answers are grounded in</CardDescription>
                 </div>
               </CardHeader>
-              {twin.isLoading && <p className="text-[13px] text-[#5F6879]">Loading Twin…</p>}
+              {twin.isLoading && <p className="text-[13px] text-[#79839A]">Loading Twin…</p>}
               {twin.data && (
                 <div className="flex flex-col gap-3">
                   <div>
                     <p className="text-[13px] font-medium text-white">{goal ? `Becoming ${goal.target_role}` : 'No goal set'}</p>
-                    <p className="text-xs text-[#5F6879]">{twin.data.twin.weekly_capacity_hours}h/week capacity</p>
+                    <p className="text-xs text-[#79839A]">{twin.data.twin.weekly_capacity_hours}h/week capacity</p>
                   </div>
                   {pace && (
                     <div>
                       <Progress value={Math.min(100, (twin.data.twin.weekly_capacity_hours / Math.max(pace.required_weekly_hours, 0.1)) * 100)} ariaLabel="Capacity versus required pace" />
-                      <p className="mt-1 text-xs text-[#5F6879]">Pace: {pace.verdict.replace('_', ' ')}</p>
+                      <p className="mt-1 text-xs text-[#79839A]">Pace: {pace.verdict.replace('_', ' ')}</p>
                     </div>
                   )}
                   <div className="flex flex-wrap gap-1.5">

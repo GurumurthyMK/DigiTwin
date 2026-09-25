@@ -85,7 +85,7 @@ export default function ProfilePage() {
             <dl className="grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
               {rows.map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-xs uppercase tracking-[0.06em] text-[#5F6879]">{k}</dt>
+                  <dt className="text-xs uppercase tracking-[0.06em] text-[#79839A]">{k}</dt>
                   <dd className="mt-0.5 text-[13.5px] text-white">{v}</dd>
                 </div>
               ))}

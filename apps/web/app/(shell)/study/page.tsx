@@ -174,7 +174,7 @@ function TodayPanel({ plan, consistency, todaySessions, todayDay, remaining, rem
                   <Badge tone={remaining.length > 0 ? 'brand' : 'success'}>{remaining.length > 0 ? `${remaining.length} left` : 'clear'}</Badge>
                 </CardHeader>
                 {todaySessions.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-[13px] text-[#5F6879]">
+                  <p className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-[13px] text-[#79839A]">
                     Nothing scheduled today. Enjoy the rest — or replan to pull work forward.
                   </p>
                 ) : (
@@ -230,17 +230,17 @@ function TodayRow({ session }: { session: StudySessionItem }) {
           onClick={() => mutateStatus.mutate({ action: 'complete', payload: {} })}
           className="shrink-0 rounded-full disabled:cursor-default"
         >
-          {done ? <CheckCircle2 className="size-[18px] text-[#35D07F]" aria-hidden /> : <Circle className="size-[18px] text-[#5F6879]" aria-hidden />}
+          {done ? <CheckCircle2 className="size-[18px] text-[#35D07F]" aria-hidden /> : <Circle className="size-[18px] text-[#79839A]" aria-hidden />}
         </button>
         <button type="button" onClick={() => setDetailOpen(true)} className="min-w-0 flex-1 text-left">
-          <span className={cn('block truncate text-[13.5px] font-medium', done ? 'text-[#5F6879] line-through' : 'text-white')}>{session.task_title}</span>
-          <span className="mt-0.5 block truncate text-xs text-[#5F6879]">
+          <span className={cn('block truncate text-[13.5px] font-medium', done ? 'text-[#79839A] line-through' : 'text-white')}>{session.task_title}</span>
+          <span className="mt-0.5 block truncate text-xs text-[#79839A]">
             {session.minutes_planned} min · {session.kind}{session.skill_name ? ` · ${session.skill_name}` : ''}{session.reason ? ` · ${session.reason}` : ''}
           </span>
         </button>
         {missed && <Badge tone="warning">missed</Badge>}
         {session.derived_state === 'in_progress' && <Badge tone="accent">active</Badge>}
-        <ChevronRight className="size-4 shrink-0 text-[#5F6879]" aria-hidden />
+        <ChevronRight className="size-4 shrink-0 text-[#79839A]" aria-hidden />
       </div>
       <SessionDetailSheet session={session} open={detailOpen} onOpenChange={setDetailOpen} />
     </li>
@@ -299,13 +299,13 @@ function SessionDetailSheet({ session, open, onOpenChange }: { session: StudySes
 
       <div className="mt-4">
         <p className="mb-1.5 text-[12.5px] font-medium text-[#9AA3B2]">Resources</p>
-        {resources.isLoading && <p className="text-[13px] text-[#5F6879]">Loading resources…</p>}
+        {resources.isLoading && <p className="text-[13px] text-[#79839A]">Loading resources…</p>}
         {resources.data && (
           <ul className="flex flex-col gap-1.5">
             {resources.data.map((r) => (
               <li key={r.url} className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px]">
                 <a href={r.url} target="_blank" rel="noreferrer" className="font-medium text-white hover:underline">{r.title}</a>
-                <span className="ml-2 text-xs text-[#5F6879]">{r.kind} · {r.minutes} min</span>
+                <span className="ml-2 text-xs text-[#79839A]">{r.kind} · {r.minutes} min</span>
               </li>
             ))}
           </ul>
@@ -367,13 +367,13 @@ function WeekStrip({ plan }: { plan: StudyPlan }) {
               <div className="flex h-16 w-full items-end rounded-md bg-white/[0.04] p-1">
                 <div className={cn('w-full rounded', done ? 'bg-[#35D07F]' : d.used_minutes > 0 ? 'bg-gradient-to-t from-[#6D5DFB] to-[#42D9FF]' : 'bg-white/[0.06]')} style={{ height: `${h}%` }} />
               </div>
-              <span className="text-[10px] text-[#5F6879]">{['S', 'M', 'T', 'W', 'T', 'F', 'S'][new Date(`${d.day}T12:00:00`).getDay()]}</span>
+              <span className="text-[10px] text-[#79839A]">{['S', 'M', 'T', 'W', 'T', 'F', 'S'][new Date(`${d.day}T12:00:00`).getDay()]}</span>
             </div>
           );
         })}
       </div>
       {plan.deferred.length > 0 && (
-        <p className="mt-3 border-t border-white/[0.06] pt-3 text-xs leading-5 text-[#5F6879]">
+        <p className="mt-3 border-t border-white/[0.06] pt-3 text-xs leading-5 text-[#79839A]">
           {plan.deferred.length} task(s) deferred — beyond this week&apos;s capacity, first in next week&apos;s queue.
         </p>
       )}
@@ -405,7 +405,7 @@ function ConsistencyCard({ consistency }: { consistency: Consistency | null }) {
         ].map(([v, l]) => (
           <div key={l} className="rounded-xl border border-white/[0.07] bg-white/[0.02] py-2.5">
             <p className="text-[15px] font-semibold text-white">{v}</p>
-            <p className="text-[11px] text-[#5F6879]">{l}</p>
+            <p className="text-[11px] text-[#79839A]">{l}</p>
           </div>
         ))}
       </div>
@@ -475,7 +475,7 @@ function AssistCard() {
         </div>
       )}
       <PageEnter delay={0.05}>
-        <p className="mt-3 text-xs text-[#5F6879]">Applied changes reschedule sessions with full history — nothing is silently dropped.</p>
+        <p className="mt-3 text-xs text-[#79839A]">Applied changes reschedule sessions with full history — nothing is silently dropped.</p>
       </PageEnter>
     </Card>
   );

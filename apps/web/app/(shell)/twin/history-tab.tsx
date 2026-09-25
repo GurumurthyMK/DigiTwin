@@ -83,12 +83,12 @@ export function HistoryTab() {
                 <span className="absolute left-0 top-3.5 size-[11px] rounded-full border-2 border-[#6D5DFB] bg-[#0B0D12]" aria-hidden />
                 <button type="button" onClick={() => setOpenId(open ? null : s.id)} aria-expanded={open} className="flex w-full items-center gap-2 text-left">
                   <span className="flex-1 text-[13.5px] font-medium text-white">#{s.id} · {prettyReason(s.reason)}</span>
-                  <ChevronDown className={cn('size-4 text-[#5F6879] transition-transform', open && 'rotate-180')} aria-hidden />
+                  <ChevronDown className={cn('size-4 text-[#79839A] transition-transform', open && 'rotate-180')} aria-hidden />
                 </button>
-                <p className="text-xs text-[#5F6879]">{new Date(s.created_at).toLocaleString()}</p>
+                <p className="text-xs text-[#79839A]">{new Date(s.created_at).toLocaleString()}</p>
                 {open && (
                   <div className="mt-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5" aria-live="polite">
-                    {detail.isLoading && <p className="text-[13px] text-[#5F6879]">Loading snapshot…</p>}
+                    {detail.isLoading && <p className="text-[13px] text-[#79839A]">Loading snapshot…</p>}
                     {detail.data && <DerivedSummary derived={detail.data.derived} />}
                   </div>
                 )}
@@ -109,13 +109,13 @@ export function HistoryTab() {
             <li key={s.id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5">
               <div className="flex items-center gap-2">
                 <Badge tone={KIND_TONE[s.kind] ?? 'neutral'}>{s.kind.replaceAll('_', ' ')}</Badge>
-                <span className="ml-auto text-[11px] text-[#5F6879]">weight {s.weight}</span>
+                <span className="ml-auto text-[11px] text-[#79839A]">weight {s.weight}</span>
               </div>
               <p className="mt-1.5 text-[13px] text-white">{s.label}</p>
-              <p className="text-xs text-[#5F6879]">{s.created_at ? new Date(s.created_at).toLocaleString() : '—'}</p>
+              <p className="text-xs text-[#79839A]">{s.created_at ? new Date(s.created_at).toLocaleString() : '—'}</p>
             </li>
           ))}
-          {signals.data.length === 0 && <li className="text-[13px] text-[#5F6879]">No signals yet.</li>}
+          {signals.data.length === 0 && <li className="text-[13px] text-[#79839A]">No signals yet.</li>}
         </ul>
       </Card>
     </div>
@@ -138,7 +138,7 @@ function DerivedSummary({ derived }: { derived: Record<string, unknown> }) {
     <dl className="grid gap-2 sm:grid-cols-2">
       {entries.map(([k, v]) => (
         <div key={k}>
-          <dt className="text-[11px] uppercase tracking-[0.06em] text-[#5F6879]">{k}</dt>
+          <dt className="text-[11px] uppercase tracking-[0.06em] text-[#79839A]">{k}</dt>
           <dd className="mt-0.5 text-[13px] text-white">{v}</dd>
         </div>
       ))}

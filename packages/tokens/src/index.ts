@@ -32,7 +32,7 @@ export const colors = {
   text: {
     primary: '#F2F4F8',
     secondary: '#9AA3B2',
-    tertiary: '#5F6879',
+    tertiary: '#79839A',
     inverse: '#0B0D12',
   },
   border: {

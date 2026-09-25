@@ -51,7 +51,7 @@ export function RegisterForm() {
         )}
         <Button type="submit" loading={busy} className="mt-1 w-full">Create account</Button>
       </form>
-      <p className="mt-4 text-center text-xs text-[#5F6879]">
+      <p className="mt-4 text-center text-xs text-[#79839A]">
         Already have an account? <Link href="/login" className="text-[#B9B0FF] hover:text-white">Sign in</Link>
       </p>
     </div>

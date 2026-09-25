@@ -27,19 +27,19 @@ export function Topbar() {
         <button
           type="button"
           onClick={() => setPaletteOpen(true)}
-          className="hidden h-9 flex-1 items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-[13px] text-[#5F6879] transition-colors hover:border-white/15 hover:text-[#9AA3B2] sm:flex sm:max-w-sm"
+          className="hidden h-9 flex-1 items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-[13px] text-[#79839A] transition-colors hover:border-white/15 hover:text-[#9AA3B2] sm:flex sm:max-w-sm"
           aria-label="Open command palette"
         >
           <Search className="size-3.5" aria-hidden />
           <span className="flex-1 text-left">Search, jump to, or ask…</span>
-          <kbd className="flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10.5px] text-[#5F6879]">
+          <kbd className="flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10.5px] text-[#79839A]">
             <Command className="size-3" aria-hidden />K
           </kbd>
         </button>
         <button
           type="button"
           onClick={() => setPaletteOpen(true)}
-          className="flex h-9 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[13px] text-[#5F6879] sm:hidden"
+          className="flex h-9 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[13px] text-[#79839A] sm:hidden"
           aria-label="Open search"
         >
           <Search className="size-4" aria-hidden />
@@ -124,8 +124,8 @@ function NotificationBell() {
             </div>
           </div>
           <ul className="max-h-80 overflow-y-auto border-t border-white/[0.06]">
-            {recent.isLoading && <li className="px-4 py-6 text-center text-[13px] text-[#5F6879]">Loading…</li>}
-            {recent.data?.length === 0 && <li className="px-4 py-6 text-center text-[13px] text-[#5F6879]">All caught up.</li>}
+            {recent.isLoading && <li className="px-4 py-6 text-center text-[13px] text-[#79839A]">Loading…</li>}
+            {recent.data?.length === 0 && <li className="px-4 py-6 text-center text-[13px] text-[#79839A]">All caught up.</li>}
             {recent.data?.slice(0, 8).map((n) => (
               <li key={n.id} className={cn('border-b border-white/[0.04] px-4 py-3', n.read_at === null && 'bg-[rgba(109,93,251,0.07)]')}>
                 <p className="text-[13px] font-medium text-white">{n.title}</p>

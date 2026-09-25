@@ -91,7 +91,7 @@ export function WeekGrid({ plan, renderRow }: { plan: StudyPlan; renderRow: (s: 
             </div>
           </CardHeader>
           {d.sessions.length === 0 ? (
-            <p className="text-[13px] text-[#5F6879]">{d.explanation}</p>
+            <p className="text-[13px] text-[#79839A]">{d.explanation}</p>
           ) : (
             <ul className="flex flex-col gap-1.5">
               {d.sessions.filter((s) => s.status !== 'rescheduled').map((s) => (
@@ -107,7 +107,7 @@ export function WeekGrid({ plan, renderRow }: { plan: StudyPlan; renderRow: (s: 
           <ul className="mt-2 flex flex-col gap-1">
             {plan.deferred.map((t) => (
               <li key={t.task_id} className="text-[13px] text-[#9AA3B2]">
-                {t.title} <span className="text-[#5F6879]">· {t.minutes} min — {t.reason}</span>
+                {t.title} <span className="text-[#79839A]">· {t.minutes} min — {t.reason}</span>
               </li>
             ))}
           </ul>

@@ -28,11 +28,11 @@ export function Select({
       <SelectPrimitive.Root value={value} onValueChange={onValueChange}>
         <SelectPrimitive.Trigger
           aria-label={label ?? placeholder}
-          className="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-[#F2F4F8] transition-colors hover:border-white/15 focus:border-[rgba(109,93,251,0.65)] focus:outline-none data-[placeholder]:text-[#5F6879]"
+          className="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-[#F2F4F8] transition-colors hover:border-white/15 focus:border-[rgba(109,93,251,0.65)] focus:outline-none data-[placeholder]:text-[#79839A]"
         >
           <SelectPrimitive.Value placeholder={placeholder} />
           <SelectPrimitive.Icon>
-            <ChevronDown className="size-4 text-[#5F6879]" />
+            <ChevronDown className="size-4 text-[#79839A]" />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
         <SelectPrimitive.Portal>
