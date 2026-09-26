@@ -16,10 +16,13 @@ from digitwin.core.config import settings  # noqa: E402
 from digitwin.db.base import Base  # noqa: E402
 
 # Import every model package so metadata covers the full schema.
+import digitwin.domains.ai.models  # noqa: E402,F401
 import digitwin.domains.education.models  # noqa: E402,F401
+import digitwin.domains.goals.milestones  # noqa: E402,F401
 import digitwin.domains.goals.models  # noqa: E402,F401
 import digitwin.domains.identity.models  # noqa: E402,F401
 import digitwin.domains.learning.models  # noqa: E402,F401
+import digitwin.domains.learning.resources  # noqa: E402,F401
 import digitwin.domains.notifications.models  # noqa: E402,F401
 import digitwin.domains.opportunities.models  # noqa: E402,F401
 import digitwin.domains.profile.models  # noqa: E402,F401
