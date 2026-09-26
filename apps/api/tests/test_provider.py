@@ -116,6 +116,68 @@ def _auth(client, email="prov@example.com"):
     return {"Authorization": f"Bearer {res.json()['access_token']}"}
 
 
+def test_timeout_is_unavailable_not_malformed():
+    def slow(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("too slow")
+
+    provider = OpenAICompatibleProvider(
+        base_url="https://slow.example.test",
+        api_key="key",
+        model="m",
+        timeout_s=1,
+        client=httpx.Client(transport=httpx.MockTransport(slow)),
+    )
+    try:
+        provider.complete(LLMRequest(system="s", user="u"))
+    except ProviderUnavailable as e:
+        assert "timed out" in str(e)
+    except MalformedOutput:
+        raise AssertionError("timeout must not look like malformed output")
+    else:
+        raise AssertionError("timeout must surface as unavailable")
+
+
+def test_assist_survives_provider_failure_with_honest_answer(client, monkeypatch):
+    """A configured-but-broken provider never breaks assist: the
+    deterministic grounded answer is returned, unpolished."""
+    import digitwin.domains.ai.provider as provider_module
+
+    class Broken:
+        name = "broken"
+
+        def complete(self, request):
+            raise ProviderUnavailable("rate limit exceeded")
+
+    # post_message imports draft_text from the provider module, which calls
+    # get_provider() — patching it here covers the whole polish path.
+    monkeypatch.setattr(provider_module, "get_provider", lambda: Broken())
+
+    headers = _auth(client, email="fallback@example.com")
+    convo = client.post(
+        "/api/v1/ai/conversations", json={"context": "home"}, headers=headers
+    )
+    assert convo.status_code == 201, convo.text
+    cid = convo.json()["id"]
+    answer = client.post(
+        f"/api/v1/ai/conversations/{cid}/messages",
+        json={"action": "focus_now"},
+        headers=headers,
+    )
+    assert answer.status_code == 200, answer.text
+    assert answer.json()["title"]  # deterministic, grounded, no invented polish
+
+    # Conversation isolation holds on write, not just read.
+    other = _auth(client, email="snoop-prov@example.com")
+    assert (
+        client.post(
+            f"/api/v1/ai/conversations/{cid}/messages",
+            json={"action": "focus_now"},
+            headers=other,
+        ).status_code
+        == 404
+    )
+
+
 def test_dispatch_survives_channel_failure(client):
     from digitwin.domains.notifications import service as notif_service
 
