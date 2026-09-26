@@ -24,6 +24,13 @@
     "plugins": ["expo-router", "expo-splash-screen"],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "043f618b-ee8c-43d6-ab75-3bc7e50eabbc"
+      }
+    },
+    "owner": "guruuu"
   }
 }
