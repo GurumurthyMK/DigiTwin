@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Enter } from '@/components/motion/entrance';
 import { useQuery } from '@tanstack/react-query';
-import { skills } from '@/constants/placeholders';
 import { useTwin } from '@/lib/query';
 import { useAuth } from '@/lib/auth-store';
 import { api } from '@/lib/api';
@@ -61,7 +60,9 @@ function GoalHero() {
           </Text>
         </View>
       </View>
-      <Button title="Continue studying" />
+      <Link href="/(tabs)/study" asChild>
+        <Button title="Continue studying" />
+      </Link>
     </GlassCard>
   );
 }
@@ -198,7 +199,11 @@ function HomeInsight() {
 
 function RealSkills() {
   const twinQuery = useTwin();
-  const list = twinQuery.data?.skills ?? skills.map((s) => ({ id: 0, name: s.name, confidence: s.level, band: '', evidence_confidence: '', evidence: [] as string[] }));
+  const list = twinQuery.data?.skills ?? [];
+  if (twinQuery.isLoading) return <Text style={styles.rowMeta}>Loading skills…</Text>;
+  if (list.length === 0) {
+    return <Text style={styles.rowMeta}>No tracked skills yet — they appear after onboarding seeds your Twin.</Text>;
+  }
   return (
     <View style={styles.skills}>
       {list.map((s) => (
