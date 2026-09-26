@@ -9,8 +9,9 @@ RUN npm ci --workspace=@digitwin/web --include-workspace-root=false
 
 FROM node:22-alpine AS build
 WORKDIR /srv
+# npm workspaces hoist all dependencies to the root /srv/node_modules;
+# per-workspace node_modules (e.g. /srv/apps/web/node_modules) is never created.
 COPY --from=deps /srv/node_modules ./node_modules
-COPY --from=deps /srv/apps/web/node_modules ./apps/web/node_modules
 COPY package.json package-lock.json ./
 COPY apps/web ./apps/web
 COPY packages ./packages
@@ -22,7 +23,8 @@ WORKDIR /srv
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 RUN addgroup -S digitwin && adduser -S digitwin -G digitwin
 COPY --from=build --chown=digitwin:digitwin /srv/node_modules ./node_modules
-COPY --from=build --chown=digitwin:digitwin /srv/apps/web/node_modules ./apps/web/node_modules
+# Keep the hoisted @digitwin/* symlinks valid at runtime.
+COPY --from=build --chown=digitwin:digitwin /srv/packages ./packages
 COPY --from=build --chown=digitwin:digitwin /srv/apps/web/.next ./apps/web/.next
 COPY --from=build --chown=digitwin:digitwin /srv/apps/web/package.json ./apps/web/package.json
 COPY --from=build --chown=digitwin:digitwin /srv/package.json ./package.json
