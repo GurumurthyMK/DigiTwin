@@ -11,6 +11,8 @@ build/
 coverage/
 .turbo/
 *.tsbuildinfo
+test-results/
+playwright-report/
 
 __pycache__/
 *.pyc
