@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -13,7 +13,8 @@ import { Enter } from '@/components/motion/entrance';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import type { OnboardingPayload } from '@/lib/twin-types';
-import { colors, radius, spacing } from '@/constants/tokens';
+import { radius, spacing, type ThemeColors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 type Draft = OnboardingPayload;
 
@@ -21,16 +22,22 @@ const INTERESTS = ['Machine Learning', 'Backend', 'Frontend', 'Data Science', 'D
 const WINDOWS = ['early-morning', 'morning', 'afternoon', 'evening', 'late-night'];
 const FORMATS = ['video', 'reading', 'practice', 'projects', 'mentorship'];
 
+function useStyles() {
+  const c = useColors();
+  return { c, styles: useMemo(() => getStyles(c), [c]) };
+}
+
 const STEPS = [
   { title: 'Where are you?', desc: 'Your academic reality — the Twin starts here.' },
   { title: 'What can you do?', desc: 'Honest self-assessment; medium-confidence evidence.' },
   { title: 'Where are you going?', desc: 'One clear target. You can evolve it later.' },
   { title: 'What time do you have?', desc: 'Real hours — pace is computed from this.' },
   { title: 'How do you learn?', desc: 'Formats and style shape recommendations.' },
-  { title: 'Ready to seed your Twin?', desc: 'Review, then assemble your initial state.' },
+  { title: 'Ready to build your Twin?', desc: 'Review, then assemble your initial state.' },
 ];
 
 function Chips({ options, selected, onToggle, label }: { options: string[]; selected: string[]; onToggle: (v: string) => void; label: string }) {
+  const { styles } = useStyles();
   return (
     <View accessibilityRole="list" accessibilityLabel={label} style={styles.chips}>
       {options.map((o) => {
@@ -55,16 +62,17 @@ function Chips({ options, selected, onToggle, label }: { options: string[]; sele
 function Stepper({ label, value, step = 1, min = 0, max = 100, suffix = '', onChange }: {
   label: string; value: number; step?: number; min?: number; max?: number; suffix?: string; onChange: (v: number) => void;
 }) {
+  const { c, styles } = useStyles();
   return (
     <View>
       <Text style={styles.fieldLabel}>{label}</Text>
       <View style={styles.stepper}>
         <Pressable accessibilityRole="button" accessibilityLabel={`Decrease ${label}`} onPress={() => onChange(Math.max(min, value - step))} style={styles.stepBtn}>
-          <Minus size={16} color={colors.ink} />
+          <Minus size={16} color={c.ink} />
         </Pressable>
         <Text style={styles.stepValue}>{value}{suffix}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel={`Increase ${label}`} onPress={() => onChange(Math.min(max, value + step))} style={styles.stepBtn}>
-          <Plus size={16} color={colors.ink} />
+          <Plus size={16} color={c.ink} />
         </Pressable>
       </View>
     </View>
@@ -72,6 +80,7 @@ function Stepper({ label, value, step = 1, min = 0, max = 100, suffix = '', onCh
 }
 
 export default function Onboarding() {
+  const { c, styles } = useStyles();
   const router = useRouter();
   const queryClient = useQueryClient();
   const token = useAuth((s) => s.token);
@@ -166,15 +175,15 @@ export default function Onboarding() {
                       value={s.name}
                       onChangeText={(v) => setD((p) => ({ ...p, skills: p.skills.map((x, j) => (j === i ? { ...x, name: v } : x)) }))}
                       placeholder="Skill — e.g. Python"
-                      placeholderTextColor={colors.faint}
+                      placeholderTextColor={c.faint}
                       style={styles.skillInput}
                       accessibilityLabel={`Skill ${i + 1} name`}
                     />
-                    {d.skills.length > 1 && (
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Remove skill ${i + 1}`} onPress={() => setD((p) => ({ ...p, skills: p.skills.filter((_, j) => j !== i) }))} style={styles.stepBtn}>
-                        <X size={15} color={colors.muted} />
-                      </Pressable>
-                    )}
+                      {d.skills.length > 1 && (
+                        <Pressable accessibilityRole="button" accessibilityLabel={`Remove skill ${i + 1}`} onPress={() => setD((p) => ({ ...p, skills: p.skills.filter((_, j) => j !== i) }))} style={styles.stepBtn}>
+                          <X size={15} color={c.muted} />
+                        </Pressable>
+                      )}
                   </View>
                   <Stepper label="Confidence" value={s.confidence} step={5} suffix="%" onChange={(v) => setD((p) => ({ ...p, skills: p.skills.map((x, j) => (j === i ? { ...x, confidence: v } : x)) }))} />
                 </View>
@@ -224,7 +233,7 @@ export default function Onboarding() {
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           <View style={styles.nav}>
             <Button title="Back" variant="ghost" disabled={step === 0 || mutation.isPending} onPress={() => { setError(null); setStep((s) => Math.max(0, s - 1)); }} />
-            <Button title={step === STEPS.length - 1 ? 'Seed my Twin' : 'Continue'} loading={mutation.isPending} onPress={next} />
+            <Button title={step === STEPS.length - 1 ? 'Build my Twin' : 'Continue'} loading={mutation.isPending} onPress={next} />
           </View>
         </Card>
       </Enter>
@@ -233,6 +242,7 @@ export default function Onboarding() {
 }
 
 function ReviewRow({ k, v }: { k: string; v: string }) {
+  const { styles } = useStyles();
   return (
     <View style={styles.review}>
       <Text style={styles.reviewK}>{k}</Text>
@@ -242,6 +252,7 @@ function ReviewRow({ k, v }: { k: string; v: string }) {
 }
 
 function SubjectEditor({ values, onChange }: { values: string[]; onChange: (v: string[]) => void }) {
+  const { c, styles } = useStyles();
   const [text, setText] = useState('');
   function add() {
     const v = text.trim();
@@ -252,9 +263,9 @@ function SubjectEditor({ values, onChange }: { values: string[]; onChange: (v: s
     <View>
       <Text style={styles.fieldLabel}>Current subjects</Text>
       <View style={styles.row2}>
-        <TextInput value={text} onChangeText={setText} onSubmitEditing={add} placeholder="Add a subject" placeholderTextColor={colors.faint} style={[styles.skillInput, styles.flex]} accessibilityLabel="Current subjects" />
+        <TextInput value={text} onChangeText={setText} onSubmitEditing={add} placeholder="Add a subject" placeholderTextColor={c.faint} style={[styles.skillInput, styles.flex]} accessibilityLabel="Current subjects" />
         <Pressable accessibilityRole="button" accessibilityLabel="Add subject" onPress={add} style={styles.stepBtn}>
-          <Plus size={16} color={colors.ink} />
+          <Plus size={16} color={c.ink} />
         </Pressable>
       </View>
       <View style={styles.chips}>
@@ -268,35 +279,35 @@ function SubjectEditor({ values, onChange }: { values: string[]; onChange: (v: s
   );
 }
 
-const styles = StyleSheet.create({
-  kicker: { color: colors.faint, fontSize: 12, marginBottom: 8 },
-  title: { color: colors.ink, fontSize: 24, fontWeight: '700', marginTop: spacing.md },
-  desc: { color: colors.muted, fontSize: 13.5, lineHeight: 20, marginTop: 6, marginBottom: spacing.lg },
+const getStyles = (c: ThemeColors) => StyleSheet.create({
+  kicker: { color: c.faint, fontSize: 12, marginBottom: 8 },
+  title: { color: c.ink, fontSize: 24, fontWeight: '700', marginTop: spacing.md },
+  desc: { color: c.muted, fontSize: 13.5, lineHeight: 20, marginTop: 6, marginBottom: spacing.lg },
   gap: { gap: spacing.md },
-  fieldLabel: { color: colors.muted, fontSize: 12.5, fontWeight: '500', marginBottom: 6 },
+  fieldLabel: { color: c.muted, fontSize: 12.5, fontWeight: '500', marginBottom: 6 },
   row2: { flexDirection: 'row', gap: 10 },
   flex: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: colors.borderDefault, borderRadius: radius.full, paddingHorizontal: 13, paddingVertical: 8, backgroundColor: 'rgba(255,255,255,0.03)' },
-  chipActive: { borderColor: 'rgba(109,93,251,0.5)', backgroundColor: colors.brandMuted },
-  chipText: { color: colors.muted, fontSize: 13, fontWeight: '500' },
-  chipTextActive: { color: '#fff' },
+  chip: { borderWidth: 1, borderColor: c.borderDefault, borderRadius: radius.full, paddingHorizontal: 13, paddingVertical: 8, backgroundColor: c.wash },
+  chipActive: { borderColor: c.brand, backgroundColor: c.brandMuted },
+  chipText: { color: c.muted, fontSize: 13, fontWeight: '500' },
+  chipTextActive: { color: c.brandText },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  stepBtn: { width: 38, height: 38, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: colors.borderDefault, alignItems: 'center', justifyContent: 'center' },
-  stepValue: { color: colors.ink, fontSize: 15, fontWeight: '700', minWidth: 56, textAlign: 'center' },
-  skillBox: { borderWidth: 1, borderColor: colors.borderSubtle, borderRadius: 12, padding: 12, backgroundColor: 'rgba(255,255,255,0.02)', gap: 10 },
+  stepBtn: { width: 38, height: 38, borderRadius: 10, backgroundColor: c.washStrong, borderWidth: 1, borderColor: c.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  stepValue: { color: c.ink, fontSize: 15, fontWeight: '700', minWidth: 56, textAlign: 'center' },
+  skillBox: { borderWidth: 1, borderColor: c.borderSubtle, borderRadius: 12, padding: 12, backgroundColor: c.wash, gap: 10 },
   skillHead: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  skillInput: { flex: 1, height: 44, borderRadius: 10, borderWidth: 1, borderColor: colors.borderDefault, backgroundColor: 'rgba(255,255,255,0.04)', paddingHorizontal: 12, color: colors.ink, fontSize: 14 },
-  addLink: { color: '#B9B0FF', fontSize: 13, fontWeight: '600' },
-  weeklyBox: { borderWidth: 1, borderColor: 'rgba(109,93,251,0.3)', backgroundColor: colors.brandMuted, borderRadius: 10, padding: 12 },
-  weeklyText: { color: colors.ink, fontSize: 13, fontWeight: '600' },
-  review: { borderWidth: 1, borderColor: colors.borderSubtle, borderRadius: 12, padding: 12, backgroundColor: 'rgba(255,255,255,0.02)' },
-  reviewK: { color: colors.faint, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.6 },
-  reviewV: { color: colors.ink, fontSize: 13.5, marginTop: 3 },
-  error: { color: colors.danger, fontSize: 13, backgroundColor: colors.dangerMuted, borderRadius: 10, padding: 10, overflow: 'hidden' },
+  skillInput: { flex: 1, height: 44, borderRadius: 10, borderWidth: 1, borderColor: c.borderDefault, backgroundColor: c.wash, paddingHorizontal: 12, color: c.ink, fontSize: 14 },
+  addLink: { color: c.brandText, fontSize: 13, fontWeight: '600' },
+  weeklyBox: { borderWidth: 1, borderColor: c.brand, backgroundColor: c.brandMuted, borderRadius: 10, padding: 12 },
+  weeklyText: { color: c.ink, fontSize: 13, fontWeight: '600' },
+  review: { borderWidth: 1, borderColor: c.borderSubtle, borderRadius: 12, padding: 12, backgroundColor: c.wash },
+  reviewK: { color: c.faint, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.6 },
+  reviewV: { color: c.ink, fontSize: 13.5, marginTop: 3 },
+  error: { color: c.danger, fontSize: 13, backgroundColor: c.dangerMuted, borderRadius: 10, padding: 10, overflow: 'hidden' },
   nav: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.lg },
   success: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 0 },
-  successMark: { width: 64, height: 64, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  successTitle: { color: colors.ink, fontSize: 24, fontWeight: '700', marginTop: spacing.lg, textAlign: 'center' },
-  successDesc: { color: colors.muted, fontSize: 13.5, lineHeight: 20, textAlign: 'center', marginVertical: spacing.md, paddingHorizontal: spacing.xl },
+  successMark: { width: 64, height: 64, borderRadius: 18, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' },
+  successTitle: { color: c.ink, fontSize: 24, fontWeight: '700', marginTop: spacing.lg, textAlign: 'center' },
+  successDesc: { color: c.muted, fontSize: 13.5, lineHeight: 20, textAlign: 'center', marginVertical: spacing.md, paddingHorizontal: spacing.xl },
 });

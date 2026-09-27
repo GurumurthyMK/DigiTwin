@@ -115,7 +115,7 @@ export function buildDemoTwin(): TwinAggregate {
           `Your availability gives ~${capacity}h/week. A rough 300h effort ` +
           `estimate spread over ${timeline} months needs ~${required}h/week, ` +
           `so this pace looks ${onTrack ? 'sustainable' : 'tight — expect plan compression or a longer timeline'}. ` +
-          `The 300h figure is a placeholder until roadmap calibration (Phase 3).`,
+          `The 300h figure is a rough initial estimate that roadmaps refine as evidence arrives.`,
       },
       strengths: ['Python'],
       development_areas: ordered.slice(0, 3).map((s) => ({
@@ -126,7 +126,7 @@ export function buildDemoTwin(): TwinAggregate {
           `Early roadmap phases should reinforce ${s.name} before it becomes a blocker.`,
       })),
       stage_explanation:
-        'Seeded from onboarding self-assessment. Confidence across the Twin is medium at best ' +
+        'Built from onboarding self-assessment. Confidence across the Twin is medium at best ' +
         'until observed learning activity arrives; every belief below links to its evidence.',
       capacity_explanation:
         `5 × ${weekday}h weekdays + 2 × ${weekend}h weekends. ` +
@@ -479,27 +479,27 @@ export function applyDemoAdaptation(roadmap: RoadmapDetail, recommendationId: st
 
 const RESOURCE_CATALOG: Record<string, LinkedResource[]> = {
   Python: [
-    { title: 'Python fluency drills', kind: 'practice', minutes: 30, skill: 'Python', url: null, note: 'Idiom drills from the seeded demo set.' },
-    { title: 'Functions and decorators walkthrough', kind: 'video', minutes: 25, skill: 'Python', url: null, note: 'Seeded demo resource.' },
+    { title: 'Python fluency drills', kind: 'practice', minutes: 30, skill: 'Python', url: null, note: 'Idiom drills from the sample set.' },
+    { title: 'Functions and decorators walkthrough', kind: 'video', minutes: 25, skill: 'Python', url: null, note: 'Sample resource.' },
   ],
   Mathematics: [
-    { title: 'Vectors, visualized', kind: 'video', minutes: 40, skill: 'Mathematics', url: null, note: 'Seeded demo resource.' },
-    { title: 'Probability essentials sheet', kind: 'reading', minutes: 20, skill: 'Mathematics', url: null, note: 'Seeded demo resource.' },
+    { title: 'Vectors, visualized', kind: 'video', minutes: 40, skill: 'Mathematics', url: null, note: 'Sample resource.' },
+    { title: 'Probability essentials sheet', kind: 'reading', minutes: 20, skill: 'Mathematics', url: null, note: 'Sample resource.' },
   ],
   'Machine Learning': [
-    { title: 'Gradient descent intuition', kind: 'video', minutes: 30, skill: 'Machine Learning', url: null, note: 'Seeded demo resource.' },
-    { title: 'Evaluation checklist', kind: 'reading', minutes: 15, skill: 'Machine Learning', url: null, note: 'Seeded demo resource.' },
+    { title: 'Gradient descent intuition', kind: 'video', minutes: 30, skill: 'Machine Learning', url: null, note: 'Sample resource.' },
+    { title: 'Evaluation checklist', kind: 'reading', minutes: 15, skill: 'Machine Learning', url: null, note: 'Sample resource.' },
   ],
   SQL: [
-    { title: 'Joins deep-dive', kind: 'video', minutes: 35, skill: 'SQL', url: null, note: 'Seeded demo resource.' },
-    { title: 'Window functions practice set', kind: 'practice', minutes: 50, skill: 'SQL', url: null, note: 'Seeded demo resource.' },
+    { title: 'Joins deep-dive', kind: 'video', minutes: 35, skill: 'SQL', url: null, note: 'Sample resource.' },
+    { title: 'Window functions practice set', kind: 'practice', minutes: 50, skill: 'SQL', url: null, note: 'Sample resource.' },
   ],
 };
 
 export function resourcesForSkill(skill: string | null): LinkedResource[] {
   if (!skill) return [];
   return RESOURCE_CATALOG[skill] ?? [
-    { title: `${skill} starter set`, kind: 'practice', minutes: 30, skill, url: null, note: 'Seeded demo resource.' },
+    { title: `${skill} starter set`, kind: 'practice', minutes: 30, skill, url: null, note: 'Sample resource.' },
   ];
 }
 

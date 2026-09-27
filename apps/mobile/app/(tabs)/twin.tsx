@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View, Pressable } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { BrainCircuit } from 'lucide-react-native';
 import { Screen, ScreenHeader } from '@/components/shell/screen';
 import { UtilityBar } from '@/components/shell/utility-bar';
@@ -13,9 +13,13 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { Enter } from '@/components/motion/entrance';
 import { useTwin } from '@/lib/query';
 import { ApiError } from '@/lib/api';
-import { colors, spacing } from '@/constants/tokens';
+import { spacing, type ThemeColors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 export default function Twin() {
+  const c = useColors();
+  const styles = useMemo(() => getStyles(c), [c]);
+  const router = useRouter();
   const twinQuery = useTwin();
   const [expanded, setExpanded] = useState<number | null>(null);
 
@@ -37,7 +41,7 @@ export default function Twin() {
         <UtilityBar />
         <ScreenHeader eyebrow="State layer" title="Digital Twin" />
         {missing ? (
-          <EmptyState title="No Twin yet" description="Complete the guided setup to assemble your initial state." actionLabel="Start onboarding" onAction={() => {}} />
+          <EmptyState title="No Twin yet" description="Complete the guided setup to assemble your initial state." actionLabel="Start onboarding" onAction={() => router.push('/(onboarding)/onboarding')} />
         ) : (
           <ErrorState onRetry={() => twinQuery.refetch()} />
         )}
@@ -53,15 +57,14 @@ export default function Twin() {
       <ScreenHeader
         eyebrow={`State layer · ${t.builder}`}
         title="Digital Twin"
-        description="Seeded from onboarding. Every belief links to evidence."
+        description="Built from onboarding. Every belief links to evidence."
       />
       <Enter>
         <GlassCard>
           <View style={styles.head}>
             <View style={styles.mark}>
               <BrainCircuit size={18} color="#fff" />
-            </View>
-            <View style={styles.headBody}>
+            </View>            <View style={styles.headBody}>
               <Text style={styles.title}>{goal ? `Becoming ${goal.target_role}` : 'Goal not set'}</Text>
               <Text style={styles.meta}>
                 {education ? `${education.degree} · ${education.department}` : ''} · {t.weekly_capacity_hours}h/week
@@ -134,27 +137,27 @@ export default function Twin() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (c: ThemeColors) => StyleSheet.create({
   card: { marginTop: spacing.lg },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  mark: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 40, height: 40, borderRadius: 12, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' },
   headBody: { flex: 1 },
-  title: { color: colors.ink, fontSize: 16, fontWeight: '600' },
-  meta: { color: colors.muted, fontSize: 13, marginTop: 2 },
-  why: { marginTop: spacing.md, borderWidth: 1, borderColor: colors.borderSubtle, borderRadius: 10, padding: 12, backgroundColor: 'rgba(255,255,255,0.02)' },
-  whyText: { color: colors.muted, fontSize: 13, lineHeight: 19 },
-  strong: { color: colors.ink, fontWeight: '600' },
+  title: { color: c.ink, fontSize: 16, fontWeight: '600' },
+  meta: { color: c.muted, fontSize: 13, marginTop: 2 },
+  why: { marginTop: spacing.md, borderWidth: 1, borderColor: c.borderSubtle, borderRadius: 10, padding: 12, backgroundColor: c.wash },
+  whyText: { color: c.muted, fontSize: 13, lineHeight: 19 },
+  strong: { color: c.ink, fontWeight: '600' },
   skills: { marginTop: spacing.lg, gap: spacing.lg },
   skill: { gap: 6 },
   skillHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  skillName: { color: colors.ink, fontSize: 13.5, fontWeight: '500' },
-  whyLink: { color: colors.faint, fontSize: 12, marginTop: 4, textDecorationLine: 'underline' },
-  evidence: { marginTop: 6, borderTopWidth: 1, borderTopColor: colors.borderSubtle, paddingTop: 8, gap: 4 },
-  evidenceText: { color: colors.muted, fontSize: 12.5, lineHeight: 18 },
-  evidenceMeta: { color: colors.faint, fontSize: 12 },
-  body: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8 },
+  skillName: { color: c.ink, fontSize: 13.5, fontWeight: '500' },
+  whyLink: { color: c.faint, fontSize: 12, marginTop: 4, textDecorationLine: 'underline' },
+  evidence: { marginTop: 6, borderTopWidth: 1, borderTopColor: c.borderSubtle, paddingTop: 8, gap: 4 },
+  evidenceText: { color: c.muted, fontSize: 12.5, lineHeight: 18 },
+  evidenceMeta: { color: c.faint, fontSize: 12 },
+  body: { color: c.muted, fontSize: 13, lineHeight: 19, marginTop: 8 },
   areas: { marginTop: spacing.md, gap: 10 },
-  area: { borderWidth: 1, borderColor: colors.borderSubtle, borderRadius: 10, padding: 12, backgroundColor: 'rgba(255,255,255,0.02)' },
-  areaTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '600' },
-  areaPct: { color: colors.faint, fontWeight: '400' },
+  area: { borderWidth: 1, borderColor: c.borderSubtle, borderRadius: 10, padding: 12, backgroundColor: c.wash },
+  areaTitle: { color: c.ink, fontSize: 13.5, fontWeight: '600' },
+  areaPct: { color: c.faint, fontWeight: '400' },
 });

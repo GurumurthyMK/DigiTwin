@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Send, Sparkles } from 'lucide-react-native';
@@ -10,7 +10,8 @@ import { Enter } from '@/components/motion/entrance';
 import { useToast } from '@/components/ui/toast';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
-import { colors, radius, spacing } from '@/constants/tokens';
+import { radius, spacing, type ThemeColors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 interface ApiMessage {
   id: number;
@@ -47,6 +48,8 @@ const GREETING: ApiMessage = {
 };
 
 export default function AI() {
+  const c = useColors();
+  const styles = useMemo(() => getStyles(c), [c]);
   const token = useAuth((s) => s.token);
   const queryClient = useQueryClient();
   const { notify } = useToast();
@@ -150,10 +153,16 @@ export default function AI() {
                 </View>
               ),
             )}
+            {bootstrap.isError && (
+              <Text style={styles.meta}>
+                Couldn’t open the session.{' '}
+                <Text style={styles.retry} onPress={() => bootstrap.refetch()}>Try again</Text>
+              </Text>
+            )}
             {ask.isPending && (
               <View style={styles.msgRow}>
                 <Avatar name="DigiTwin AI" size={30} />
-                <ActivityIndicator color={colors.brand} />
+                <ActivityIndicator color={c.brand} />
               </View>
             )}
           </View>
@@ -166,7 +175,7 @@ export default function AI() {
                 onPress={() => send(s.label)}
                 style={styles.chip}
               >
-                <Sparkles size={11} color={colors.muted} />
+                <Sparkles size={11} color={c.muted} />
                 <Text style={styles.chipText}>{s.label}</Text>
               </Pressable>
             ))}
@@ -177,7 +186,7 @@ export default function AI() {
               onChangeText={setDraft}
               onSubmitEditing={() => send(draft)}
               placeholder="Ask about today, progress, catching up…"
-              placeholderTextColor={colors.faint}
+              placeholderTextColor={c.faint}
               style={styles.input}
               accessibilityLabel="Ask DigiTwin"
               returnKeyType="send"
@@ -192,31 +201,32 @@ export default function AI() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (c: ThemeColors) => StyleSheet.create({
   thread: { gap: 12 },
-  meta: { color: colors.faint, fontSize: 12 },
+  meta: { color: c.faint, fontSize: 12 },
+  retry: { color: c.brandText, fontWeight: '600' },
   msgRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-end' },
   mine: { justifyContent: 'flex-end' },
   bubble: { maxWidth: '82%', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
-  ai: { backgroundColor: 'rgba(255,255,255,0.05)', borderTopLeftRadius: 4, borderWidth: 1, borderColor: colors.borderSubtle },
-  user: { backgroundColor: colors.brand, borderTopRightRadius: 4 },
-  text: { color: colors.ink, fontSize: 13.5, lineHeight: 20 },
+  ai: { backgroundColor: c.wash, borderTopLeftRadius: 4, borderWidth: 1, borderColor: c.borderSubtle },
+  user: { backgroundColor: c.brand, borderTopRightRadius: 4 },
+  text: { color: c.ink, fontSize: 13.5, lineHeight: 20 },
   strong: { fontWeight: '600' },
   userText: { color: '#fff' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: spacing.lg },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: colors.borderDefault, borderRadius: radius.full, paddingHorizontal: 11, paddingVertical: 7 },
-  chipText: { color: colors.muted, fontSize: 12 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: c.borderDefault, borderRadius: radius.full, paddingHorizontal: 11, paddingVertical: 7 },
+  chipText: { color: c.muted, fontSize: 12 },
   composer: { flexDirection: 'row', gap: 8, marginTop: spacing.lg },
   input: {
     flex: 1,
     height: 46,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.borderDefault,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: c.borderDefault,
+    backgroundColor: c.wash,
     paddingHorizontal: spacing.lg,
-    color: colors.ink,
+    color: c.ink,
     fontSize: 14,
   },
-  send: { width: 46, height: 46, borderRadius: radius.lg, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 46, height: 46, borderRadius: radius.lg, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' },
 });

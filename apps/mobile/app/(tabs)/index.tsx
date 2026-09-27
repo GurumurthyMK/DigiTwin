@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { ArrowRight, CheckCircle2, Circle } from 'lucide-react-native';
@@ -16,9 +17,16 @@ import { api } from '@/lib/api';
 import type { MatchedOpportunity } from '@/lib/ecosystem-types';
 import type { StudyPlan } from '@/lib/study-types';
 import type { TwinAggregate } from '@/lib/twin-types';
-import { colors, spacing } from '@/constants/tokens';
+import { spacing, type ThemeColors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
+
+function useStyles() {
+  const c = useColors();
+  return { c, styles: useMemo(() => getStyles(c), [c]) };
+}
 
 function GoalHero() {
+  const { styles } = useStyles();
   const twinQuery = useTwin();
   if (twinQuery.isLoading) {
     return (
@@ -35,7 +43,7 @@ function GoalHero() {
     return (
       <GlassCard>
         <Badge tone="brand" label="Current goal" />
-        <Text style={styles.goal}>Seed your Twin to set a goal</Text>
+        <Text style={styles.goal}>Complete setup to set a goal</Text>
         <Text style={styles.sub}>Onboarding takes about two minutes.</Text>
         <Link href="/(onboarding)/onboarding" asChild>
           <Button title="Start setup" />
@@ -68,6 +76,7 @@ function GoalHero() {
 }
 
 export default function Home() {
+  const { styles } = useStyles();
   const user = useAuth((s) => s.user);
   const firstName = user?.display_name?.split(' ')[0] ?? 'there';
   return (
@@ -113,7 +122,7 @@ export default function Home() {
             <Link href="/opportunities" accessibilityLabel="View all opportunities">
               <View style={styles.linkRow}>
                 <Text style={styles.link}>All</Text>
-                <ArrowRight size={13} color={colors.brand} />
+                <ArrowRight size={13} color={styles.link.color as string} />
               </View>
             </Link>
           </View>
@@ -125,6 +134,7 @@ export default function Home() {
 }
 
 function TopMatch() {
+  const { styles } = useStyles();
   const token = useAuth((s) => s.token);
   const top = useQuery({
     queryKey: ['opportunities-top'],
@@ -132,8 +142,19 @@ function TopMatch() {
     staleTime: 60_000,
   });
   const best = top.data?.filter((o) => o.eligible)[0];
+  if (top.isLoading) {
+    return <Text style={styles.sub}>Finding your top match…</Text>;
+  }
+  if (top.isError) {
+    return (
+      <Text style={styles.sub}>
+        Couldn’t load matches.{' '}
+        <Text style={styles.retry} onPress={() => top.refetch()}>Try again</Text>
+      </Text>
+    );
+  }
   if (!best) {
-    return <Text style={styles.sub}>Generate matches in Opportunities.</Text>;
+    return <Text style={styles.sub}>New matches appear in Opportunities.</Text>;
   }
   return (
     <View>
@@ -144,6 +165,7 @@ function TopMatch() {
 }
 
 function HomeToday() {
+  const { c, styles } = useStyles();
   const token = useAuth((s) => s.token);
   const plan = useQuery({
     queryKey: ['study-current'],
@@ -156,6 +178,14 @@ function HomeToday() {
     .filter((s) => s.status !== 'rescheduled')
     .slice(0, 4);
   if (plan.isLoading) return <Text style={styles.rowMeta}>Loading today…</Text>;
+  if (plan.isError) {
+    return (
+      <Text style={styles.rowMeta}>
+        Couldn’t load today’s plan.{' '}
+        <Text style={styles.retry} onPress={() => plan.refetch()}>Try again</Text>
+      </Text>
+    );
+  }
   if (sessions.length === 0) {
     return <Text style={styles.rowMeta}>Nothing scheduled — plan a week to fill this space.</Text>;
   }
@@ -165,7 +195,7 @@ function HomeToday() {
         const done = t.derived_state === 'done';
         return (
           <View key={t.id} style={styles.row}>
-            {done ? <CheckCircle2 size={16} color={colors.success} /> : <Circle size={16} color={colors.faint} />}
+            {done ? <CheckCircle2 size={16} color={c.success} /> : <Circle size={16} color={c.faint} />}
             <View style={styles.rowBody}>
               <Text style={[styles.rowTitle, done && styles.rowDone]} numberOfLines={1}>{t.task_title}</Text>
               <Text style={styles.rowMeta}>{t.minutes_planned} min · {t.derived_state.replace('_', ' ')}</Text>
@@ -178,6 +208,7 @@ function HomeToday() {
 }
 
 function HomeInsight() {
+  const { styles } = useStyles();
   const token = useAuth((s) => s.token);
   const twin = useQuery({
     queryKey: ['twin'],
@@ -186,7 +217,15 @@ function HomeInsight() {
   });
   const pace = twin.data?.twin.pace;
   if (twin.isLoading) return <Text style={styles.rowMeta}>Reading your Twin…</Text>;
-  if (!pace) return <Text style={styles.rowMeta}>Seed your Twin to unlock insights.</Text>;
+  if (twin.isError) {
+    return (
+      <Text style={styles.rowMeta}>
+        Couldn’t load this insight.{' '}
+        <Text style={styles.retry} onPress={() => twin.refetch()}>Try again</Text>
+      </Text>
+    );
+  }
+  if (!pace) return <Text style={styles.rowMeta}>Complete setup to unlock insights.</Text>;
   return (
     <View>
       <Text style={[styles.rowTitle, { marginBottom: 4 }]}>
@@ -198,11 +237,20 @@ function HomeInsight() {
 }
 
 function RealSkills() {
+  const { styles } = useStyles();
   const twinQuery = useTwin();
   const list = twinQuery.data?.skills ?? [];
   if (twinQuery.isLoading) return <Text style={styles.rowMeta}>Loading skills…</Text>;
+  if (twinQuery.isError) {
+    return (
+      <Text style={styles.rowMeta}>
+        Couldn’t load skills.{' '}
+        <Text style={styles.retry} onPress={() => twinQuery.refetch()}>Try again</Text>
+      </Text>
+    );
+  }
   if (list.length === 0) {
-    return <Text style={styles.rowMeta}>No tracked skills yet — they appear after onboarding seeds your Twin.</Text>;
+    return <Text style={styles.rowMeta}>No tracked skills yet — they appear after onboarding builds your Twin.</Text>;
   }
   return (
     <View style={styles.skills}>
@@ -219,29 +267,30 @@ function RealSkills() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (c: ThemeColors) => StyleSheet.create({
   card: { marginTop: spacing.lg },
-  goal: { color: colors.ink, fontSize: 21, fontWeight: '700', marginTop: spacing.sm },
-  sub: { color: colors.muted, fontSize: 13, marginTop: 4 },
+  goal: { color: c.ink, fontSize: 21, fontWeight: '700', marginTop: spacing.sm },
+  sub: { color: c.muted, fontSize: 13, marginTop: 4 },
   ringRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginVertical: spacing.lg },
   ringMeta: { flex: 1, gap: 8 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  streakText: { color: colors.muted, fontSize: 12 },
+  streakText: { color: c.muted, fontSize: 12 },
   plan: { marginTop: spacing.md, gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 8, borderRadius: 10 },
-  activeRow: { backgroundColor: colors.brandMuted },
+  activeRow: { backgroundColor: c.brandMuted },
   rowBody: { flex: 1 },
-  rowTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '500' },
-  rowDone: { color: colors.faint, textDecorationLine: 'line-through' },
-  rowMeta: { color: colors.faint, fontSize: 12, marginTop: 1 },
-  insight: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8 },
+  rowTitle: { color: c.ink, fontSize: 13.5, fontWeight: '500' },
+  rowDone: { color: c.faint, textDecorationLine: 'line-through' },
+  rowMeta: { color: c.faint, fontSize: 12, marginTop: 1 },
+  retry: { color: c.brandText, fontWeight: '600' },
+  insight: { color: c.muted, fontSize: 13, lineHeight: 19, marginTop: 8 },
   skills: { marginTop: spacing.md, gap: spacing.lg },
   skill: { gap: 6 },
   skillHead: { flexDirection: 'row', justifyContent: 'space-between' },
-  skillName: { color: colors.ink, fontSize: 13.5, fontWeight: '500' },
-  skillPct: { color: colors.muted, fontSize: 12 },
+  skillName: { color: c.ink, fontSize: 13.5, fontWeight: '500' },
+  skillPct: { color: c.muted, fontSize: 12 },
   splitHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  link: { color: '#B9B0FF', fontSize: 13, fontWeight: '600' },
-  match: { color: colors.ink, fontSize: 14, fontWeight: '600', marginTop: 8 },
+  link: { color: c.brandText, fontSize: 13, fontWeight: '600' },
+  match: { color: c.ink, fontSize: 14, fontWeight: '600', marginTop: 8 },
 });

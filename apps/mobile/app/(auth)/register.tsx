@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { Hexagon } from 'lucide-react-native';
@@ -8,9 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Enter } from '@/components/motion/entrance';
 import { useAuth } from '@/lib/auth-store';
-import { colors, spacing } from '@/constants/tokens';
+import { spacing, type ThemeColors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 export default function Register() {
+  const c = useColors();
+  const styles = useMemo(() => getStyles(c), [c]);
   const router = useRouter();
   const { register, error } = useAuth();
   const [name, setName] = useState('');
@@ -70,10 +73,10 @@ export default function Register() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (c: ThemeColors) => StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: spacing.xxxl },
-  mark: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  name: { color: colors.ink, fontSize: 17, fontWeight: '700' },
+  mark: { width: 36, height: 36, borderRadius: 10, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' },
+  name: { color: c.ink, fontSize: 17, fontWeight: '700' },
   form: { marginTop: spacing.lg, gap: spacing.md },
-  error: { color: colors.danger, fontSize: 13, backgroundColor: colors.dangerMuted, borderRadius: 10, padding: 10, overflow: 'hidden' },
+  error: { color: c.danger, fontSize: 13, backgroundColor: c.dangerMuted, borderRadius: 10, padding: 10, overflow: 'hidden' },
 });

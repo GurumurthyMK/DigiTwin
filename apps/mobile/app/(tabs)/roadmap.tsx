@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, ChevronDown, Circle, Lock, Sparkles, Wand2 } from 'lucide-react-native';
@@ -16,7 +16,13 @@ import { useToast } from '@/components/ui/toast';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import type { AdaptationRecommendation, RoadmapDetail, RoadmapTask } from '@/lib/roadmap-types';
-import { colors, spacing } from '@/constants/tokens';
+import { spacing, type ThemeColors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
+
+function useStyles() {
+  const c = useColors();
+  return { c, styles: useMemo(() => getStyles(c), [c]) };
+}
 
 function useRoadmap() {
   const token = useAuth((s) => s.token);
@@ -30,6 +36,7 @@ function useRoadmap() {
 type Scope = 'phases' | 'adapt';
 
 export default function Roadmap() {
+  const { styles } = useStyles();
   const [scope, setScope] = useState<Scope>('phases');
   const roadmapQuery = useRoadmap();
 
@@ -100,6 +107,7 @@ export default function Roadmap() {
 }
 
 function GenerateEmpty() {
+  const { styles } = useStyles();
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const token = useAuth((s) => s.token);
@@ -124,6 +132,7 @@ function GenerateEmpty() {
 }
 
 function RegenerateButton() {
+  const { styles } = useStyles();
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const token = useAuth((s) => s.token);
@@ -143,16 +152,17 @@ function RegenerateButton() {
 }
 
 function PhaseCard({ phase }: { phase: RoadmapDetail['phases'][number] }) {
+  const { c, styles } = useStyles();
   const [openMilestone, setOpenMilestone] = useState<number | null>(null);
   return (
     <Card>
       <View style={styles.phaseHead}>
         {phase.status === 'done' ? (
-          <CheckCircle2 size={17} color={colors.success} />
+          <CheckCircle2 size={17} color={c.success} />
         ) : phase.status === 'active' ? (
-          <Sparkles size={17} color={colors.brand} />
+          <Sparkles size={17} color={c.brand} />
         ) : (
-          <Lock size={17} color={colors.faint} />
+          <Lock size={17} color={c.faint} />
         )}
         <View style={styles.phaseBody}>
           <Text style={styles.phaseKicker}>Phase {phase.order}</Text>
@@ -183,7 +193,7 @@ function PhaseCard({ phase }: { phase: RoadmapDetail['phases'][number] }) {
                 onPress={() => setOpenMilestone(open ? null : m.id)}
                 style={styles.milestoneHead}
               >
-                <ChevronDown size={15} color={colors.faint} style={open ? styles.rotated : undefined} />
+                <ChevronDown size={15} color={c.faint} style={open ? styles.rotated : undefined} />
                 <View style={styles.milestoneBody}>
                   <Text style={styles.milestoneTitle}>{m.title}</Text>
                   <Text style={styles.milestoneMeta}>{doneCount}/{m.tasks.length} · {m.estimated_hours}h</Text>
@@ -204,6 +214,7 @@ function PhaseCard({ phase }: { phase: RoadmapDetail['phases'][number] }) {
 }
 
 function TaskRow({ task }: { task: RoadmapTask }) {
+  const { c, styles } = useStyles();
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const token = useAuth((s) => s.token);
@@ -223,7 +234,7 @@ function TaskRow({ task }: { task: RoadmapTask }) {
         onPress={() => patch.mutate(done ? 'pending' : 'done')}
         hitSlop={8}
       >
-        {done ? <CheckCircle2 size={18} color={colors.success} /> : <Circle size={18} color={colors.faint} />}
+        {done ? <CheckCircle2 size={18} color={c.success} /> : <Circle size={18} color={c.faint} />}
       </Pressable>
       <View style={styles.taskBody}>
         <Text style={[styles.taskTitle, done && styles.taskDone]}>{task.title}</Text>
@@ -247,6 +258,7 @@ function TaskRow({ task }: { task: RoadmapTask }) {
 }
 
 function Adaptations() {
+  const { styles } = useStyles();
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const token = useAuth((s) => s.token);
@@ -291,40 +303,40 @@ function Adaptations() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (c: ThemeColors) => StyleSheet.create({
   list: { gap: spacing.md, marginTop: spacing.lg },
   tabs: { marginTop: spacing.lg },
   emptyWrap: { marginTop: spacing.lg },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   progressMeta: { flex: 1, gap: 6 },
-  progressText: { color: colors.muted, fontSize: 12 },
+  progressText: { color: c.muted, fontSize: 12 },
   regen: { marginTop: spacing.md },
   phaseHead: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   phaseBody: { flex: 1 },
-  phaseKicker: { color: colors.faint, fontSize: 11, fontWeight: '600', textTransform: 'uppercase' },
-  phaseTitle: { color: colors.ink, fontSize: 16, fontWeight: '600', marginTop: 2 },
-  phaseMeta: { color: colors.muted, fontSize: 13, marginTop: 2 },
-  rationale: { marginTop: 10, backgroundColor: colors.brandMuted, borderRadius: 8, padding: 10 },
-  rationaleText: { color: '#B9B0FF', fontSize: 12.5, lineHeight: 18 },
+  phaseKicker: { color: c.faint, fontSize: 11, fontWeight: '600', textTransform: 'uppercase' },
+  phaseTitle: { color: c.ink, fontSize: 16, fontWeight: '600', marginTop: 2 },
+  phaseMeta: { color: c.muted, fontSize: 13, marginTop: 2 },
+  rationale: { marginTop: 10, backgroundColor: c.brandMuted, borderRadius: 8, padding: 10 },
+  rationaleText: { color: c.brandText, fontSize: 12.5, lineHeight: 18 },
   strong: { fontWeight: '700' },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
-  barMeta: { color: colors.muted, fontSize: 12 },
-  milestones: { marginTop: 10, gap: 8, borderTopWidth: 1, borderTopColor: colors.borderSubtle, paddingTop: 10 },
-  milestone: { borderWidth: 1, borderColor: colors.borderSubtle, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.02)' },
+  barMeta: { color: c.muted, fontSize: 12 },
+  milestones: { marginTop: 10, gap: 8, borderTopWidth: 1, borderTopColor: c.borderSubtle, paddingTop: 10 },
+  milestone: { borderWidth: 1, borderColor: c.borderSubtle, borderRadius: 10, backgroundColor: c.wash },
   milestoneHead: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 },
   milestoneBody: { flex: 1 },
-  milestoneTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '500' },
-  milestoneWhy: { color: '#B9B0FF', fontSize: 12, lineHeight: 17, marginBottom: 6 },
-  milestoneMeta: { color: colors.faint, fontSize: 12, marginTop: 1 },
+  milestoneTitle: { color: c.ink, fontSize: 13.5, fontWeight: '500' },
+  milestoneWhy: { color: c.brandText, fontSize: 12, lineHeight: 17, marginBottom: 6 },
+  milestoneMeta: { color: c.faint, fontSize: 12, marginTop: 1 },
   rotated: { transform: [{ rotate: '180deg' }] },
   tasks: { paddingHorizontal: 6, paddingBottom: 6, gap: 2 },
   task: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 8, paddingHorizontal: 6 },
   taskBody: { flex: 1 },
-  taskTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '500' },
-  taskDone: { color: colors.faint, textDecorationLine: 'line-through' },
-  taskMeta: { color: colors.faint, fontSize: 12, marginTop: 2 },
-  skip: { color: colors.faint, fontSize: 12 },
-  resume: { color: '#B9B0FF', fontSize: 12, fontWeight: '600' },
-  recTitle: { color: colors.ink, fontSize: 14, fontWeight: '600', marginTop: 8 },
-  recReason: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 6 },
+  taskTitle: { color: c.ink, fontSize: 13.5, fontWeight: '500' },
+  taskDone: { color: c.faint, textDecorationLine: 'line-through' },
+  taskMeta: { color: c.faint, fontSize: 12, marginTop: 2 },
+  skip: { color: c.faint, fontSize: 12 },
+  resume: { color: c.brandText, fontSize: 12, fontWeight: '600' },
+  recTitle: { color: c.ink, fontSize: 14, fontWeight: '600', marginTop: 8 },
+  recReason: { color: c.muted, fontSize: 13, lineHeight: 19, marginTop: 6 },
 });

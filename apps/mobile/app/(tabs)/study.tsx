@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, ChevronRight, Circle, Flame, Sparkles } from 'lucide-react-native';
@@ -16,7 +16,13 @@ import { useToast } from '@/components/ui/toast';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import type { AssistResult, Consistency, StudyPlan, StudySessionItem } from '@/lib/study-types';
-import { colors, spacing } from '@/constants/tokens';
+import { spacing, type ThemeColors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
+
+function useStyles() {
+  const c = useColors();
+  return { c, styles: useMemo(() => getStyles(c), [c]) };
+}
 
 const PLAN_KEY = ['study-current'];
 
@@ -35,6 +41,7 @@ function todayISO(): string {
 }
 
 export default function Study() {
+  const { styles } = useStyles();
   const planQuery = usePlan();
   const token = useAuth((s) => s.token);
   const consistencyQuery = useQuery({
@@ -100,7 +107,7 @@ export default function Study() {
         <AssistCard />
       </Enter>
       <Enter delay={140}>
-        <ConsistencyCard consistency={consistencyQuery.data ?? null} />
+        <ConsistencyCard query={consistencyQuery} />
       </Enter>
     </Screen>
   );
@@ -129,6 +136,7 @@ function GenerateEmpty() {
 }
 
 function TodayRow({ session }: { session: StudySessionItem }) {
+  const { c, styles } = useStyles();
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const token = useAuth((s) => s.token);
@@ -162,14 +170,14 @@ function TodayRow({ session }: { session: StudySessionItem }) {
           onPress={() => mutate.mutate({ action: 'complete', payload: {} })}
           hitSlop={10}
         >
-          {done ? <CheckCircle2 size={18} color={colors.success} /> : <Circle size={18} color={colors.faint} />}
+          {done ? <CheckCircle2 size={18} color={c.success} /> : <Circle size={18} color={c.faint} />}
         </Pressable>
         <View style={styles.rowBody}>
           <Text style={[styles.rowTitle, done && styles.rowDone]} numberOfLines={1}>{session.task_title}</Text>
           <Text style={styles.rowMeta}>{session.minutes_planned} min · {session.kind}{session.skill_name ? ` · ${session.skill_name}` : ''}</Text>
         </View>
         {missed && <Badge tone="warning" label="missed" />}
-        <ChevronRight size={15} color={colors.faint} />
+        <ChevronRight size={15} color={c.faint} />
       </Pressable>
       {open && (
         <BottomSheet title={session.task_title} onClose={() => setOpen(false)}>
@@ -181,6 +189,7 @@ function TodayRow({ session }: { session: StudySessionItem }) {
 }
 
 function SessionSheet({ session, onAction, busy }: { session: StudySessionItem; onAction: (action: string, payload: unknown) => void; busy: boolean }) {
+  const { c, styles } = useStyles();
   const token = useAuth((s) => s.token);
   const [actual, setActual] = useState(String(session.minutes_planned));
   const [skipReason, setSkipReason] = useState('');
@@ -212,10 +221,16 @@ function SessionSheet({ session, onAction, busy }: { session: StudySessionItem; 
       ) : null}
       <Text style={styles.fieldLabel}>Resources · linked to this task</Text>
       {detail.isLoading && <Text style={styles.resource}>Loading…</Text>}
+      {detail.isError && (
+        <Text style={styles.resource}>
+          Couldn’t load resources.{' '}
+          <Text style={styles.retry} onPress={() => detail.refetch()}>Try again</Text>
+        </Text>
+      )}
       {resources.map((r, i) => (
         <Text key={r.url ?? `${r.title}-${i}`} style={styles.resource}>· {r.title} ({r.kind} · {r.minutes} min)</Text>
       ))}
-      {!detail.isLoading && resources.length === 0 && (
+      {!detail.isLoading && !detail.isError && resources.length === 0 && (
         <Text style={styles.resource}>No linked resources yet.</Text>
       )}
       {!done && (
@@ -230,12 +245,12 @@ function SessionSheet({ session, onAction, busy }: { session: StudySessionItem; 
           </View>
           <Text style={styles.fieldLabel}>Skip with reason (optional)</Text>
           <View style={styles.inlineRow}>
-            <TextInput value={skipReason} onChangeText={setSkipReason} placeholder="Why skip?" placeholderTextColor={colors.faint} style={[styles.miniInput, styles.flex]} accessibilityLabel="Skip reason" />
+            <TextInput value={skipReason} onChangeText={setSkipReason} placeholder="Why skip?" placeholderTextColor={c.faint} style={[styles.miniInput, styles.flex]} accessibilityLabel="Skip reason" />
             <Button title="Skip" size="sm" variant="ghost" loading={busy} onPress={() => onAction('skip', { reason: skipReason || null })} />
           </View>
           <Text style={styles.fieldLabel}>Move to date (YYYY-MM-DD)</Text>
           <View style={styles.inlineRow}>
-            <TextInput value={moveDate} onChangeText={setMoveDate} placeholder={fallbackDate} placeholderTextColor={colors.faint} style={[styles.miniInput, styles.flex]} accessibilityLabel="Move to date" />
+            <TextInput value={moveDate} onChangeText={setMoveDate} placeholder={fallbackDate} placeholderTextColor={c.faint} style={[styles.miniInput, styles.flex]} accessibilityLabel="Move to date" />
             <Button title="Move" size="sm" variant="secondary" loading={busy} onPress={() => onAction('reschedule', { to_date: moveDate || fallbackDate })} />
           </View>
         </View>
@@ -245,6 +260,7 @@ function SessionSheet({ session, onAction, busy }: { session: StudySessionItem; 
 }
 
 function WeekStrip({ plan }: { plan: StudyPlan }) {
+  const { styles } = useStyles();
   const maxUsed = Math.max(...plan.days.map((d) => d.used_minutes), 1);
   return (
     <Card style={styles.card}>
@@ -269,6 +285,7 @@ function WeekStrip({ plan }: { plan: StudyPlan }) {
 }
 
 function AssistCard() {
+  const { c, styles } = useStyles();
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const token = useAuth((s) => s.token);
@@ -300,7 +317,7 @@ function AssistCard() {
           <CardTitle>Study assistant</CardTitle>
           <CardDescription>Grounded in your plan</CardDescription>
         </View>
-        <Sparkles size={16} color={colors.accent} />
+        <Sparkles size={16} color={c.accent} />
       </View>
       <View style={styles.assistRow}>
         <Button title="Why today?" variant="secondary" size="sm" loading={explain.isPending} onPress={() => explain.mutate()} />
@@ -321,8 +338,28 @@ function AssistCard() {
   );
 }
 
-function ConsistencyCard({ consistency }: { consistency: Consistency | null }) {
-  if (!consistency) return null;
+function ConsistencyStreak({ value }: { value: number }) {
+  const { c, styles } = useStyles();
+  return (
+    <View style={styles.streak}>
+      <Flame size={15} color={c.warning} />
+      <Text style={styles.streakText}>{value}</Text>
+    </View>
+  );
+}
+
+function ConsistencyCard({ query }: { query: { data?: Consistency | null; isLoading: boolean; isError: boolean; refetch: () => void } }) {
+  const { styles } = useStyles();
+  const consistency = query.data ?? null;
+  if (query.isLoading) {
+    return (
+      <Card style={styles.card}>
+        <CardTitle>Consistency</CardTitle>
+        <Text style={styles.consistency}>Measuring recent momentum…</Text>
+      </Card>
+    );
+  }
+  if (query.isError || !consistency) return null;
   return (
     <Card style={styles.card}>
       <View style={styles.splitHead}>
@@ -330,10 +367,7 @@ function ConsistencyCard({ consistency }: { consistency: Consistency | null }) {
           <CardTitle>Consistency</CardTitle>
           <CardDescription>Finished work, not planned hours</CardDescription>
         </View>
-        <View style={styles.streak}>
-          <Flame size={15} color={colors.warning} />
-          <Text style={styles.streakText}>{consistency.streak_days}</Text>
-        </View>
+        <ConsistencyStreak value={consistency.streak_days} />
       </View>
       <Text style={styles.consistency}>{consistency.explanation}</Text>
       <View style={styles.consRow}>
@@ -343,44 +377,45 @@ function ConsistencyCard({ consistency }: { consistency: Consistency | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (c: ThemeColors) => StyleSheet.create({
   card: { marginTop: spacing.lg },
   splitHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   list: { marginTop: spacing.md, gap: 8 },
-  empty: { color: colors.faint, fontSize: 13, textAlign: 'center', paddingVertical: spacing.lg },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.borderSubtle, borderRadius: 12, padding: 12, backgroundColor: 'rgba(255,255,255,0.02)' },
-  rowMissed: { borderColor: 'rgba(255,184,77,0.35)', backgroundColor: colors.warningMuted },
+  empty: { color: c.faint, fontSize: 13, textAlign: 'center', paddingVertical: spacing.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: c.borderSubtle, borderRadius: 12, padding: 12, backgroundColor: c.wash },
+  rowMissed: { borderColor: c.warning, backgroundColor: c.warningMuted },
   rowBody: { flex: 1 },
-  rowTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '500' },
-  rowDone: { color: colors.faint, textDecorationLine: 'line-through' },
-  rowMeta: { color: colors.faint, fontSize: 12, marginTop: 2 },
+  rowTitle: { color: c.ink, fontSize: 13.5, fontWeight: '500' },
+  rowDone: { color: c.faint, textDecorationLine: 'line-through' },
+  rowMeta: { color: c.faint, fontSize: 12, marginTop: 2 },
+  retry: { color: c.brandText, fontWeight: '600' },
   sheet: { gap: 10 },
-  sheetMeta: { color: colors.muted, fontSize: 12.5 },
-  reason: { color: '#B9B0FF', fontSize: 13 },
-  fieldLabel: { color: colors.muted, fontSize: 12.5, fontWeight: '500', marginTop: 4 },
-  explain: { backgroundColor: colors.accentMuted, borderRadius: 10, padding: 12 },
-  explainTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '600' },
-  explainBody: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
-  resource: { color: colors.muted, fontSize: 12.5, lineHeight: 19 },
-  actions: { gap: 8, borderTopWidth: 1, borderTopColor: colors.borderSubtle, paddingTop: 12, marginTop: 4 },
+  sheetMeta: { color: c.muted, fontSize: 12.5 },
+  reason: { color: c.brandText, fontSize: 13 },
+  fieldLabel: { color: c.muted, fontSize: 12.5, fontWeight: '500', marginTop: 4 },
+  explain: { backgroundColor: c.accentMuted, borderRadius: 10, padding: 12 },
+  explainTitle: { color: c.ink, fontSize: 13.5, fontWeight: '600' },
+  explainBody: { color: c.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
+  resource: { color: c.muted, fontSize: 12.5, lineHeight: 19 },
+  actions: { gap: 8, borderTopWidth: 1, borderTopColor: c.borderSubtle, paddingTop: 12, marginTop: 4 },
   inlineRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  miniInput: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: colors.borderDefault, backgroundColor: 'rgba(255,255,255,0.04)', paddingHorizontal: 12, color: colors.ink, fontSize: 14, minWidth: 90 },
+  miniInput: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: c.borderDefault, backgroundColor: c.wash, paddingHorizontal: 12, color: c.ink, fontSize: 14, minWidth: 90 },
   flex: { flex: 1 },
   strip: { flexDirection: 'row', gap: 6, marginTop: spacing.md },
   stripCol: { flex: 1, alignItems: 'center', gap: 4 },
-  stripTrack: { height: 64, width: '100%', borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.04)', justifyContent: 'flex-end', padding: 3 },
-  stripFill: { width: '100%', borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.08)' },
-  stripSome: { backgroundColor: colors.brand },
-  stripDone: { backgroundColor: colors.success },
-  stripDay: { color: colors.faint, fontSize: 10 },
-  missed: { color: colors.warning, fontSize: 12, marginTop: 8 },
-  assist: { borderColor: 'rgba(66,217,255,0.2)' },
+  stripTrack: { height: 64, width: '100%', borderRadius: 6, backgroundColor: c.wash, justifyContent: 'flex-end', padding: 3 },
+  stripFill: { width: '100%', borderRadius: 4, backgroundColor: c.track },
+  stripSome: { backgroundColor: c.brand },
+  stripDone: { backgroundColor: c.success },
+  stripDay: { color: c.faint, fontSize: 10 },
+  missed: { color: c.warning, fontSize: 12, marginTop: 8 },
+  assist: { borderColor: c.accentMuted },
   assistRow: { marginTop: spacing.md, flexDirection: 'row' },
-  preview: { marginTop: spacing.md, borderWidth: 1, borderColor: colors.borderDefault, borderRadius: 10, padding: 12, gap: 8 },
-  previewTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '600' },
-  previewBody: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  preview: { marginTop: spacing.md, borderWidth: 1, borderColor: c.borderDefault, borderRadius: 10, padding: 12, gap: 8 },
+  previewTitle: { color: c.ink, fontSize: 13.5, fontWeight: '600' },
+  previewBody: { color: c.muted, fontSize: 13, lineHeight: 19 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  streakText: { color: colors.ink, fontSize: 14, fontWeight: '700' },
-  consistency: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8 },
+  streakText: { color: c.ink, fontSize: 14, fontWeight: '700' },
+  consistency: { color: c.muted, fontSize: 13, lineHeight: 19, marginTop: 8 },
   consRow: { marginTop: spacing.md },
 });

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Screen, ScreenHeader } from '@/components/shell/screen';
@@ -11,9 +12,12 @@ import { Enter } from '@/components/motion/entrance';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import type { AppNotification } from '@/lib/ecosystem-types';
-import { colors, spacing } from '@/constants/tokens';
+import { spacing, type ThemeColors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 export default function Notifications() {
+  const c = useColors();
+  const styles = useMemo(() => getStyles(c), [c]);
   const token = useAuth((s) => s.token);
   const queryClient = useQueryClient();
   const list = useQuery({
@@ -82,11 +86,11 @@ export default function Notifications() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (c: ThemeColors) => StyleSheet.create({
   list: { gap: spacing.md },
-  unread: { borderColor: 'rgba(109,93,251,0.35)' },
-  title: { color: colors.ink, fontSize: 14, fontWeight: '600', marginTop: 8 },
-  body: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
-  meta: { color: colors.faint, fontSize: 11.5, marginTop: 6 },
+  unread: { borderColor: c.brand },
+  title: { color: c.ink, fontSize: 14, fontWeight: '600', marginTop: 8 },
+  body: { color: c.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
+  meta: { color: c.faint, fontSize: 11.5, marginTop: 6 },
   cta: { marginTop: 8, flexDirection: 'row' },
 });

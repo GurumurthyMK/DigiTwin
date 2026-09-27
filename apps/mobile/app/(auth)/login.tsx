@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { Hexagon } from 'lucide-react-native';
@@ -8,15 +8,17 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Enter } from '@/components/motion/entrance';
 import { useAuth } from '@/lib/auth-store';
-import { colors, spacing } from '@/constants/tokens';
+import { spacing, type ThemeColors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 export default function Login() {
+  const c = useColors();
+  const styles = useMemo(() => getStyles(c), [c]);
   const router = useRouter();
-  const { login, loginDemo, error } = useAuth();
+  const { login, error } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [demoBusy, setDemoBusy] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
 
   async function submit() {
@@ -33,18 +35,6 @@ export default function Login() {
       /* error surfaces from the store */
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function demo() {
-    setDemoBusy(true);
-    try {
-      await loginDemo();
-      router.replace('/(tabs)');
-    } catch {
-      /* error surfaces from the store */
-    } finally {
-      setDemoBusy(false);
     }
   }
 
@@ -67,9 +57,6 @@ export default function Login() {
               <Text accessibilityRole="alert" style={styles.error}>{fieldError ?? error}</Text>
             ) : null}
             <Button title="Continue" loading={busy} onPress={submit} />
-            {process.env.EXPO_PUBLIC_ENABLE_DEMO !== 'false' && (
-              <Button title="Explore the seeded demo" variant="secondary" loading={demoBusy} onPress={demo} />
-            )}
             <Link href="/(auth)/register" asChild>
               <Button title="Create an account" variant="ghost" />
             </Link>
@@ -80,10 +67,10 @@ export default function Login() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (c: ThemeColors) => StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: spacing.xxxl },
-  mark: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  name: { color: colors.ink, fontSize: 17, fontWeight: '700' },
+  mark: { width: 36, height: 36, borderRadius: 10, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' },
+  name: { color: c.ink, fontSize: 17, fontWeight: '700' },
   form: { marginTop: spacing.lg, gap: spacing.md },
-  error: { color: colors.danger, fontSize: 13, backgroundColor: colors.dangerMuted, borderRadius: 10, padding: 10, overflow: 'hidden' },
+  error: { color: c.danger, fontSize: 13, backgroundColor: c.dangerMuted, borderRadius: 10, padding: 10, overflow: 'hidden' },
 });
