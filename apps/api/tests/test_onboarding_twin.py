@@ -90,7 +90,7 @@ def test_complete_creates_explainable_twin(client):
     assert twin["twin"]["stage_explanation"]
     assert twin["twin"]["capacity_explanation"]
     assert (
-        "placeholder" in twin["twin"]["pace"]["explanation"]
+        "rough initial estimate" in twin["twin"]["pace"]["explanation"]
     )  # honesty about BASE_EFFORT_HOURS
 
     bands = {s["name"]: s["band"] for s in twin["skills"]}

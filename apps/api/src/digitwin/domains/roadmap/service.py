@@ -290,7 +290,7 @@ def generate(db: Session, user_id: int) -> RoadmapDetail:
         user_id,
         "pace",
         f"Roadmap needs ~{detail.estimated_hours}h over {goal.timeline_months} months",
-        "Pace was computed from your availability against a placeholder effort model — study plans record what actually happens.",
+        "Pace was computed from your availability against an initial effort estimate — study plans record what actually happens.",
         {"roadmap_id": roadmap.id, "timeline_months": goal.timeline_months},
     )
     return detail

@@ -510,7 +510,7 @@ def complete_session(
             db,
             user_id,
             "stage",
-            "Your Twin is now developing, not just seeded",
+            "Your Twin is now developing as evidence accumulates",
             "Five finished sessions gave the Twin observed evidence. Self-assessment still anchors the numbers; activity now steers them.",
             {"stage": advanced},
         )

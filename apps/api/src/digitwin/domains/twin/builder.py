@@ -94,7 +94,7 @@ def build_initial_twin(
             f"Your availability gives ~{capacity}h/week. A rough {BASE_EFFORT_HOURS:.0f}h effort "
             f"estimate spread over {goal.timeline_months} months needs ~{required_weekly}h/week, "
             f"so this pace looks {'sustainable' if on_track else 'tight — expect plan compression or a longer timeline'}. "
-            f"The {BASE_EFFORT_HOURS:.0f}h figure is a placeholder until roadmap calibration (Phase 3)."
+            f"The {BASE_EFFORT_HOURS:.0f}h figure is a rough initial estimate that roadmaps refine as evidence arrives."
         ),
     }
 
@@ -108,7 +108,7 @@ def build_initial_twin(
         "builder": BUILDER_VERSION,
         "stage": "seeded",
         "stage_explanation": (
-            "Seeded from onboarding self-assessment. Confidence across the Twin is medium at best "
+            "Built from onboarding self-assessment. Confidence across the Twin is medium at best "
             "until observed learning activity arrives; every belief below links to its evidence."
         ),
         "weekly_capacity_hours": capacity,
