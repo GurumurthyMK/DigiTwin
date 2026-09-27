@@ -11,7 +11,8 @@ export function ThemeToggle() {
     <IconButton
       label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       onClick={toggle}
-      aria-pressed={!isDark}
+      aria-pressed={isDark}
+      data-theme-toggle={theme}
     >
       {isDark ? <Moon aria-hidden /> : <Sun aria-hidden />}
     </IconButton>

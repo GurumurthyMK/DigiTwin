@@ -33,28 +33,39 @@ export function SettingsForm() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SegmentedControl
-        value={theme}
-        onChange={(v) => setTheme(v as ThemeName)}
-        ariaLabel="Color theme"
-        options={[
-          { value: 'dark', label: 'Dark' },
-          { value: 'light', label: 'Light' },
-        ]}
-      />
-      <div className="flex flex-wrap items-center gap-3">
-        <SegmentedControl
-          value={density}
-          onChange={setDensity}
-          ariaLabel="Interface density"
-          options={[
-            { value: 'comfortable', label: 'Comfortable' },
-            { value: 'compact', label: 'Compact' },
-          ]}
-        />
-        <Button size="sm" variant="secondary" onClick={saveDensity}>
-          Save preferences
-        </Button>
+      <div className="flex flex-col gap-1.5">
+        <p className="text-[13px] font-medium text-white">
+          Theme
+        </p>
+        <p className="text-xs text-[#9AA3B2]">Dark is the default. Light is a calmer equivalent for bright rooms.</p>
+        <div className="mt-1">
+          <SegmentedControl
+            value={theme}
+            onChange={(v) => setTheme(v as ThemeName)}
+            ariaLabel="Color theme"
+            options={[
+              { value: 'dark', label: 'Dark' },
+              { value: 'light', label: 'Light' },
+            ]}
+          />
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <p className="text-[13px] font-medium text-white">Density</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <SegmentedControl
+            value={density}
+            onChange={setDensity}
+            ariaLabel="Interface density"
+            options={[
+              { value: 'comfortable', label: 'Comfortable' },
+              { value: 'compact', label: 'Compact' },
+            ]}
+          />
+          <Button size="sm" variant="secondary" onClick={saveDensity}>
+            Save preferences
+          </Button>
+        </div>
       </div>
     </div>
   );
