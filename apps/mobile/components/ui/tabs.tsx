@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius } from '@/constants/tokens';
+import { radius } from '@/constants/tokens';
+import { useColors, useTheme } from '@/lib/theme';
 
 /** Segmented tabs + generic segmented control share one native treatment. */
 export function SegmentedControl<T extends string>({
@@ -13,6 +15,9 @@ export function SegmentedControl<T extends string>({
   onChange: (v: T) => void;
   label: string;
 }) {
+  const c = useColors();
+  const { theme } = useTheme();
+  const styles = useMemo(() => makeStyles(c, theme), [c, theme]);
   return (
     <View accessibilityRole="tablist" accessibilityLabel={label} style={styles.base}>
       {options.map((o) => {
@@ -34,18 +39,20 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radius.lg,
-    padding: 4,
-    gap: 4,
-  },
-  item: { flex: 1, paddingVertical: 8, borderRadius: radius.sm, alignItems: 'center' },
-  active: { backgroundColor: colors.brandMuted },
-  text: { color: colors.muted, fontSize: 13, fontWeight: '500' },
-  textActive: { color: '#fff', fontWeight: '600' },
-});
+function makeStyles(c: ReturnType<typeof useColors>, theme: 'dark' | 'light') {
+  return StyleSheet.create({
+    base: {
+      flexDirection: 'row',
+      backgroundColor: c.wash,
+      borderWidth: 1,
+      borderColor: c.borderSubtle,
+      borderRadius: radius.lg,
+      padding: 4,
+      gap: 4,
+    },
+    item: { flex: 1, paddingVertical: 8, borderRadius: radius.sm, alignItems: 'center' },
+    active: { backgroundColor: c.brandMuted },
+    text: { color: c.muted, fontSize: 13, fontWeight: '500' },
+    textActive: { color: theme === 'dark' ? '#fff' : c.brand, fontWeight: '600' },
+  });
+}

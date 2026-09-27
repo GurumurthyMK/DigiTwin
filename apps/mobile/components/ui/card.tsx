@@ -1,34 +1,42 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View, type ViewProps } from 'react-native';
-import { colors, radius, spacing } from '@/constants/tokens';
+import { radius, spacing } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 export function Card({ style, ...rest }: ViewProps) {
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   return <View style={[styles.card, style]} {...rest} />;
 }
 
 export function GlassCard({ style, ...rest }: ViewProps) {
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   return <View style={[styles.card, styles.glass, style]} {...rest} />;
 }
 
 export function CardTitle({ children }: { children: React.ReactNode }) {
-  return <Text style={styles.title}>{children}</Text>;
+  const c = useColors();
+  return <Text style={{ color: c.ink, fontSize: 15, fontWeight: '600' }}>{children}</Text>;
 }
 
 export function CardDescription({ children }: { children: React.ReactNode }) {
-  return <Text style={styles.desc}>{children}</Text>;
+  const c = useColors();
+  return <Text style={{ color: c.muted, fontSize: 13, lineHeight: 19, marginTop: 2 }}>{children}</Text>;
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    padding: spacing.xxl,
-  },
-  glass: {
-    backgroundColor: 'rgba(23, 27, 36, 0.82)',
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  title: { color: colors.ink, fontSize: 15, fontWeight: '600' },
-  desc: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 2 },
-});
+function makeStyles(c: ReturnType<typeof useColors>) {
+  return StyleSheet.create({
+    card: {
+      backgroundColor: c.surface,
+      borderRadius: radius.xl,
+      borderWidth: 1,
+      borderColor: c.borderSubtle,
+      padding: spacing.xxl,
+    },
+    glass: {
+      backgroundColor: c.glass,
+      borderColor: c.glassBorder,
+    },
+  });
+}

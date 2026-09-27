@@ -1,9 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
-import { colors, spacing } from '@/constants/tokens';
+import { spacing } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 export function BackHeader({ title }: { title: string }) {
+  const c = useColors();
   const router = useRouter();
   return (
     <View style={styles.base}>
@@ -14,9 +16,9 @@ export function BackHeader({ title }: { title: string }) {
         hitSlop={12}
         style={styles.back}
       >
-        <ArrowLeft size={20} color={colors.ink} />
+        <ArrowLeft size={20} color={c.ink} />
       </Pressable>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={[styles.title, { color: c.ink }]}>{title}</Text>
       <View style={styles.back} />
     </View>
   );
@@ -25,5 +27,5 @@ export function BackHeader({ title }: { title: string }) {
 const styles = StyleSheet.create({
   base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.sm, marginBottom: spacing.sm },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.ink, fontSize: 16, fontWeight: '600' },
+  title: { fontSize: 16, fontWeight: '600' },
 });

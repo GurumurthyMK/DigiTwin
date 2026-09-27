@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   useAnimatedProps,
@@ -8,7 +8,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
-import { colors, motion, radius } from '@/constants/tokens';
+import { motion, radius } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -18,6 +19,7 @@ function clamp(v: number) {
 }
 
 export function Progress({ value, label }: { value: number; label?: string }) {
+  const c = useColors();
   const reduce = useReducedMotion();
   const pct = clamp(value);
   const width = useSharedValue(0);
@@ -31,50 +33,52 @@ export function Progress({ value, label }: { value: number; label?: string }) {
       accessibilityRole="progressbar"
       accessibilityLabel={label ?? 'Progress'}
       accessibilityValue={{ now: Math.round(pct), min: 0, max: 100 }}
-      style={styles.track}
+      style={[styles.track, { backgroundColor: c.track }]}
     >
-      <Animated.View style={[styles.fill, style]} />
+      <Animated.View style={[styles.fill, { backgroundColor: c.brand }, style]} />
     </View>
   );
 }
 
 export function ProgressRing({ value, size = 64 }: { value: number; size?: number }) {
+  const c = useColors();
   const reduce = useReducedMotion();
   const pct = clamp(value);
   const stroke = 7;
   const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const offset = useSharedValue(c);
+  const circ = 2 * Math.PI * r;
+  const offset = useSharedValue(circ);
   useEffect(() => {
-    offset.value = withTiming(c - (pct / 100) * c, { duration: reduce ? 0 : motion.slow });
-  }, [c, pct, reduce, offset]);
+    offset.value = withTiming(circ - (pct / 100) * circ, { duration: reduce ? 0 : motion.slow });
+  }, [circ, pct, reduce, offset]);
   const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: offset.value }));
+  const labelStyle = useMemo(() => ({ color: c.ink }), [c]);
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={`${Math.round(pct)} percent complete`}>
       <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={c.track} strokeWidth={stroke} fill="none" />
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={colors.brand}
+          stroke={c.brand}
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
-          strokeDasharray={`${c} ${c}`}
+          strokeDasharray={`${circ} ${circ}`}
           animatedProps={animatedProps}
         />
       </Svg>
       <View style={[StyleSheet.absoluteFill, styles.center]}>
-        <Text style={styles.pct}>{Math.round(pct)}%</Text>
+        <Text style={[styles.pct, labelStyle]}>{Math.round(pct)}%</Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  track: { height: 6, borderRadius: radius.full, backgroundColor: 'rgba(255,255,255,0.07)', overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radius.full, backgroundColor: colors.brand },
+  track: { height: 6, borderRadius: radius.full, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.full },
   center: { alignItems: 'center', justifyContent: 'center' },
-  pct: { color: colors.ink, fontSize: 12, fontWeight: '700' },
+  pct: { fontSize: 12, fontWeight: '700' },
 });

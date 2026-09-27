@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
+import { ThemeProvider } from '@/lib/theme';
 import type { OnboardingStatus, TwinAggregate } from '@/lib/twin-types';
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -15,7 +16,11 @@ export function Providers({ children }: { children: ReactNode }) {
         defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false } },
       }),
   );
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <ThemeProvider>{children}</ThemeProvider>
+    </QueryClientProvider>
+  );
 }
 
 export function useOnboardingStatus(enabled: boolean) {

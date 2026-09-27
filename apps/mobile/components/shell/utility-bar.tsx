@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -6,13 +6,15 @@ import { Bell } from 'lucide-react-native';
 import { Avatar } from '@/components/ui/avatar';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
-import { colors, spacing } from '@/constants/tokens';
+import { spacing } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 /** Persistent top utility bar: wordmark, live notifications, profile entry. */
 export function UtilityBar() {
   const user = useAuth((s) => s.user);
   const token = useAuth((s) => s.token);
-  const mode = useAuth((s) => s.mode);
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -39,11 +41,6 @@ export function UtilityBar() {
     <View style={styles.base}>
       <View style={styles.brandRow}>
         <Text style={styles.wordmark}>DigiTwin</Text>
-        {mode === 'demo' && (
-          <View style={styles.demoPill} accessibilityLabel="Demo mode">
-            <Text style={styles.demoPillText}>Demo</Text>
-          </View>
-        )}
       </View>
       <View style={styles.actions}>
         <View>
@@ -54,7 +51,7 @@ export function UtilityBar() {
             hitSlop={10}
             style={styles.bell}
           >
-            <Bell size={18} color={colors.muted} />
+            <Bell size={18} color={c.muted} />
           </Pressable>
           {unread > 0 && (
             <View style={styles.dot} pointerEvents="none">
@@ -72,14 +69,14 @@ export function UtilityBar() {
   );
 }
 
-const styles = StyleSheet.create({
-  base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.sm, marginBottom: spacing.sm },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  wordmark: { color: colors.ink, fontSize: 16, fontWeight: '700' },
-  demoPill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: colors.brandMuted, borderWidth: 1, borderColor: 'rgba(109,93,251,0.4)' },
-  demoPillText: { color: '#B9B0FF', fontSize: 10.5, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  bell: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: colors.borderDefault },
-  dot: { position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  dotText: { color: '#fff', fontSize: 9, fontWeight: '700' },
-});
+function makeStyles(c: ReturnType<typeof useColors>) {
+  return StyleSheet.create({
+    base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.sm, marginBottom: spacing.sm },
+    brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    wordmark: { color: c.ink, fontSize: 16, fontWeight: '700' },
+    actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    bell: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: c.wash, borderWidth: 1, borderColor: c.borderDefault },
+    dot: { position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+    dotText: { color: '#fff', fontSize: 9, fontWeight: '700' },
+  });
+}

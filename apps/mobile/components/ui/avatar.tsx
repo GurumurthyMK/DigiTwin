@@ -1,7 +1,10 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   const initials = name
     .split(' ')
     .map((p) => p[0])
@@ -20,7 +23,9 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
   );
 }
 
-const styles = StyleSheet.create({
-  base: { backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  text: { color: '#fff', fontWeight: '700' },
-});
+function makeStyles(c: ReturnType<typeof useColors>) {
+  return StyleSheet.create({
+    base: { backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' },
+    text: { color: c.onBrand, fontWeight: '700' },
+  });
+}

@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { colors, radius, spacing } from '@/constants/tokens';
+import { radius, spacing } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 interface Props extends TextInputProps {
   label?: string;
@@ -7,11 +9,13 @@ interface Props extends TextInputProps {
 }
 
 export function Input({ label, hint, style, ...rest }: Props) {
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   return (
     <View>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <TextInput
-        placeholderTextColor={colors.faint}
+        placeholderTextColor={c.faint}
         style={[styles.input, style]}
         {...rest}
       />
@@ -20,17 +24,19 @@ export function Input({ label, hint, style, ...rest }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  label: { color: colors.muted, fontSize: 12.5, fontWeight: '500', marginBottom: 6 },
-  input: {
-    height: 46,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.borderDefault,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    paddingHorizontal: spacing.lg,
-    color: colors.ink,
-    fontSize: 14,
-  },
-  hint: { color: colors.faint, fontSize: 12, marginTop: 6 },
-});
+function makeStyles(c: ReturnType<typeof useColors>) {
+  return StyleSheet.create({
+    label: { color: c.muted, fontSize: 12.5, fontWeight: '500', marginBottom: 6 },
+    input: {
+      height: 46,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: c.borderDefault,
+      backgroundColor: c.wash,
+      paddingHorizontal: spacing.lg,
+      color: c.ink,
+      fontSize: 14,
+    },
+    hint: { color: c.faint, fontSize: 12, marginTop: 6 },
+  });
+}

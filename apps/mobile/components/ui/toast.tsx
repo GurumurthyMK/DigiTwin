@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CheckCircle2, Info, TriangleAlert, X } from 'lucide-react-native';
-import { colors, radius, spacing } from '@/constants/tokens';
+import { radius, spacing } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 type Tone = 'success' | 'info' | 'warning' | 'danger';
 
@@ -19,6 +20,8 @@ export const useToast = () => useContext(Ctx);
 const icons = { success: CheckCircle2, info: Info, warning: TriangleAlert, danger: TriangleAlert } as const;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const id = useRef(1);
   const insets = useSafeAreaInsets();
@@ -39,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           const Icon = icons[t.tone];
           return (
             <Animated.View key={t.id} style={styles.toast}>
-              <Icon size={16} color={colors.ink} />
+              <Icon size={16} color={c.ink} />
               <View style={styles.body}>
                 <Text style={styles.title}>{t.title}</Text>
                 {t.description ? <Text style={styles.desc}>{t.description}</Text> : null}
@@ -50,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 onPress={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
                 hitSlop={8}
               >
-                <X size={14} color={colors.faint} />
+                <X size={14} color={c.faint} />
               </Pressable>
             </Animated.View>
           );
@@ -60,19 +63,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
-  host: { position: 'absolute', left: spacing.lg, right: spacing.lg, gap: 8 },
-  toast: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    backgroundColor: colors.overlay,
-    borderWidth: 1,
-    borderColor: colors.borderDefault,
-    borderRadius: radius.lg,
-    padding: 14,
-  },
-  body: { flex: 1 },
-  title: { color: colors.ink, fontSize: 13, fontWeight: '600' },
-  desc: { color: colors.muted, fontSize: 12, marginTop: 2 },
-});
+function makeStyles(c: ReturnType<typeof useColors>) {
+  return StyleSheet.create({
+    host: { position: 'absolute', left: spacing.lg, right: spacing.lg, gap: 8 },
+    toast: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 10,
+      backgroundColor: c.overlay,
+      borderWidth: 1,
+      borderColor: c.borderDefault,
+      borderRadius: radius.lg,
+      padding: 14,
+    },
+    body: { flex: 1 },
+    title: { color: c.ink, fontSize: 13, fontWeight: '600' },
+    desc: { color: c.muted, fontSize: 12, marginTop: 2 },
+  });
+}

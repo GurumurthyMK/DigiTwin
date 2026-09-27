@@ -1,17 +1,18 @@
 import { Tabs } from 'expo-router';
 import { BookOpen, BrainCircuit, House, Map, Sparkles } from 'lucide-react-native';
-import { colors } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 export default function TabsLayout() {
+  const c = useColors();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#fff',
-        tabBarInactiveTintColor: colors.muted,
+        tabBarActiveTintColor: c.ink,
+        tabBarInactiveTintColor: c.muted,
         tabBarStyle: {
-          backgroundColor: '#0E1117',
-          borderTopColor: colors.borderSubtle,
+          backgroundColor: c.surface,
+          borderTopColor: c.borderSubtle,
           borderTopWidth: 1,
           height: 84,
           paddingTop: 8,

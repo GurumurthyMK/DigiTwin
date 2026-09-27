@@ -8,7 +8,7 @@ import { StyleSheet } from 'react-native';
 import { ToastProvider } from '@/components/ui/toast';
 import { QueryProvider, useOnboardingStatus } from '@/lib/query';
 import { useAuth } from '@/lib/auth-store';
-import { colors } from '@/constants/tokens';
+import { ThemeProvider, useColors, useTheme } from '@/lib/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -47,34 +47,44 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <QueryProvider>
-          <ToastProvider>
-            <Gate>
-              <StatusBar style="light" />
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  contentStyle: { backgroundColor: colors.bg },
-                  animation: 'slide_from_right',
-                }}
-              >
-                <Stack.Screen name="index" />
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="(auth)/login" options={{ animation: 'fade' }} />
-                <Stack.Screen name="(auth)/register" options={{ animation: 'fade' }} />
-                <Stack.Screen name="(onboarding)/onboarding" options={{ animation: 'fade' }} />
-                <Stack.Screen name="opportunities" />
-                <Stack.Screen name="notifications" />
-                <Stack.Screen name="profile" />
-                <Stack.Screen name="settings" />
-              </Stack>
-            </Gate>
-          </ToastProvider>
+          <ThemeProvider>
+            <ToastProvider>
+              <ThemedShell />
+            </ToastProvider>
+          </ThemeProvider>
         </QueryProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
 
+function ThemedShell() {
+  const c = useColors();
+  const { theme } = useTheme();
+  return (
+    <Gate>
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: c.bg },
+          animation: 'slide_from_right',
+        }}
+      >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(auth)/login" options={{ animation: 'fade' }} />
+        <Stack.Screen name="(auth)/register" options={{ animation: 'fade' }} />
+        <Stack.Screen name="(onboarding)/onboarding" options={{ animation: 'fade' }} />
+        <Stack.Screen name="opportunities" />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="settings" />
+      </Stack>
+    </Gate>
+  );
+}
+
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+  root: { flex: 1, backgroundColor: '#0B0D12' },
 });

@@ -1,18 +1,23 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius } from '@/constants/tokens';
+import { radius } from '@/constants/tokens';
+import { useColors } from '@/lib/theme';
 
 type Tone = 'brand' | 'accent' | 'success' | 'warning' | 'danger' | 'neutral';
 
-const tones: Record<Tone, { bg: string; border: string; text: string }> = {
-  brand: { bg: colors.brandMuted, border: 'rgba(109,93,251,0.3)', text: '#B9B0FF' },
-  accent: { bg: colors.accentMuted, border: 'rgba(66,217,255,0.28)', text: '#7FE3FF' },
-  success: { bg: colors.successMuted, border: 'rgba(53,208,127,0.28)', text: '#5FE3A1' },
-  warning: { bg: colors.warningMuted, border: 'rgba(255,184,77,0.3)', text: '#FFC878' },
-  danger: { bg: colors.dangerMuted, border: 'rgba(255,92,108,0.3)', text: '#FF8A96' },
-  neutral: { bg: 'rgba(255,255,255,0.05)', border: colors.borderDefault, text: colors.muted },
-};
-
 export function Badge({ tone = 'neutral', label }: { tone?: Tone; label: string }) {
+  const c = useColors();
+  const tones: Record<Tone, { bg: string; border: string; text: string }> = useMemo(
+    () => ({
+      brand: { bg: c.brandMuted, border: c.brandMuted, text: c.brandText },
+      accent: { bg: c.accentMuted, border: c.accentMuted, text: c.accentText },
+      success: { bg: c.successMuted, border: c.successMuted, text: c.successText },
+      warning: { bg: c.warningMuted, border: c.warningMuted, text: c.warningText },
+      danger: { bg: c.dangerMuted, border: c.dangerMuted, text: c.dangerText },
+      neutral: { bg: c.neutralWash, border: c.borderDefault, text: c.muted },
+    }),
+    [c],
+  );
   const t = tones[tone];
   return (
     <View style={[styles.base, { backgroundColor: t.bg, borderColor: t.border }]}>

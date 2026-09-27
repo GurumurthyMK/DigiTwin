@@ -11,9 +11,16 @@ export const metadata: Metadata = {
   description: 'DigiTwin — your AI-powered personal development operating system.',
 };
 
+// Runs before first paint so the persisted theme applies without a flash.
+// Dark remains the default when nothing is stored.
+const themeInitScript = `(function(){try{var t=localStorage.getItem('digitwin-theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;document.documentElement.classList.toggle('dark',t==='dark');document.documentElement.classList.toggle('light',t==='light');}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.classList.add('dark');}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" data-theme="dark" className="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className={inter.className}>
         <a
           href="#main-content"

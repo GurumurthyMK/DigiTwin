@@ -1,31 +1,61 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SegmentedControl } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
 import { Button } from '@/components/ui/button';
+import { useTheme, type ThemeName } from '@/lib/theme';
+
+const DENSITY_KEY = 'digitwin-density';
 
 export function SettingsForm() {
+  const { theme, setTheme } = useTheme();
   const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
   const { notify } = useToast();
+
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(DENSITY_KEY);
+      if (v === 'compact' || v === 'comfortable') setDensity(v);
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+
+  function saveDensity() {
+    try {
+      localStorage.setItem(DENSITY_KEY, density);
+    } catch {
+      /* storage unavailable — selection still applies for the session */
+    }
+    notify({ title: 'Preferences saved', description: 'Your appearance choices apply on this device.', tone: 'success' });
+  }
+
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col gap-4">
       <SegmentedControl
-        value={density}
-        onChange={setDensity}
-        ariaLabel="Interface density"
+        value={theme}
+        onChange={(v) => setTheme(v as ThemeName)}
+        ariaLabel="Color theme"
         options={[
-          { value: 'comfortable', label: 'Comfortable' },
-          { value: 'compact', label: 'Compact' },
+          { value: 'dark', label: 'Dark' },
+          { value: 'light', label: 'Light' },
         ]}
       />
-      <Button
-        size="sm"
-        variant="secondary"
-        onClick={() => notify({ title: 'Preferences saved', description: 'Phase 1 placeholder — nothing is persisted yet.', tone: 'success' })}
-      >
-        Save density
-      </Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <SegmentedControl
+          value={density}
+          onChange={setDensity}
+          ariaLabel="Interface density"
+          options={[
+            { value: 'comfortable', label: 'Comfortable' },
+            { value: 'compact', label: 'Compact' },
+          ]}
+        />
+        <Button size="sm" variant="secondary" onClick={saveDensity}>
+          Save preferences
+        </Button>
+      </div>
     </div>
   );
 }

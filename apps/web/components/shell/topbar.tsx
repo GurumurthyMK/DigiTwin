@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { primaryNav, secondaryNav } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/icon-button';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import type { AppNotification } from '@/lib/ecosystem-types';
@@ -46,6 +47,7 @@ export function Topbar() {
           Search…
         </button>
         <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
           <NotificationBell />
         </div>
       </div>
@@ -141,7 +143,7 @@ function NotificationBell() {
 
 function MobileNav() {
   const pathname = usePathname();
-  const items = [...primaryNav.slice(0, 5)];
+  const items = [...primaryNav];
   return (
     <nav aria-label="Primary" className="border-t border-white/[0.06] lg:hidden">
       <ul className="scrollbar-thin flex gap-1 overflow-x-auto px-3 py-2">

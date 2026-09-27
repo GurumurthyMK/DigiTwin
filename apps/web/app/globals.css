@@ -45,6 +45,28 @@
   color-scheme: dark;
 }
 
+/* Light theme: coherent light equivalent of the dark identity.
+   Dark remains the default; this block only applies when the user
+   selects light mode (persisted as data-theme="light"). */
+[data-theme='light'] {
+  --bg: #f4f5f8;
+  --bg-sunken: #e8eaf0;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --brand: #5b4de8;
+  --brand-hover: #6d5dfb;
+  --accent: #0b7ea8;
+  --ink: #14171f;
+  --muted: #57606f;
+  --faint: #6b7484;
+  --border-subtle: rgba(20, 23, 31, 0.07);
+  --border-default: rgba(20, 23, 31, 0.12);
+  --border-strong: rgba(20, 23, 31, 0.2);
+  color-scheme: light;
+}
+
 * {
   border-color: var(--border-default);
 }
@@ -79,7 +101,11 @@ body {
   background: var(--surface-glass);
   backdrop-filter: blur(18px) saturate(1.2);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+[data-theme='light'] .glass {
+  box-shadow: 0 8px 24px rgba(20, 23, 31, 0.08);
 }
 
 .brand-gradient-text {
@@ -119,4 +145,175 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Light theme surface + control overrides */
+[data-theme='light'] body {
+  background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(109, 93, 251, 0.08), transparent 60%),
+    radial-gradient(900px 480px at -10% 20%, rgba(11, 126, 168, 0.06), transparent 55%),
+    var(--bg);
+}
+
+[data-theme='light'] .scrollbar-thin {
+  scrollbar-color: rgba(20, 23, 31, 0.2) transparent;
+}
+[data-theme='light'] .scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(20, 23, 31, 0.2);
+}
+
+/* ------------------------------------------------------------------
+   Light-mode remaps for hard-coded dark surfaces.
+   Components predate the theme system and use arbitrary hex values;
+   these overrides give them a coherent light equivalent without
+   changing the dark identity. Dark mode is untouched.
+------------------------------------------------------------------ */
+[data-theme='light'] .bg-\[\#0B0D12\],
+[data-theme='light'] .bg-\[\#0b0d12\],
+[data-theme='light'] .bg-\[\#0B0D12\]\/80,
+[data-theme='light'] .bg-\[\#0b0d12\]\/80 {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+[data-theme='light'] .bg-\[\#07090d\],
+[data-theme='light'] .bg-\[\#07090D\] {
+  background-color: var(--bg-sunken);
+}
+[data-theme='light'] .bg-\[\#11141B\],
+[data-theme='light'] .bg-\[\#11141b\] {
+  background-color: var(--surface);
+}
+[data-theme='light'] .bg-\[\#171B24\],
+[data-theme='light'] .bg-\[\#171b24\] {
+  background-color: var(--surface);
+  box-shadow: 0 8px 24px rgba(20, 23, 31, 0.08);
+}
+[data-theme='light'] .bg-\[\#1E2431\],
+[data-theme='light'] .bg-\[\#1e2431\] {
+  background-color: #eceef3;
+}
+
+/* Light-mode text remaps */
+[data-theme='light'] .text-white {
+  color: var(--ink);
+}
+[data-theme='light'] .hover\:text-white:hover {
+  color: var(--ink);
+}
+[data-theme='light'] .text-\[\#F2F4F8\],
+[data-theme='light'] .text-\[\#f2f4f8\] {
+  color: var(--ink);
+}
+[data-theme='light'] .text-\[\#9AA3B2\],
+[data-theme='light'] .text-\[\#9aa3b2\] {
+  color: #57606f;
+}
+[data-theme='light'] .text-\[\#79839A\],
+[data-theme='light'] .text-\[\#79839a\] {
+  color: #6b7484;
+}
+[data-theme='light'] .text-\[\#B9B0FF\],
+[data-theme='light'] .text-\[\#b9b0ff\],
+[data-theme='light'] .text-\[\#C9C2FF\],
+[data-theme='light'] .text-\[\#c9c2ff\] {
+  color: #4f46e5;
+}
+[data-theme='light'] .text-\[\#FF8A96\],
+[data-theme='light'] .text-\[\#ff8a96\] {
+  color: #c22744;
+}
+[data-theme='light'] .text-\[\#7FE3FF\],
+[data-theme='light'] .text-\[\#7fe3ff\] {
+  color: #0b6e96;
+}
+[data-theme='light'] .text-\[\#FFC878\],
+[data-theme='light'] .text-\[\#ffc878\] {
+  color: #92580a;
+}
+[data-theme='light'] .text-\[\#5FE3A1\],
+[data-theme='light'] .text-\[\#5fe3a1\] {
+  color: #0e7a4c;
+}
+[data-theme='light'] .text-\[\#42D9FF\],
+[data-theme='light'] .text-\[\#42d9ff\] {
+  color: #0b6e96;
+}
+
+/* Keep white text where it sits on saturated brand fills */
+[data-theme='light'] .bg-\[\#6D5DFB\] .text-white,
+[data-theme='light'] .bg-\[\#6d5dfb\] .text-white,
+[data-theme='light'] .bg-\[\#5b4de8\] .text-white,
+[data-theme='light'] .brand-gradient-bg .text-white,
+[data-theme='light'] .bg-gradient-to-br .text-white {
+  color: #fff;
+}
+
+/* White-alpha washes become ink-alpha washes on light surfaces */
+[data-theme='light'] .bg-white\/10 {
+  background-color: rgba(20, 23, 31, 0.06);
+}
+[data-theme='light'] .bg-white\/15 {
+  background-color: rgba(20, 23, 31, 0.08);
+}
+[data-theme='light'] .bg-white\/70 {
+  background-color: rgba(255, 255, 255, 0.7);
+}
+[data-theme='light'] .bg-white\/\[0\.03\] {
+  background-color: rgba(20, 23, 31, 0.03);
+}
+[data-theme='light'] .bg-white\/\[0\.04\] {
+  background-color: rgba(20, 23, 31, 0.04);
+}
+[data-theme='light'] .bg-white\/\[0\.05\] {
+  background-color: rgba(20, 23, 31, 0.05);
+}
+[data-theme='light'] .hover\:bg-white\/\[0\.05\]:hover {
+  background-color: rgba(20, 23, 31, 0.05);
+}
+[data-theme='light'] .hover\:bg-white\/\[0\.06\]:hover,
+[data-theme='light'] .focus\:bg-white\/\[0\.06\]:focus {
+  background-color: rgba(20, 23, 31, 0.06);
+}
+[data-theme='light'] .hover\:bg-white\/\[0\.09\]:hover {
+  background-color: rgba(20, 23, 31, 0.08);
+}
+[data-theme='light'] .hover\:text-\[\#F2F4F8\]:hover,
+[data-theme='light'] .hover\:text-\[\#f2f4f8\]:hover {
+  color: var(--ink);
+}
+[data-theme='light'] .border-white\/10 {
+  border-color: rgba(20, 23, 31, 0.12);
+}
+[data-theme='light'] .border-white\/15,
+[data-theme='light'] .hover\:border-white\/15:hover {
+  border-color: rgba(20, 23, 31, 0.2);
+}
+[data-theme='light'] .border-white\/20 {
+  border-color: rgba(20, 23, 31, 0.24);
+}
+[data-theme='light'] .border-white\/\[0\.04\] {
+  border-color: rgba(20, 23, 31, 0.06);
+}
+[data-theme='light'] .border-white\/\[0\.06\] {
+  border-color: rgba(20, 23, 31, 0.09);
+}
+[data-theme='light'] .border-white\/\[0\.07\] {
+  border-color: rgba(20, 23, 31, 0.1);
+}
+[data-theme='light'] .bg-\[rgba\(109\2c 93\2c 251\2c 0\.07\)\] {
+  background-color: rgba(91, 77, 232, 0.07);
+}
+[data-theme='light'] .bg-\[rgba\(109\2c 93\2c 251\2c 0\.16\)\] {
+  background-color: rgba(91, 77, 232, 0.1);
+}
+[data-theme='light'] .bg-\[rgba\(109\2c 93\2c 251\2c 0\.18\)\] {
+  background-color: rgba(91, 77, 232, 0.12);
+}
+[data-theme='light'] .bg-\[rgba\(109\2c 93\2c 251\2c 0\.25\)\] {
+  background-color: rgba(91, 77, 232, 0.14);
+}
+[data-theme='light'] .bg-\[rgba\(255\2c 92\2c 108\2c 0\.1\)\] {
+  background-color: rgba(194, 39, 68, 0.08);
+}
+[data-theme='light'] .border-\[rgba\(255\2c 92\2c 108\2c 0\.3\)\] {
+  border-color: rgba(194, 39, 68, 0.35);
 }
