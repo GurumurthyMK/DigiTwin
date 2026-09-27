@@ -10,7 +10,7 @@ export function SystemToastButtons() {
       <Button
         size="sm"
         variant="secondary"
-        onClick={() => notify({ title: 'Session saved', description: 'Placeholder feedback — nothing persisted.', tone: 'success' })}
+        onClick={() => notify({ title: 'Session saved', description: 'Component preview — no data is written.', tone: 'success' })}
       >
         Toast: success
       </Button>

@@ -22,12 +22,12 @@ export function SystemInteractiveDemos() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <EmptyState
           title="No sessions scheduled"
-          description="Your next adaptive plan will appear here once scheduling lands in Phase 4."
+          description="Your next adaptive plan will appear here once scheduling runs."
           actionLabel="Preview plan"
-          onAction={() => notify({ title: 'Preview', description: 'Placeholder action — nothing to show yet.', tone: 'info' })}
+          onAction={() => notify({ title: 'Preview', description: 'Component preview — no action wired here.', tone: 'info' })}
         />
         <ErrorState
-          onRetry={() => notify({ title: 'Retrying…', description: 'Placeholder retry — data is static in Phase 1.', tone: 'info' })}
+          onRetry={() => notify({ title: 'Retrying…', description: 'Component preview — no request is made.', tone: 'info' })}
         />
       </div>
     </>

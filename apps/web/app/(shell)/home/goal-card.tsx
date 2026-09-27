@@ -29,7 +29,7 @@ export function HomeGoalCard() {
     return (
       <GlassCard>
         <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#7FE3FF]">Current goal</p>
-        <h2 className="mt-1 text-xl font-semibold tracking-tight text-white">Seed your Twin to set a goal</h2>
+        <h2 className="mt-1 text-xl font-semibold tracking-tight text-white">Complete setup to set a goal</h2>
         <p className="mt-1 text-[13px] text-[#9AA3B2]">Onboarding takes about two minutes.</p>
         <Link href="/onboarding" className="mt-4 inline-block rounded-xl bg-[#6D5DFB] px-4 py-2 text-[13.5px] font-medium text-white hover:bg-[#7D6FFF]">
           Start setup

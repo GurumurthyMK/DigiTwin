@@ -6,7 +6,7 @@ import { ArrowRight, CalendarDays, CheckCircle2, Circle, Sparkles } from 'lucide
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageEnter } from '@/components/motion/entrance';
 import { Progress } from '@/components/ui/progress';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import type { RoadmapDetail } from '@/lib/roadmap-types';
 import type { StudyPlan } from '@/lib/study-types';
@@ -42,7 +42,18 @@ export function HomeToday() {
         </Link>
       </CardHeader>
       {plan.isLoading && <p className="text-[13px] text-[#79839A]">Loading today…</p>}
-      {!plan.isLoading && sessions.length === 0 && (
+      {plan.isError && (plan.error instanceof ApiError && plan.error.status === 404 ? (
+        <p className="text-[13px] text-[#79839A]">
+          No plan this week yet.{' '}
+          <Link href="/study" className="font-medium text-[#B9B0FF] hover:text-white">Plan your week</Link>
+        </p>
+      ) : (
+        <p className="text-[13px] text-[#79839A]">
+          Couldn’t load today’s plan.{' '}
+          <button type="button" onClick={() => plan.refetch()} className="font-medium text-[#B9B0FF] hover:text-white">Try again</button>
+        </p>
+      ))}
+      {!plan.isLoading && !plan.isError && sessions.length === 0 && (
         <p className="text-[13px] text-[#79839A]">Nothing scheduled — plan a week to fill this space.</p>
       )}
       <ul className="flex flex-col gap-1">
@@ -88,6 +99,12 @@ export function HomeInsight() {
         <Sparkles className="size-4 text-[#42D9FF]" aria-hidden />
       </CardHeader>
       {twin.isLoading && <p className="text-[13px] text-[#79839A]">Reading your Twin…</p>}
+      {twin.isError && (
+        <p className="text-[13px] text-[#79839A]">
+          Couldn’t load this insight.{' '}
+          <button type="button" onClick={() => twin.refetch()} className="font-medium text-[#B9B0FF] hover:text-white">Try again</button>
+        </p>
+      )}
       {twin.data && pace && (
         <>
           <p className="text-sm font-medium text-white">
@@ -131,7 +148,18 @@ export function HomeNextMilestone() {
         <CalendarDays className="size-4 text-[#9AA3B2]" aria-hidden />
       </CardHeader>
       {roadmap.isLoading && <p className="text-[13px] text-[#79839A]">Finding your next step…</p>}
-      {!roadmap.isLoading && !next && (
+      {roadmap.isError && (roadmap.error instanceof ApiError && roadmap.error.status === 404 ? (
+        <p className="text-[13px] text-[#79839A]">
+          No roadmap yet.{' '}
+          <Link href="/roadmap" className="font-medium text-[#B9B0FF] hover:text-white">Generate one</Link>
+        </p>
+      ) : (
+        <p className="text-[13px] text-[#79839A]">
+          Couldn’t load the roadmap.{' '}
+          <button type="button" onClick={() => roadmap.refetch()} className="font-medium text-[#B9B0FF] hover:text-white">Try again</button>
+        </p>
+      ))}
+      {!roadmap.isLoading && !roadmap.isError && !next && (
         <p className="text-[13px] text-[#79839A]">Everything is done — generate a fresh roadmap to keep moving.</p>
       )}
       {next && (
@@ -174,6 +202,12 @@ export function HomeSkills() {
         </div>
       </CardHeader>
       {twin.isLoading && <p className="text-[13px] text-[#79839A]">Loading skills…</p>}
+      {twin.isError && (
+        <p className="text-[13px] text-[#79839A]">
+          Couldn’t load skills.{' '}
+          <button type="button" onClick={() => twin.refetch()} className="font-medium text-[#B9B0FF] hover:text-white">Try again</button>
+        </p>
+      )}
       <ul className="flex flex-col gap-3.5">
         {skills.map((s) => (
           <li key={s.id}>

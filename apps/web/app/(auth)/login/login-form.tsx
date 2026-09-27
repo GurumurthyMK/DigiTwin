@@ -14,9 +14,9 @@ export function LoginForm() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [demoBusy, setDemoBusy] = useState(false);
-  // Demo entry is a development convenience: production builds set
-  // NEXT_PUBLIC_ENABLE_DEMO=false to hide it.
-  const demoEnabled = process.env.NEXT_PUBLIC_ENABLE_DEMO !== 'false';
+  // Internal testing entry only: hidden unless NEXT_PUBLIC_ENABLE_DEMO
+  // is explicitly set to 'true'. The final product shows no demo entry.
+  const demoEnabled = process.env.NEXT_PUBLIC_ENABLE_DEMO === 'true';
   const [fieldError, setFieldError] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
@@ -67,7 +67,7 @@ export function LoginForm() {
             <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
           </div>
           <Button variant="secondary" loading={demoBusy} className="w-full" onClick={demo}>
-            Explore the seeded demo
+            Try the sample account
           </Button>
         </>
       )}

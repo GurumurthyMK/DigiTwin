@@ -16,9 +16,11 @@ import { useTwin } from '@/components/providers';
 import { SnapshotHistory } from './snapshot-history';
 import { ApiError } from '@/lib/api';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 export default function TwinPage() {
   const twinQuery = useTwin();
+  const router = useRouter();
 
   if (twinQuery.isLoading) {
     return (
@@ -36,12 +38,12 @@ export default function TwinPage() {
     if (err instanceof ApiError && err.status === 404) {
       return (
         <div>
-          <SectionHeader eyebrow="State layer" title="Digital Twin" description="Your Twin has not been seeded yet." />
+          <SectionHeader eyebrow="State layer" title="Digital Twin" description="Your Twin is not set up yet." />
           <EmptyState
             title="No Twin yet"
             description="Complete the guided setup so DigiTwin can assemble your initial state from your reality, goals and time."
             actionLabel="Start onboarding"
-            onAction={() => { window.location.href = '/onboarding'; }}
+            onAction={() => { router.push('/onboarding'); }}
           />
         </div>
       );
@@ -70,7 +72,7 @@ export default function TwinPage() {
       <SectionHeader
         eyebrow={`State layer · ${t.builder}`}
         title="Digital Twin"
-        description="Seeded from your onboarding. Every belief below links to the evidence behind it."
+        description="Built from your onboarding. Every belief below links to the evidence behind it."
         action={<Badge tone="brand"><ShieldCheck className="size-3" aria-hidden /> Explainable</Badge>}
       />
       <Tabs

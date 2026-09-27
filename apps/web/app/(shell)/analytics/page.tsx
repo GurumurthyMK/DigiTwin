@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowRight, Flame } from 'lucide-react';
 import { SectionHeader } from '@/components/shell/section-header';
 import { PageEnter, Stagger, StaggerItem } from '@/components/motion/entrance';
@@ -28,6 +29,7 @@ const KIND_LABELS: Record<string, string> = {
 
 export default function AnalyticsPage() {
   const token = useAuth((s) => s.token);
+  const router = useRouter();
   const overview = useQuery({
     queryKey: ['analytics-overview'],
     queryFn: () => api.get<AnalyticsOverview>('/api/v1/analytics/overview', token),
@@ -118,7 +120,12 @@ export default function AnalyticsPage() {
                   </Link>
                 </div>
               ) : (
-                <EmptyState title="No roadmap yet" description="Generate a roadmap to track trajectory progress here." actionLabel="Open roadmap" />
+                <EmptyState
+                  title="No roadmap yet"
+                  description="Generate a roadmap to track trajectory progress here."
+                  actionLabel="Open roadmap"
+                  onAction={() => router.push('/roadmap')}
+                />
               )}
             </Card>
           </StaggerItem>
@@ -136,7 +143,7 @@ export default function AnalyticsPage() {
               </Link>
             </CardHeader>
             {data.skill_series.length === 0 ? (
-              <EmptyState title="No skill signals yet" description="Complete onboarding to seed baselines." />
+              <EmptyState title="No skill signals yet" description="Complete onboarding to set baselines." />
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {data.skill_series.map((s) => (
@@ -198,7 +205,24 @@ function GoalMilestones() {
     queryFn: () => api.get<GoalMilestone[]>('/api/v1/goals/current/milestones', token),
     retry: 1,
   });
-  if (milestones.isLoading || milestones.isError || !milestones.data || milestones.data.length === 0) {
+  if (milestones.isLoading) {
+    return (
+      <Card className="mt-4">
+        <p className="text-[13px] text-[#79839A]">Loading milestones…</p>
+      </Card>
+    );
+  }
+  if (milestones.isError || !milestones.data || milestones.data.length === 0) {
+    if (milestones.isError) {
+      return (
+        <Card className="mt-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[13px] text-[#79839A]">Couldn’t load goal milestones.</p>
+            <Button size="sm" variant="secondary" onClick={() => milestones.refetch()}>Try again</Button>
+          </div>
+        </Card>
+      );
+    }
     return null;
   }
   return (
@@ -260,6 +284,12 @@ function ActivityFeed() {
         </select>
       </CardHeader>
       {feed.isLoading && <p className="text-[13px] text-[#79839A]">Loading…</p>}
+      {feed.isError && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[13px] text-[#79839A]">Couldn’t load activity.</p>
+          <Button size="sm" variant="secondary" onClick={() => feed.refetch()}>Try again</Button>
+        </div>
+      )}
       {feed.data && feed.data.items.length === 0 && <p className="text-[13px] text-[#79839A]">No activity yet — finish a study session to start the trail.</p>}
       {feed.data && (
         <>

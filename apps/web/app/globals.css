@@ -238,7 +238,12 @@ body {
   color: #0b6e96;
 }
 
-/* Keep white text where it sits on saturated brand fills */
+/* Keep white text where it sits on saturated brand fills (same-element and descendant) */
+[data-theme='light'] .bg-\[\#6D5DFB\].text-white,
+[data-theme='light'] .bg-\[\#6d5dfb\].text-white,
+[data-theme='light'] .bg-\[\#5b4de8\].text-white,
+[data-theme='light'] .brand-gradient-bg.text-white,
+[data-theme='light'] .bg-gradient-to-br.text-white,
 [data-theme='light'] .bg-\[\#6D5DFB\] .text-white,
 [data-theme='light'] .bg-\[\#6d5dfb\] .text-white,
 [data-theme='light'] .bg-\[\#5b4de8\] .text-white,
@@ -272,6 +277,15 @@ body {
 [data-theme='light'] .hover\:bg-white\/\[0\.06\]:hover,
 [data-theme='light'] .focus\:bg-white\/\[0\.06\]:focus {
   background-color: rgba(20, 23, 31, 0.06);
+}
+[data-theme='light'] .bg-white\/\[0\.06\] {
+  background-color: rgba(20, 23, 31, 0.06);
+}
+[data-theme='light'] .bg-white\/\[0\.07\] {
+  background-color: rgba(20, 23, 31, 0.08);
+}
+[data-theme='light'] .before\:bg-white\/10::before {
+  background-color: rgba(20, 23, 31, 0.12);
 }
 [data-theme='light'] .hover\:bg-white\/\[0\.09\]:hover {
   background-color: rgba(20, 23, 31, 0.08);
@@ -311,9 +325,36 @@ body {
 [data-theme='light'] .bg-\[rgba\(109\2c 93\2c 251\2c 0\.25\)\] {
   background-color: rgba(91, 77, 232, 0.14);
 }
+[data-theme='light'] .bg-\[rgba\(109\2c 93\2c 251\2c 0\.14\)\] {
+  background-color: rgba(91, 77, 232, 0.1);
+}
+[data-theme='light'] .hover\:bg-\[rgba\(109\2c 93\2c 251\2c 0\.2\)\]:hover {
+  background-color: rgba(91, 77, 232, 0.14);
+}
+[data-theme='light'] .hover\:border-\[rgba\(109\2c 93\2c 251\2c 0\.4\)\]:hover {
+  border-color: rgba(91, 77, 232, 0.45);
+}
 [data-theme='light'] .bg-\[rgba\(255\2c 92\2c 108\2c 0\.1\)\] {
   background-color: rgba(194, 39, 68, 0.08);
 }
+[data-theme='light'] .bg-\[rgba\(255\2c 92\2c 108\2c 0\.13\)\] {
+  background-color: rgba(194, 39, 68, 0.08);
+}
+[data-theme='light'] .hover\:bg-\[rgba\(255\2c 92\2c 108\2c 0\.2\)\]:hover {
+  background-color: rgba(194, 39, 68, 0.12);
+}
 [data-theme='light'] .border-\[rgba\(255\2c 92\2c 108\2c 0\.3\)\] {
   border-color: rgba(194, 39, 68, 0.35);
+}
+[data-theme='light'] .border-\[rgba\(255\2c 92\2c 108\2c 0\.25\)\] {
+  border-color: rgba(194, 39, 68, 0.3);
+}
+[data-theme='light'] .border-\[rgba\(255\2c 184\2c 77\2c 0\.3\)\] {
+  border-color: rgba(146, 88, 10, 0.35);
+}
+[data-theme='light'] .bg-\[rgba\(255\2c 184\2c 77\2c 0\.08\)\] {
+  background-color: rgba(146, 88, 10, 0.08);
+}
+[data-theme='light'] .border-\[rgba\(66\2c 217\2c 255\2c 0\.18\)\] {
+  border-color: rgba(11, 126, 168, 0.3);
 }

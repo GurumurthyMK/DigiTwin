@@ -26,7 +26,7 @@ const STEPS = [
   { id: 'goal', title: 'Where are you going?', description: 'One clear target. You can evolve it later.' },
   { id: 'availability', title: 'What time do you have?', description: 'Real hours, not aspirations — pace is computed from this.' },
   { id: 'preferences', title: 'How do you learn?', description: 'Formats and style shape future recommendations.' },
-  { id: 'review', title: 'Ready to seed your Twin?', description: 'Review, then watch DigiTwin assemble your initial state.' },
+  { id: 'review', title: 'Ready to build your Twin?', description: 'Review, then watch DigiTwin assemble your initial state.' },
 ] as const;
 
 function validate(d: Draft, step: number): string | null {
@@ -138,7 +138,7 @@ export function OnboardingFlow() {
             <ArrowLeft aria-hidden /> Back
           </Button>
           <Button onClick={next} loading={mutation.isPending}>
-            {step === STEPS.length - 1 ? 'Seed my Twin' : 'Continue'} <ArrowRight aria-hidden />
+            {step === STEPS.length - 1 ? 'Build my Twin' : 'Continue'} <ArrowRight aria-hidden />
           </Button>
         </div>
       </Card>

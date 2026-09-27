@@ -203,6 +203,12 @@ export function OpportunityDetailSheet({ opportunityId, onClose }: { opportunity
   return (
     <BottomSheet open={opportunityId !== null} onOpenChange={(v) => { if (!v) onClose(); }} title={opp?.title ?? 'Opportunity'}>
       {detail.isLoading && <p className="text-sm text-[#9AA3B2]">Loading…</p>}
+      {detail.isError && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-[#9AA3B2]">Couldn’t load this opportunity.</p>
+          <Button size="sm" variant="secondary" onClick={() => detail.refetch()}>Try again</Button>
+        </div>
+      )}
       {opp && (
         <div>
           <div className="flex flex-wrap items-center gap-2">

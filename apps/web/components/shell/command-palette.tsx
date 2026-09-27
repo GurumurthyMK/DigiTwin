@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Bell, CalendarDays, Search, Sparkles, Wand2 } from 'lucide-react';
-import { primaryNav } from '@/lib/nav';
+import { primaryNav, secondaryNav } from '@/lib/nav';
 import { Modal } from '@/components/ui/modal';
 
 interface Action {
@@ -40,7 +40,8 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   }, [open ]);
 
   const q = query.toLowerCase();
-  const sections = primaryNav.filter((n) => n.label.toLowerCase().includes(q));
+  const allSections = [...primaryNav, ...secondaryNav];
+  const sections = allSections.filter((n) => n.label.toLowerCase().includes(q));
   const actions = ACTIONS.filter((a) => `${a.label} ${a.hint}`.toLowerCase().includes(q));
 
   return (

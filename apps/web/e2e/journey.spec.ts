@@ -36,13 +36,13 @@ test('register → onboard → twin', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'How do you learn?' })).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
 
-  // Review → seed → success moment.
-  await expect(page.getByRole('heading', { name: 'Ready to seed your Twin?' })).toBeVisible();
-  await page.getByRole('button', { name: 'Seed my Twin' }).click();
+  // Review → build → success moment.
+  await expect(page.getByRole('heading', { name: 'Ready to build your Twin?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Build my Twin' }).click();
   await expect(page.getByRole('heading', { name: 'Your Twin is live.' })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Meet your Twin' }).click();
 
-  // Twin shows the seeded state with evidence.
+  // Twin shows the assembled state with evidence.
   await expect(page).toHaveURL(/\/twin$/);
   await expect(page.getByText('Becoming Backend Engineer')).toBeVisible({ timeout: 15_000 });
 });

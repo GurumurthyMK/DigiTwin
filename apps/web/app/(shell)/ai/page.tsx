@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/components/ui/toast';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import type { AssistResult } from '@/lib/study-types';
@@ -54,6 +55,7 @@ const GREETING: ApiMessage = {
 export default function AIPage() {
   const token = useAuth((s) => s.token);
   const queryClient = useQueryClient();
+  const { notify } = useToast();
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [draft, setDraft] = useState('');
   // Ungrounded input stays local and explicit — never persisted as fact.
@@ -143,6 +145,8 @@ export default function AIPage() {
       setConversationId(null);
       void queryClient.invalidateQueries({ queryKey: ['ai-bootstrap'] });
       void queryClient.invalidateQueries({ queryKey: ['ai-conversation'] });
+    }).catch((e: unknown) => {
+      notify({ title: 'Could not start a new session', description: e instanceof ApiError ? e.message : 'Try again.', tone: 'danger' });
     });
   }
 
@@ -166,6 +170,12 @@ export default function AIPage() {
               </Button>
             </div>
             {bootstrap.isLoading && <p className="text-[13px] text-[#79839A]">Opening session…</p>}
+            {bootstrap.isError && (
+              <p className="text-[13px] text-[#79839A]">
+                Couldn’t open the session.{' '}
+                <button type="button" onClick={() => bootstrap.refetch()} className="font-medium text-[#B9B0FF] hover:text-white">Try again</button>
+              </p>
+            )}
             <div className="flex flex-1 flex-col gap-4 overflow-y-auto" role="log" aria-label="Assistant conversation" aria-live="polite">
               {shown.map((m) =>
                 m.role === 'user' ? (
@@ -242,6 +252,12 @@ export default function AIPage() {
                 </div>
               </CardHeader>
               {twin.isLoading && <p className="text-[13px] text-[#79839A]">Loading Twin…</p>}
+              {twin.isError && (
+                <p className="text-[13px] text-[#79839A]">
+                  Couldn’t load context.{' '}
+                  <button type="button" onClick={() => twin.refetch()} className="font-medium text-[#B9B0FF] hover:text-white">Try again</button>
+                </p>
+              )}
               {twin.data && (
                 <div className="flex flex-col gap-3">
                   <div>

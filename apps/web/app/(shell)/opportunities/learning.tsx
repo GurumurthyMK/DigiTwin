@@ -113,6 +113,12 @@ function TutorProfileSheet({ tutorId, onClose }: { tutorId: number | null; onClo
   return (
     <BottomSheet open={tutorId !== null} onOpenChange={(v) => { if (!v) onClose(); }} title={tutor?.name ?? 'Tutor'}>
       {detail.isLoading && <p className="text-sm text-[#9AA3B2]">Loading…</p>}
+      {detail.isError && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-[#9AA3B2]">Couldn’t load this tutor.</p>
+          <Button size="sm" variant="secondary" onClick={() => detail.refetch()}>Try again</Button>
+        </div>
+      )}
       {tutor && (
         <div>
           <p className="text-sm text-[#9AA3B2]">{tutor.headline}</p>

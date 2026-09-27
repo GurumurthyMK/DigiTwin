@@ -23,7 +23,7 @@ export default function SystemPage() {
   return (
     <div>
       <SectionHeader
-        eyebrow="Phase 1 · Foundation"
+        eyebrow="Foundation"
         title="Design system"
         description="Live inventory of DigiTwin tokens, primitives and motion. Every component below is reusable — extend before adding new ones."
       />
@@ -76,7 +76,7 @@ export default function SystemPage() {
             <Card>
               <CardHeader><div><CardTitle>Inputs · Select · Tabs</CardTitle><CardDescription>Forms with labels and hints</CardDescription></div></CardHeader>
               <div className="grid gap-3">
-                <Input label="Goal" placeholder="Become an AI Engineer" hint="Phase 2 makes this editable." />
+                <Input label="Goal" placeholder="Become an AI Engineer" hint="Example input with hint text." />
                 <Select label="Timeline" options={[{ value: '6', label: '6 months' }, { value: '10', label: '10 months' }, { value: '12', label: '12 months' }]} />
                 <Tabs defaultValue="a" items={[{ value: 'a', label: 'Day' }, { value: 'b', label: 'Week' }, { value: 'c', label: 'Month' }]} />
               </div>
@@ -90,7 +90,7 @@ export default function SystemPage() {
                 <ModalDemoButton sheet />
                 <SystemToastButtons />
               </div>
-              <p className="mt-4 text-xs text-[#79839A]">Density control, empty and error states demo below.</p>
+              <p className="mt-4 text-xs text-[#79839A]">Density control, empty and error state previews below.</p>
             </Card>
           </StaggerItem>
           <StaggerItem>

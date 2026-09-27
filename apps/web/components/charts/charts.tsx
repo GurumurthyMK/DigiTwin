@@ -5,10 +5,15 @@
  *  text summary for screen readers via role="img" + aria-label.
  */
 
+import { useTheme } from '@/lib/theme';
+
 const INDIGO = '#6D5DFB';
 const CYAN = '#42D9FF';
-const GRID = 'rgba(255, 255, 255, 0.07)';
-const AXIS = '#79839A';
+const CYAN_LIGHT = '#0B7EA8';
+const GRID_DARK = 'rgba(255, 255, 255, 0.07)';
+const GRID_LIGHT = 'rgba(20, 23, 31, 0.1)';
+const AXIS_DARK = '#79839A';
+const AXIS_LIGHT = '#667085';
 
 interface Point {
   x: string;
@@ -34,6 +39,9 @@ export function AreaChart({
   summary: string;
   formatX?: (x: string, i: number) => string;
 }) {
+  const { theme } = useTheme();
+  const GRID = theme === 'dark' ? GRID_DARK : GRID_LIGHT;
+  const AXIS = theme === 'dark' ? AXIS_DARK : AXIS_LIGHT;
   const W = 640;
   const H = height;
   const PAD = { l: 36, r: 8, t: 10, b: 22 };
@@ -88,6 +96,11 @@ export function Sparkline({
   height?: number;
   label: string;
 }) {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const { theme } = useTheme();
+  const upColor = theme === 'dark' ? CYAN : CYAN_LIGHT;
   if (values.length < 2) {
     return (
       <span className="text-xs text-[#79839A]" role="img" aria-label={`${label}: not enough data yet`}>
@@ -95,9 +108,6 @@ export function Sparkline({
       </span>
     );
   }
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
   const px = (i: number) => 2 + (i / (values.length - 1)) * (width - 4);
   const py = (v: number) => 2 + (height - 4) * (1 - (v - min) / span);
   const line = values.map((v, i) => `${i === 0 ? 'M' : 'L'}${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ');
@@ -110,8 +120,8 @@ export function Sparkline({
       role="img"
       aria-label={`${label}: ${up ? 'trending up' : 'trending down'}, ${values[0]} to ${values[values.length - 1]}`}
     >
-      <path d={line} fill="none" stroke={up ? CYAN : '#FFB84D'} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={px(values.length - 1)} cy={py(values[values.length - 1])} r="2.5" fill={up ? CYAN : '#FFB84D'} />
+      <path d={line} fill="none" stroke={up ? upColor : '#FFB84D'} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={px(values.length - 1)} cy={py(values[values.length - 1])} r="2.5" fill={up ? upColor : '#FFB84D'} />
     </svg>
   );
 }

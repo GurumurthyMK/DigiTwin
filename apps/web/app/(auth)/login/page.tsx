@@ -20,9 +20,6 @@ export default function LoginPage() {
           <CardDescription>Sign in to your development operating system.</CardDescription>
           <LoginForm />
         </Card>
-        <p className="mt-4 text-center text-xs text-[#79839A]">
-          Backend offline? Start it with <code className="text-[#9AA3B2]">uv run uvicorn digitwin.main:app --port 8000</code> in <code className="text-[#9AA3B2]">apps/api</code>.
-        </p>
       </div>
     </main>
   );

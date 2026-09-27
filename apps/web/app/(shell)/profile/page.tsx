@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { SectionHeader } from '@/components/shell/section-header';
 import { PageEnter } from '@/components/motion/entrance';
 import { Avatar } from '@/components/ui/avatar';
@@ -15,6 +16,7 @@ import { useAuth } from '@/lib/auth-store';
 export default function ProfilePage() {
   const twinQuery = useTwin();
   const user = useAuth((s) => s.user);
+  const router = useRouter();
 
   if (twinQuery.isLoading) {
     return (
@@ -97,7 +99,7 @@ export default function ProfilePage() {
         </div>
         {!data.education && (
           <div className="mt-4">
-            <EmptyState title="Incomplete profile" description="Some sections are missing. Run the setup again to fill the gaps." actionLabel="Open setup" onAction={() => { window.location.href = '/onboarding'; }} />
+            <EmptyState title="Incomplete profile" description="Some sections are missing. Run the setup again to fill the gaps." actionLabel="Open setup" onAction={() => router.push('/onboarding')} />
           </div>
         )}
       </PageEnter>

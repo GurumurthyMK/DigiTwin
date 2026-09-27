@@ -135,7 +135,7 @@ export function BottomSheet({
   );
 }
 
-/** Demo trigger used by the design-system showcase. Not business logic. */
+/** Preview trigger used by the design-system showcase. Not business logic. */
 export function ModalDemoButton({ sheet = false }: { sheet?: boolean }) {
   const [open, setOpen] = useState(false);
   const Trigger = sheet ? BottomSheet : Modal;
@@ -148,8 +148,8 @@ export function ModalDemoButton({ sheet = false }: { sheet?: boolean }) {
       >
         Preview {sheet ? 'sheet' : 'modal'}
       </button>
-      <Trigger open={open} onOpenChange={setOpen} title={sheet ? 'Example sheet' : 'Example modal'} description="Motion, focus and safe-area behavior placeholder.">
-        <p className="text-sm text-[#9AA3B2]">This is a structural placeholder for Phase 1. No business logic lives here.</p>
+      <Trigger open={open} onOpenChange={setOpen} title={sheet ? 'Example sheet' : 'Example modal'} description="Motion, focus and safe-area behavior preview.">
+        <p className="text-sm text-[#9AA3B2]">A structural preview of modal behavior. No business logic lives here.</p>
       </Trigger>
     </>
   );
