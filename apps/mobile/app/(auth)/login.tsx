@@ -15,11 +15,15 @@ export default function Login() {
   const c = useColors();
   const styles = useMemo(() => getStyles(c), [c]);
   const router = useRouter();
-  const { login, error } = useAuth();
+  const { login, loginDemo, error } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [demoBusy, setDemoBusy] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
+  // Dev/showcase-only entry point to the seeded offline demo. Hidden in
+  // production builds unless explicitly opted in via EXPO_PUBLIC_ENABLE_DEMO.
+  const demoEnabled = __DEV__ || process.env.EXPO_PUBLIC_ENABLE_DEMO === 'true';
 
   async function submit() {
     if (!email.trim() || !password) {
@@ -35,6 +39,19 @@ export default function Login() {
       /* error surfaces from the store */
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function demo() {
+    setDemoBusy(true);
+    try {
+      // Fully local: seeds the offline demo session, zero backend dependency.
+      await loginDemo();
+      router.replace('/(tabs)');
+    } catch {
+      /* error surfaces from the store */
+    } finally {
+      setDemoBusy(false);
     }
   }
 
@@ -57,6 +74,15 @@ export default function Login() {
               <Text accessibilityRole="alert" style={styles.error}>{fieldError ?? error}</Text>
             ) : null}
             <Button title="Continue" loading={busy} onPress={submit} />
+            {demoEnabled && (
+              <Button
+                title="Explore the offline demo (dev only)"
+                variant="secondary"
+                loading={demoBusy}
+                onPress={demo}
+                accessibilityLabel="Enter the seeded offline demo (development showcase only, no backend required)"
+              />
+            )}
             <Link href="/(auth)/register" asChild>
               <Button title="Create an account" variant="ghost" />
             </Link>

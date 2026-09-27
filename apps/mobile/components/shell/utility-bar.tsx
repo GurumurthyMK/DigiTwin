@@ -13,6 +13,7 @@ import { useColors } from '@/lib/theme';
 export function UtilityBar() {
   const user = useAuth((s) => s.user);
   const token = useAuth((s) => s.token);
+  const mode = useAuth((s) => s.mode);
   const c = useColors();
   const styles = useMemo(() => makeStyles(c), [c]);
   const queryClient = useQueryClient();
@@ -41,6 +42,11 @@ export function UtilityBar() {
     <View style={styles.base}>
       <View style={styles.brandRow}>
         <Text style={styles.wordmark}>DigiTwin</Text>
+        {mode === 'demo' && (
+          <View style={styles.demoPill} accessibilityLabel="Offline demo mode">
+            <Text style={styles.demoPillText}>Demo</Text>
+          </View>
+        )}
       </View>
       <View style={styles.actions}>
         <View>
@@ -74,6 +80,8 @@ function makeStyles(c: ReturnType<typeof useColors>) {
     base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.sm, marginBottom: spacing.sm },
     brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     wordmark: { color: c.ink, fontSize: 16, fontWeight: '700' },
+    demoPill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: c.brandMuted, borderWidth: 1, borderColor: c.brand },
+    demoPillText: { color: c.brand, fontSize: 10.5, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
     actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     bell: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: c.wash, borderWidth: 1, borderColor: c.borderDefault },
     dot: { position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
