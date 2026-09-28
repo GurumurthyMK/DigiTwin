@@ -48,13 +48,16 @@ export function TwinPortrait({ twin }: { twin: TwinAggregate }) {
       </CardHeader>
       {targets.isLoading && <p className="text-[13px] text-[#79839A]">Drawing portrait…</p>}
       {targets.data && (
-        <SkillRadar
-          skills={twin.skills.map((s) => ({
-            name: s.name,
-            confidence: s.confidence,
-            target: byName.get(s.name.toLowerCase()) ?? null,
-          }))}
-        />
+        <div className="mx-auto w-full max-w-[360px]">
+          <SkillRadar
+            size={320}
+            skills={twin.skills.map((s) => ({
+              name: s.name,
+              confidence: s.confidence,
+              target: byName.get(s.name.toLowerCase()) ?? null,
+            }))}
+          />
+        </div>
       )}
       <p className="mt-2 text-xs leading-5 text-[#79839A]">
         Confidence is self-assessed plus observed nudges — heuristic, not measured. Targets come from your roadmap template.
@@ -84,9 +87,10 @@ export function InsightFeed() {
   }
   const items = (insights.data ?? []).slice(0, 3);
   if (items.length === 0) return null;
+  const single = items.length === 1;
 
   return (
-    <Card className="border-[rgba(66,217,255,0.18)] bg-gradient-to-b from-[rgba(66,217,255,0.06)] to-transparent">
+    <Card>
       <CardHeader>
         <div>
           <CardTitle>Latest signals</CardTitle>
@@ -96,9 +100,14 @@ export function InsightFeed() {
           History <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       </CardHeader>
-      <ul className="flex flex-col gap-2.5">
+      <ul className={single ? 'flex flex-col gap-2.5' : 'grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3'}>
         {items.map((i) => (
-          <li key={i.id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+          <li
+            key={i.id}
+            className={single
+              ? 'w-full max-w-3xl rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 sm:p-5'
+              : 'rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5'}
+          >
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <p className="text-[13.5px] font-medium text-white">{i.title}</p>

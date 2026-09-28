@@ -83,51 +83,23 @@ export default function TwinPage() {
             label: 'Overview',
             content: (
       <Stagger>
-        <div className="grid gap-4 lg:grid-cols-3">
-          <StaggerItem className="lg:col-span-2">
-            <GlassCard>
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#6D5DFB] to-[#42D9FF]">
-                  <BrainCircuit className="size-5 text-white" aria-hidden />
-                </span>
-                <div>
-                  <h2 className="text-[16px] font-semibold text-white">
-                    {data.goal ? `Becoming ${data.goal.target_role}` : 'Goal not set'} · {t.weekly_capacity_hours}h/week
-                  </h2>
-                  <p className="text-[13px] text-[#9AA3B2]">
-                    {data.education ? `${data.education.degree} · ${data.education.department}` : 'Education not set'}
-                  </p>
-                </div>
-                <Badge tone="success" className="ml-auto">{t.stage}</Badge>
-              </div>
-              <p className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 text-[13px] leading-5 text-[#9AA3B2]">
-                <span className="font-medium text-white">Why this stage: </span>{t.stage_explanation}
-              </p>
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                {data.skills.map((s) => (
-                  <details key={s.id} className="group rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-                    <summary className="cursor-pointer list-none">
-                      <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                        <span className="text-[13.5px] font-medium text-white">{s.name}</span>
-                        <Badge tone={s.band === 'strong' ? 'success' : s.band === 'developing' ? 'brand' : 'warning'}>{s.band}</Badge>
-                      </div>
-                      <Progress value={s.confidence} ariaLabel={`${s.name} confidence`} />
-                      <p className="mt-1.5 text-xs text-[#79839A] underline-offset-2 group-open:no-underline">Why? <span className="underline">show evidence</span></p>
-                    </summary>
-                    <ul className="mt-2 flex flex-col gap-1.5 border-t border-white/[0.06] pt-2.5">
-                      {s.evidence.map((e, i) => (
-                        <li key={i} className="flex gap-2 text-xs leading-5 text-[#9AA3B2]">
-                          <History className="mt-1 size-3 shrink-0 text-[#79839A]" aria-hidden />{e}
-                        </li>
-                      ))}
-                      <li className="text-xs text-[#79839A]">Evidence confidence: {s.evidence_confidence}</li>
-                    </ul>
-                  </details>
-                ))}
-              </div>
-            </GlassCard>
+        {/* Tier 1 — Twin state: portrait leads, capacity/pace support compactly. */}
+        <div className="grid items-start gap-4 lg:grid-cols-3">
+          <StaggerItem className="min-w-0 lg:col-span-2">
+            <TwinPortrait twin={data} />
           </StaggerItem>
-          <div className="flex flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4">
+            <StaggerItem>
+              <Card>
+                <CardHeader>
+                  <div>
+                    <CardTitle>Capacity</CardTitle>
+                    <CardDescription>{t.weekly_capacity_hours}h per week</CardDescription>
+                  </div>
+                </CardHeader>
+                <p className="text-[13px] leading-5 text-[#9AA3B2]">{t.capacity_explanation}</p>
+              </Card>
+            </StaggerItem>
             <StaggerItem>
               <Card>
                 <CardHeader>
@@ -140,31 +112,62 @@ export default function TwinPage() {
                 <p className="text-[13px] leading-5 text-[#9AA3B2]">{t.pace.explanation}</p>
               </Card>
             </StaggerItem>
-            <StaggerItem>
-              <Card>
-                <CardHeader>
-                  <div>
-                    <CardTitle>Capacity</CardTitle>
-                    <CardDescription>{t.weekly_capacity_hours}h per week</CardDescription>
-                  </div>
-                </CardHeader>
-                <p className="text-[13px] leading-5 text-[#9AA3B2]">{t.capacity_explanation}</p>
-              </Card>
-            </StaggerItem>
           </div>
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-3">
-          <StaggerItem>
-            <TwinPortrait twin={data} />
-          </StaggerItem>
-          <StaggerItem className="lg:col-span-2">
-            <InsightFeed />
-          </StaggerItem>
-        </div>
+        {/* Twin state detail — dense skills evidence keeps its full-width room. */}
+        <StaggerItem className="mt-4 min-w-0">
+          <GlassCard>
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#6D5DFB] to-[#42D9FF]">
+                <BrainCircuit className="size-5 text-white" aria-hidden />
+              </span>
+              <div>
+                <h2 className="text-[16px] font-semibold text-white">
+                  {data.goal ? `Becoming ${data.goal.target_role}` : 'Goal not set'} · {t.weekly_capacity_hours}h/week
+                </h2>
+                <p className="text-[13px] text-[#9AA3B2]">
+                  {data.education ? `${data.education.degree} · ${data.education.department}` : 'Education not set'}
+                </p>
+              </div>
+              <Badge tone="success" className="ml-auto">{t.stage}</Badge>
+            </div>
+            <p className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 text-[13px] leading-5 text-[#9AA3B2]">
+              <span className="font-medium text-white">Why this stage: </span>{t.stage_explanation}
+            </p>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              {data.skills.map((s) => (
+                <details key={s.id} className="group rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                  <summary className="cursor-pointer list-none">
+                    <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                      <span className="text-[13.5px] font-medium text-white">{s.name}</span>
+                      <Badge tone={s.band === 'strong' ? 'success' : s.band === 'developing' ? 'brand' : 'warning'}>{s.band}</Badge>
+                    </div>
+                    <Progress value={s.confidence} ariaLabel={`${s.name} confidence`} />
+                    <p className="mt-1.5 text-xs text-[#79839A] underline-offset-2 group-open:no-underline">Why? <span className="underline">show evidence</span></p>
+                  </summary>
+                  <ul className="mt-2 flex flex-col gap-1.5 border-t border-white/[0.06] pt-2.5">
+                    {s.evidence.map((e, i) => (
+                      <li key={i} className="flex gap-2 text-xs leading-5 text-[#9AA3B2]">
+                        <History className="mt-1 size-3 shrink-0 text-[#79839A]" aria-hidden />{e}
+                      </li>
+                    ))}
+                    <li className="text-xs text-[#79839A]">Evidence confidence: {s.evidence_confidence}</li>
+                  </ul>
+                </details>
+              ))}
+            </div>
+          </GlassCard>
+        </StaggerItem>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <StaggerItem>
+        {/* Tier 2 — Current signals: editorial full-width, compact when sparse. */}
+        <StaggerItem className="mt-4 min-w-0">
+          <InsightFeed />
+        </StaggerItem>
+
+        {/* Tier 3 — Dense lower section: development areas + supporting context. */}
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+          <StaggerItem className="min-w-0">
             <Card>
               <CardHeader>
                 <div>
@@ -175,14 +178,17 @@ export default function TwinPage() {
               <ul className="flex flex-col gap-3">
                 {t.development_areas.map((d) => (
                   <li key={d.skill} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-                    <p className="text-[13.5px] font-medium text-white">{d.skill} <span className="ml-1 text-xs font-normal text-[#79839A]">{d.confidence}%</span></p>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-[13.5px] font-medium text-white">{d.skill}</p>
+                      <span className="shrink-0 text-xs tabular-nums text-[#79839A]">{d.confidence}%</span>
+                    </div>
                     <p className="mt-1 text-[13px] leading-5 text-[#9AA3B2]">{d.reason}</p>
                   </li>
                 ))}
               </ul>
             </Card>
           </StaggerItem>
-          <StaggerItem>
+          <StaggerItem className="min-w-0">
             <Card>
               <CardHeader>
                 <div>
