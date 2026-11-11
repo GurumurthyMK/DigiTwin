@@ -54,11 +54,13 @@ function GoalHero() {
   const coverage = twin.pace.required_weekly_hours > 0
     ? Math.min(100, (twin.weekly_capacity_hours / twin.pace.required_weekly_hours) * 100)
     : 0;
+  const roleFirst = goal.target_role.trim().charAt(0).toLowerCase();
+  const article = ['a', 'e', 'i', 'o', 'u'].includes(roleFirst) ? 'an' : 'a';
   return (
     <GlassCard>
       <Badge tone="brand" label="Current goal" />
-      <Text style={styles.goal}>Become an {goal.target_role}</Text>
-      <Text style={styles.sub}>{goal.timeline_months}-month timeline · {twin.weekly_capacity_hours}h/week · Twin {twin.stage}</Text>
+      <Text style={styles.goal}>Become {article} {goal.target_role}</Text>
+      <Text style={styles.sub}>{goal.timeline_months}-month timeline · {twin.weekly_capacity_hours}h/week · Twin {twin.stage} from your onboarding</Text>
       <View style={styles.ringRow}>
         <ProgressRing value={coverage} />
         <View style={styles.ringMeta}>

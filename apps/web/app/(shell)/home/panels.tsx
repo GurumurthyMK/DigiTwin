@@ -198,7 +198,7 @@ export function HomeSkills() {
       <CardHeader>
         <div>
           <CardTitle>Skill status</CardTitle>
-          <CardDescription>Live Twin confidences with bands</CardDescription>
+          <CardDescription>Live Twin confidences with bands · self-assessed until sessions add evidence</CardDescription>
         </div>
       </CardHeader>
       {twin.isLoading && <p className="text-[13px] text-[#79839A]">Loading skills…</p>}

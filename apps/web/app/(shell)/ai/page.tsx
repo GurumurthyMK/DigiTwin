@@ -129,8 +129,8 @@ export default function AIPage() {
         {
           id: stamp + 1,
           role: 'assistant',
-          title: 'I work from your state, not open chat',
-          body: 'I can explain today, explain progress, suggest adjustments, or compress your day into fewer minutes. Pick a suggestion — each answer cites the plan or evidence behind it.',
+          title: 'Open-ended chat is not enabled yet',
+          body: 'Free-form questions need a model provider, and none is configured (AI_PROVIDER=disabled). I still answer grounded actions from your actual plan: explain today, explain progress, suggest adjustments, or compress your day — pick a suggestion above and each answer cites the state behind it.',
           bullets: [],
           action: null,
         },
@@ -267,7 +267,9 @@ export default function AIPage() {
                   {pace && (
                     <div>
                       <Progress value={Math.min(100, (twin.data.twin.weekly_capacity_hours / Math.max(pace.required_weekly_hours, 0.1)) * 100)} ariaLabel="Capacity versus required pace" />
-                      <p className="mt-1 text-xs text-[#79839A]">Pace: {pace.verdict.replace('_', ' ')}</p>
+                      <p className="mt-1 text-xs text-[#79839A]">
+                        Pace: {pace.verdict.replace('_', ' ')} · {twin.data.twin.weekly_capacity_hours}h/wk available vs ~{pace.required_weekly_hours}h/wk needed
+                      </p>
                     </div>
                   )}
                   <div className="flex flex-wrap gap-1.5">
@@ -284,7 +286,7 @@ export default function AIPage() {
               <ul className="mt-2 flex flex-col gap-1.5 text-[13px] leading-5 text-[#9AA3B2]">
                 <li>· Answers come from validated assist actions — the same layer as the UI.</li>
                 <li>· This session persists server-side; start a new one any time.</li>
-                <li>· Free-form chat needs a model provider — that is a later phase.</li>
+                <li>· Free-form chat needs a model provider — set AI_PROVIDER, AI_BASE_URL, AI_MODEL and AI_API_KEY to enable it.</li>
               </ul>
             </Card>
           </div>

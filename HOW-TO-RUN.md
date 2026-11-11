@@ -53,5 +53,41 @@ Browser E2E (needs the API on :8000, starts its own web server on :3100):
 cd apps/web && npx playwright test
 ```
 
+## 6. Troubleshooting
+
+**"The seeded data looks wrong / shows 100%"**
+- The numbers on Home are *your* onboarding self-assessment, stored verbatim.
+  The demo seed (`uv run python -m digitwin.seed_demo`) creates a separate
+  account (`demo@digitwin.app` / `digitwin-demo-2026`, AI Engineer, Python 72%)
+  — it never touches accounts you register yourself.
+- The goal-card ring is **capacity coverage, not progress**: weekly capacity
+  (5 × weekday + 2 × weekend hours) vs the required pace (300h over the goal
+  timeline). 13.5h/wk vs ~6.9h/wk shows 100% — "capacity covers the required
+  pace", nothing is complete. The card labels this explicitly.
+- A self-assessed skill (e.g. DBMS 100%) immediately shows its band
+  ("strong") until real sessions add evidence — the card notes "self-assessed".
+
+**"The web loads but functionality does nothing"**
+- Is the API actually up? `curl http://localhost:8000/health` must return
+  `{"ok":true,...}`. Without it every page falls back to empty/error states.
+- In Docker, `NEXT_PUBLIC_API_URL` is inlined at **build** time — after
+  changing it, rebuild the web image, don't just restart it.
+- CORS: the web origin (`http://localhost:3000`) must be in the API's
+  `CORS_ORIGINS` (dev default already includes it).
+
+**"The AI workspace answers questions with 'chat is not enabled'"**
+- Free-form chat needs a model provider. Defaults to `AI_PROVIDER=disabled`;
+  point it at any OpenAI-compatible endpoint:
+
+```bash
+AI_PROVIDER=openai_compatible
+AI_BASE_URL=https://api.openai.com/v1   # or http://localhost:11434/v1 for Ollama
+AI_MODEL=gpt-4o-mini
+AI_API_KEY=sk-...
+```
+
+  The grounded actions (explain today / progress / adjustments / compress)
+  work without any provider — they read your plan and Twin directly.
+
 See `README.md` (production/docker) and `apps/api/README.md`
 (migrations, config, observability) for the rest.

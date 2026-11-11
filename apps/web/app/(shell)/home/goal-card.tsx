@@ -6,6 +6,7 @@ import { GlassCard } from '@/components/ui/card';
 import { Progress, ProgressRing } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTwin } from '@/components/providers';
+import { roleArticle } from '@/lib/utils';
 
 /** Home goal hero powered by the real Twin. Falls back gracefully before data lands. */
 export function HomeGoalCard() {
@@ -49,31 +50,37 @@ export function HomeGoalCard() {
     );
   }
   const { goal, twin } = data;
+  const pace = twin.pace;
+  const ringValue = Math.round(pace.required_weekly_hours > 0 ? Math.min(100, (twin.weekly_capacity_hours / pace.required_weekly_hours) * 100) : 0);
   return (
     <GlassCard className="relative overflow-hidden">
       <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[rgba(109,93,251,0.22)] blur-3xl" aria-hidden />
       <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#7FE3FF]">Current goal</p>
       <h2 className="mt-1 text-xl font-semibold tracking-tight">
-        Become an <span className="brand-gradient-text">{goal.target_role}</span>
+        Become {roleArticle(goal.target_role)} <span className="brand-gradient-text">{goal.target_role}</span>
       </h2>
       <p className="mt-1 text-[13px] text-[#9AA3B2]">
-        {goal.timeline_months}-month timeline · {twin.weekly_capacity_hours}h/week capacity · Twin {twin.stage}
+        {goal.timeline_months}-month timeline · {twin.weekly_capacity_hours}h/week capacity · Twin {twin.stage} from your onboarding
       </p>
       <div className="mt-4 flex items-center gap-4">
-        <ProgressRing value={Math.round(twin.pace.required_weekly_hours > 0 ? Math.min(100, (twin.weekly_capacity_hours / twin.pace.required_weekly_hours) * 100) : 0)} />
+        <ProgressRing value={ringValue} label={`Capacity coverage: ${ringValue}% of the required weekly pace`} />
         <div className="flex-1">
           <Progress
-            value={twin.pace.required_weekly_hours > 0 ? Math.min(100, (twin.weekly_capacity_hours / twin.pace.required_weekly_hours) * 100) : 0}
+            value={pace.required_weekly_hours > 0 ? Math.min(100, (twin.weekly_capacity_hours / pace.required_weekly_hours) * 100) : 0}
             ariaLabel="Capacity versus required pace"
           />
           <p className="mt-2 text-xs text-[#9AA3B2]">
-            {twin.pace.verdict === 'on_track' ? 'Capacity covers the required pace' : 'Pace is tight — see Twin for why'}
+            {twin.weekly_capacity_hours}h/wk available vs ~{pace.required_weekly_hours}h/wk needed —{' '}
+            {pace.verdict === 'on_track' ? 'capacity covers the required pace' : 'pace is tight — see Twin for why'}
           </p>
+          <p className="mt-0.5 text-[11px] text-[#79839A]">Ring shows pace coverage, not roadmap progress.</p>
         </div>
       </div>
       <div className="mt-4 flex items-center gap-2 text-xs text-[#9AA3B2]">
         <Flame className="size-3.5 text-[#FFB84D]" aria-hidden />
-        {twin.strengths.length > 0 ? `Strengths: ${twin.strengths.slice(0, 2).join(', ')}` : 'Strengths emerge as confidence grows'}
+        {twin.strengths.length > 0
+          ? `Strengths (self-assessed): ${twin.strengths.slice(0, 2).join(', ')}`
+          : 'Strengths emerge as confidence grows'}
       </div>
     </GlassCard>
   );
