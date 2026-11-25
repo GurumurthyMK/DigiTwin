@@ -86,7 +86,7 @@ export default function Home() {
       <UtilityBar />
       <ScreenHeader
         eyebrow="Daily command center"
-        title={`Good evening, ${firstName}.`}
+        title={`Welcome back, ${firstName}.`}
         description="Your Twin, today's focus, and what needs attention."
       />
 
