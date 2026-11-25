@@ -100,7 +100,7 @@ function RoadmapView({ roadmap }: { roadmap: RoadmapDetail }) {
   return (
     <div>
       <SectionHeader
-        eyebrow={`Trajectory · ${roadmap.generator} · v${roadmap.version}`}
+        eyebrow={`Trajectory · v${roadmap.version}`}
         title={roadmap.title}
         description={`${roadmap.estimated_hours}h estimated · ${roadmap.done_minutes}/${roadmap.total_minutes} min complete · explanations attached to every phase.`}
         action={
@@ -362,9 +362,9 @@ function History() {
   if (query.isLoading) return <div className="grid gap-4"><SkeletonCard /></div>;
   if (query.isError) return <ErrorState onRetry={() => query.refetch()} />;
   return (
-    <ol className="grid gap-2">
+    <ol className="flex flex-col gap-2">
       {(query.data ?? []).map((r) => (
-        <li key={r.id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+        <li key={r.id} className="min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
           <div className="flex items-center gap-3">
             <span className="text-[13px] font-semibold text-white">v{r.version}</span>
             <span className="min-w-0 flex-1 truncate text-[13px] text-[#9AA3B2]">{r.title}</span>

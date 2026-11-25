@@ -118,7 +118,7 @@ export function OpportunityCard({ opp, onOpen }: { opp: MatchedOpportunity; onOp
   });
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex min-w-0 flex-col">
       <div className="flex items-start justify-between gap-3">
         <span className="flex items-baseline gap-1">
           <span className="text-xl font-bold tabular-nums tracking-tight text-white">{opp.relevance}</span>

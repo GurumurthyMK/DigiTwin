@@ -163,7 +163,7 @@ function TodayPanel({ plan, consistency, todaySessions, todayDay, remaining, rem
   return (
       <Stagger>
         <div className="grid gap-4 lg:grid-cols-5">
-          <div className="flex flex-col gap-4 lg:col-span-3">
+          <div className="flex min-w-0 flex-col gap-4 lg:col-span-3">
             <StaggerItem>
               <Card>
                 <CardHeader>
@@ -188,7 +188,7 @@ function TodayPanel({ plan, consistency, todaySessions, todayDay, remaining, rem
               <AssistCard />
             </StaggerItem>
           </div>
-          <div className="flex flex-col gap-4 lg:col-span-2">
+          <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
             <StaggerItem>
               <WeekStrip plan={plan} />
             </StaggerItem>
