@@ -1,8 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { SectionHeader } from '@/components/shell/section-header';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-store';
+import { cn } from '@/lib/utils';
 
 export function HomeHeader() {
   const user = useAuth((s) => s.user);
@@ -10,12 +12,16 @@ export function HomeHeader() {
   return (
     <SectionHeader
       eyebrow="Daily command center"
-      title={`Good evening, ${firstName}.`}
+      title={`Welcome back, ${firstName}.`}
       description="Your Twin, today's focus, and what needs attention — in one place."
       action={
         <>
-          <Button variant="secondary">View plan</Button>
-          <Button>Continue studying</Button>
+          <Link href="/study?view=week" className={cn(buttonVariants({ variant: 'secondary' }))}>
+            View plan
+          </Link>
+          <Link href="/study?view=today" className={cn(buttonVariants())}>
+            Continue studying
+          </Link>
         </>
       }
     />
