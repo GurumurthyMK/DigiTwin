@@ -5,7 +5,8 @@ reality + desired future + available time → personalized trajectory that
 adapts as the student's state changes.
 
 Product and engineering docs live in [`docs/`](docs/) — start with
-`product.md`, `architecture.md`, and `decisions.md`.
+`product.md`, `architecture.md`, and `decisions.md`. Recent audits, fixes, and open
+follow-ups are tracked in [`docs/changes.md`](docs/changes.md).
 
 ## Monorepo
 
