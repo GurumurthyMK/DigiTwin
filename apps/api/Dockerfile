@@ -25,7 +25,10 @@ USER digitwin
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"
+    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health/live').status==200 else 1)"
 
 # RUN_MIGRATIONS=true lets Alembic own the schema on boot.
-CMD ["sh", "-c", ".venv/bin/uvicorn digitwin.main:app --host 0.0.0.0 --port 8000"]
+# Proxy headers let the API see the real client IP behind an ALB/reverse
+# proxy (used by the auth rate limiter). Safe because the task security
+# group only accepts traffic from the load balancer.
+CMD ["sh", "-c", ".venv/bin/uvicorn digitwin.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]

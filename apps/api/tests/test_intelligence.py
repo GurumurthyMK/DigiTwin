@@ -61,6 +61,8 @@ def test_goal_milestones_mirror_roadmap(client):
     assert len(milestones) == len(roadmap["phases"])
     assert [m["title"] for m in milestones] == [p["title"] for p in roadmap["phases"]]
     assert all(m["status"] in ("locked", "active", "pending") for m in milestones)
+    # Unstarted work is honest: available, not misleadingly "locked".
+    assert roadmap["phases"][0]["status"] == "pending"
     # Progress flows through: finish a phase-1 task, milestone 1 moves.
     task_id = roadmap["phases"][0]["milestones"][0]["tasks"][0]["id"]
     client.patch(

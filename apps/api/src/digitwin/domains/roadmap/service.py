@@ -56,13 +56,16 @@ def _task_progress(tasks: list[RoadmapTask]) -> tuple[float, int, int]:
 
 
 def _rollup(tasks: list[RoadmapTask]) -> str:
+    # "pending" means available/not started. Nothing in the roadmap is
+    # actually locked: later phases are ordered guidance, not a gate, and
+    # every task checkbox is actionable.
     if not tasks:
-        return "locked"
+        return "pending"
     if all(t.status == "done" for t in tasks):
         return "done"
     if any(t.status in ("done", "in_progress") for t in tasks):
         return "active"
-    return "locked"
+    return "pending"
 
 
 def _detail(roadmap: Roadmap, db: Session) -> RoadmapDetail:

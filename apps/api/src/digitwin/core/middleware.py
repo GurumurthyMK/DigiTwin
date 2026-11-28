@@ -9,6 +9,8 @@ from uuid import uuid4
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from digitwin.core.config import settings
+
 logger = logging.getLogger("digitwin")
 
 
@@ -63,6 +65,19 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
             raise
         latency_ms = (time.perf_counter() - start) * 1000
         response.headers["x-request-id"] = request_id
+        # Baseline browser hardening. The API serves JSON only, so a
+        # restrictive policy is safe and applies to every response.
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        response.headers.setdefault(
+            "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+        )
+        if settings.env == "production":
+            response.headers.setdefault(
+                "Strict-Transport-Security",
+                "max-age=31536000; includeSubDomains",
+            )
         route = (
             request.scope.get("route").path
             if request.scope.get("route")

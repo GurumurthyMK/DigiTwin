@@ -50,6 +50,24 @@ def test_health_reports_shape(client):
     assert set(body) == {"ok", "db", "env", "uptime_s"}
     assert body["db"] == "up"
     assert body["ok"] is True
+    assert client.get("/health/live").status_code == 200
+
+
+def test_health_returns_503_when_database_is_down(client, monkeypatch):
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from digitwin import main
+
+    class BrokenEngine:
+        def connect(self):
+            raise SQLAlchemyError("database unavailable")
+
+    monkeypatch.setattr(main, "engine", BrokenEngine())
+    res = client.get("/health")
+    assert res.status_code == 503
+    assert res.json()["db"] == "down"
+    # Liveness must not depend on Postgres.
+    assert client.get("/health/live").status_code == 200
 
 
 def test_production_refuses_default_secret(monkeypatch):

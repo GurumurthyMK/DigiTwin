@@ -64,7 +64,7 @@ class RoadmapPhase(Base):
     # Why this phase exists for THIS student — gap/dependency reasoning.
     rationale: Mapped[str | None] = mapped_column(Text, default=None)
     focus_skills: Mapped[list[str]] = mapped_column(JSON, default=list)
-    status: Mapped[str] = mapped_column(String(20), default="locked")
+    status: Mapped[str] = mapped_column(String(20), default="pending")
     estimated_hours: Mapped[float] = mapped_column(default=0)
     roadmap: Mapped["Roadmap"] = relationship(back_populates="phases")
     milestones: Mapped[list["RoadmapMilestone"]] = relationship(

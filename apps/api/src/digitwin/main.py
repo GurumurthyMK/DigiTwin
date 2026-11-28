@@ -163,18 +163,33 @@ def create_app() -> FastAPI:
 
     @app.get("/health")
     def health():
+        """Readiness probe: 503 when the database cannot be reached.
+
+        Load balancers should target this route so a database outage stops
+        traffic instead of serving failing requests. Container liveness
+        should use /health/live, which never depends on Postgres.
+        """
         try:
             with engine.connect() as conn:
                 conn.execute(text("SELECT 1"))
             db = "up"
         except SQLAlchemyError:
             db = "down"
-        return {
+        payload = {
             "ok": db == "up",
             "db": db,
             "env": settings.env,
             "uptime_s": round(time.time() - metrics.started_at, 1),
         }
+        return JSONResponse(
+            status_code=200 if db == "up" else 503,
+            content=payload,
+        )
+
+    @app.get("/health/live")
+    def liveness():
+        """Process liveness probe: independent of downstream dependencies."""
+        return {"ok": True}
 
     @app.get("/metrics")
     def metrics_view():
