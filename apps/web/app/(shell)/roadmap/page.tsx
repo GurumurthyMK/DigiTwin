@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { CheckCircle2, ChevronDown, Circle, Lock, RotateCcw, SkipForward, Sparkles, Wand2 } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Circle, RotateCcw, SkipForward, Sparkles, Wand2 } from 'lucide-react';
 import { SectionHeader } from '@/components/shell/section-header';
 import { Stagger, StaggerItem } from '@/components/motion/entrance';
 import { Badge } from '@/components/ui/badge';
@@ -31,6 +31,10 @@ function useRoadmap() {
 
 const toneFor = (status: string) =>
   status === 'done' ? 'success' : status === 'active' ? 'brand' : status === 'skipped' ? 'warning' : 'neutral';
+
+// "pending" is the API's honest state for work that has not started.
+// Nothing in the trajectory is locked — the label says so.
+const statusLabel = (status: string) => (status === 'pending' ? 'not started' : status);
 
 export default function RoadmapPage() {
   const roadmapQuery = useRoadmap();
@@ -171,7 +175,7 @@ function PhaseTimeline({ roadmap }: { roadmap: RoadmapDetail }) {
           <StaggerItem key={p.id}>
             <li className="relative flex gap-4">
               <span className="z-10 flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#171B24]">
-                {p.status === 'done' ? <CheckCircle2 className="size-4 text-[#35D07F]" aria-label="Done" /> : p.status === 'active' ? <Sparkles className="size-4 text-[#B9B0FF]" aria-label="Active" /> : <Lock className="size-4 text-[#79839A]" aria-label={p.status} />}
+                {p.status === 'done' ? <CheckCircle2 className="size-4 text-[#35D07F]" aria-label="Done" /> : p.status === 'active' ? <Sparkles className="size-4 text-[#B9B0FF]" aria-label="Active" /> : <Circle className="size-4 text-[#79839A]" aria-label={statusLabel(p.status)} />}
               </span>
               <PhaseCard phase={p} />
             </li>
@@ -187,7 +191,7 @@ function PhaseCard({ phase }: { phase: RoadmapDetail['phases'][number] }) {
     <Card className="flex-1 scroll-mt-32" id={`phase-${phase.id}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-[#79839A]">Phase {phase.order}</span>
-        <Badge tone={toneFor(phase.status) as 'success' | 'brand' | 'neutral'}>{phase.status}</Badge>
+        <Badge tone={toneFor(phase.status) as 'success' | 'brand' | 'neutral'}>{statusLabel(phase.status)}</Badge>
         <span className="ml-auto text-xs tabular-nums text-[#9AA3B2]">{phase.estimated_hours}h · {phase.progress}%</span>
       </div>
       <h2 className="mt-1 text-[16px] font-semibold text-white">{phase.title}</h2>
@@ -229,7 +233,7 @@ function Milestone({ milestone }: { milestone: RoadmapDetail['phases'][number]['
           <span className="block truncate text-[13.5px] font-medium text-white">{milestone.title}</span>
           <span className="block text-xs text-[#79839A]">{doneCount}/{milestone.tasks.length} tasks · {milestone.estimated_hours}h</span>
         </span>
-        <Badge tone={toneFor(milestone.status) as 'success' | 'brand' | 'neutral'}>{milestone.status}</Badge>
+        <Badge tone={toneFor(milestone.status) as 'success' | 'brand' | 'neutral'}>{statusLabel(milestone.status)}</Badge>
       </button>
       <AnimatePresence initial={false}>
         {open && (

@@ -1,11 +1,26 @@
 /**
  * Typed HTTP client for the DigiTwin API.
- * Base URL defaults to the local backend; override with NEXT_PUBLIC_API_URL.
+ * The base URL is resolved at runtime (server-injected `API_URL`) so the
+ * same container image can be promoted across environments without a
+ * rebuild. `NEXT_PUBLIC_API_URL` remains the build-time fallback.
  * Every request carries a timeout; network failures map to status 0 with
  * human-readable messages so UI states can distinguish offline/timeout.
  */
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
+declare global {
+  interface Window {
+    __DIGITWIN_API_URL__?: string;
+  }
+}
+
+function resolveApiUrl(): string {
+  if (typeof window !== 'undefined' && window.__DIGITWIN_API_URL__) {
+    return window.__DIGITWIN_API_URL__.replace(/\/+$/, '');
+  }
+  return (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '');
+}
+
+export const API_URL = resolveApiUrl();
 
 const TIMEOUT_MS = 15_000;
 

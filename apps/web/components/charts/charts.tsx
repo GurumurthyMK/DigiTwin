@@ -51,7 +51,9 @@ export function AreaChart({
   const py = (v: number) => PAD.t + (H - PAD.t - PAD.b) * (1 - v / max);
   const line = data.map((d, i) => `${i === 0 ? 'M' : 'L'}${px(i).toFixed(1)},${py(d.y).toFixed(1)}`).join(' ');
   const area = `${line} L${px(data.length - 1).toFixed(1)},${(H - PAD.b).toFixed(1)} L${px(0).toFixed(1)},${(H - PAD.b).toFixed(1)} Z`;
-  const ticks = [0, max / 2, max];
+  const allZero = data.every((d) => d.y === 0);
+  // An all-zero series should not invent a 0.5/1.0 scale.
+  const ticks = allZero ? [0] : [0, max / 2, max];
 
   return (
     <figure>

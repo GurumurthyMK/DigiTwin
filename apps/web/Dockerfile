@@ -27,6 +27,7 @@ COPY --from=build --chown=digitwin:digitwin /srv/node_modules ./node_modules
 # Keep the hoisted @digitwin/* symlinks valid at runtime.
 COPY --from=build --chown=digitwin:digitwin /srv/packages ./packages
 COPY --from=build --chown=digitwin:digitwin /srv/apps/web/.next ./apps/web/.next
+COPY --from=build --chown=digitwin:digitwin /srv/apps/web/next.config.mjs ./apps/web/next.config.mjs
 COPY --from=build --chown=digitwin:digitwin /srv/apps/web/package.json ./apps/web/package.json
 COPY --from=build --chown=digitwin:digitwin /srv/package.json ./package.json
 USER digitwin

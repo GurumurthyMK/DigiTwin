@@ -11,7 +11,10 @@ npm run dev --workspace=@digitwin/web        # :3000
 ```
 
 Backend URL defaults to `http://localhost:8000`; override with
-`NEXT_PUBLIC_API_URL`. Copy `apps/web/.env.example` for reference.
+`NEXT_PUBLIC_API_URL` for dev/builds, or `API_URL` at container runtime.
+`/runtime-config` serves the runtime value to the browser, so a deployed
+image can be repointed without rebuilding. Copy `apps/web/.env.example` for
+reference.
 
 | Script | Purpose |
 |---|---|
