@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, ChevronDown, Circle, Lock, Sparkles, Wand2 } from 'lucide-react-native';
+import { CheckCircle2, ChevronDown, Circle, Sparkles, Wand2 } from 'lucide-react-native';
 import { Screen, ScreenHeader } from '@/components/shell/screen';
 import { UtilityBar } from '@/components/shell/utility-bar';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
@@ -34,6 +34,10 @@ function useRoadmap() {
 }
 
 type Scope = 'phases' | 'adapt';
+
+// "pending" is the API's honest state for work that has not started.
+// Nothing in the trajectory is locked — the label says so.
+const statusLabel = (status: string) => (status === 'pending' ? 'not started' : status);
 
 export default function Roadmap() {
   const { styles } = useStyles();
@@ -162,14 +166,14 @@ function PhaseCard({ phase }: { phase: RoadmapDetail['phases'][number] }) {
         ) : phase.status === 'active' ? (
           <Sparkles size={17} color={c.brand} />
         ) : (
-          <Lock size={17} color={c.faint} />
+          <Circle size={17} color={c.faint} />
         )}
         <View style={styles.phaseBody}>
           <Text style={styles.phaseKicker}>Phase {phase.order}</Text>
           <Text style={styles.phaseTitle}>{phase.title}</Text>
           {phase.description ? <Text style={styles.phaseMeta}>{phase.description}</Text> : null}
         </View>
-        <Badge tone={phase.status === 'done' ? 'success' : phase.status === 'active' ? 'brand' : 'neutral'} label={phase.status} />
+        <Badge tone={phase.status === 'done' ? 'success' : phase.status === 'active' ? 'brand' : 'neutral'} label={statusLabel(phase.status)} />
       </View>
       {phase.rationale ? (
         <View style={styles.rationale}>

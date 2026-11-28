@@ -23,6 +23,17 @@ The simulator reaches the Mac via `localhost`. For other targets copy
 
 - Android emulator: `http://10.0.2.2:8000`
 - Physical device: `http://<mac-lan-ip>:8000`
+- Production: the same API origin the web app uses (see
+  [`docs/deployment-aws.md`](../../docs/deployment-aws.md)).
+
+`EXPO_PUBLIC_API_URL` is baked into native builds. For EAS production builds
+set it as an EAS environment variable and rebuild when the API host changes:
+
+```bash
+eas env:create --name production --visibility plaintext \
+  --name EXPO_PUBLIC_API_URL --value "https://<api-or-web-host>"
+eas build --profile production --platform all
+```
 
 ## Structure
 
