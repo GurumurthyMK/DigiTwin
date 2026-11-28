@@ -20,3 +20,13 @@ __pycache__/
 apps/api/.venv/
 
 backups/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+crash.log
+override.tf
+override.tf.json

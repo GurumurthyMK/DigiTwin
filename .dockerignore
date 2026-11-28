@@ -15,3 +15,8 @@ __pycache__/
 .env
 apps/api/.venv/
 apps/api/.pytest_cache/
+apps/mobile/
+docs/
+infra/
+.github/
+*.md

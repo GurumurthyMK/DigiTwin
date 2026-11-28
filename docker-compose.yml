@@ -50,6 +50,9 @@ services:
       - api
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      # Runtime override: lets the same image point at another API origin
+      # without a rebuild (see apps/web/lib/api.ts).
+      API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
       NEXT_PUBLIC_ENABLE_DEMO: "false"
     ports:
       - "3000:3000"
