@@ -46,3 +46,41 @@ jobs:
       - run: npm ci --workspace=@digitwin/mobile --include-workspace-root=false
       - run: npm run typecheck --workspace=@digitwin/mobile
       - run: npm run lint --workspace=@digitwin/mobile
+      - run: npm run test --workspace=@digitwin/mobile
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: npm ci --workspace=@digitwin/web --include-workspace-root=false
+      - working-directory: apps/api
+        run: uv sync --group test
+      - run: npm run build --workspace=@digitwin/web
+      - working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+      # Playwright starts the API on throwaway SQLite and the web build on :3100.
+      - working-directory: apps/web
+        run: npx playwright test
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.x"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
