@@ -28,7 +28,8 @@ uv run uvicorn digitwin.main:app --reload --port 8000
 Local boot creates tables idempotently (`create_all` + column bridge).
 Production boot runs Alembic instead — see Migrations.
 
-Health: `GET http://localhost:8000/health` (includes DB status)
+Health: `GET http://localhost:8000/health` (readiness; `503` when the DB is
+down) and `/health/live` (liveness, no DB dependency).
 Metrics: `GET http://localhost:8000/metrics` (counters, latency)
 Docs: `http://localhost:8000/docs` (disabled when `ENV=production`)
 
@@ -96,7 +97,9 @@ Development-only: refuses `ENV=production` without `--force`.
 - Domain events logged: auth failures, roadmap generation/adaptation,
   rate-limit hits, unhandled errors (never leaked to clients — fixed 500 envelope).
 - Scrape `/metrics` for request/error counts and latency; alert on
-  `errors_total` growth and `/health` `db != up`.
+  `errors_total` growth and `/health` `db != up`. `/health` returns `503`
+  when the database is unreachable; `/health/live` stays `200` for
+  container liveness.
 
 ## Backups
 

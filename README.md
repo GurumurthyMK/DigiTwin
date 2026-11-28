@@ -52,11 +52,18 @@ typecheck/lint/test/build, and mobile typecheck/lint on every push.
 
 ## Production
 
+Local production composition:
+
 ```bash
 cp .env.compose.example .env   # fill secrets; never commit
 docker compose up --build      # db + migrations + api + web
 ./scripts/backup.sh            # timestamped pg_dump with retention
 ```
 
+AWS (ECS Fargate + RDS + ALB + ECR) is provisioned with Terraform and
+deployed by GitHub Actions. See [`docs/deployment-aws.md`](docs/deployment-aws.md)
+for the full runbook, including the placeholders to fill in when the final
+hosting addresses are available.
+
 See `apps/api/README.md` (migrations, monitoring, security model) and
-`docs/decisions.md` (ADR-011 through ADR-017) before operating.
+`docs/decisions.md` (ADR-011 through ADR-021) before operating.

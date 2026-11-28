@@ -218,3 +218,43 @@ for a model provider rather than pretending.
   appended reason, never a hidden bonus.
 - Migrations stay explicit per-revision; the baseline is frozen
   generated DDL, verified by scratch-database round-trips.
+
+---
+
+## ADR-019 — AWS ECS Fargate Deployment (Phase 7+)
+
+Production runs on AWS with Terraform-managed infrastructure: ECS Fargate
+for the API and web containers, RDS PostgreSQL in private subnets, an ALB,
+ECR, Secrets Manager, and CloudWatch Logs. Mobile ships through EAS and
+talks to the same API origin.
+
+The ALB routes `/api/*`, `/health`, and `/metrics` to the API and everything
+else to the web app, so the default deployment is same-origin and needs no
+CORS. A dedicated API hostname remains optional. The web container resolves
+`API_URL` at runtime (`/runtime-config`) rather than only at build time, so
+promoting one image across environments does not require a rebuild.
+
+`/health` is a readiness probe (`503` when Postgres is down); `/health/live`
+is the liveness probe used by the container runtime. Schema migrations run on
+API boot while the service is single-task; multi-task API deployments must
+move migrations to a one-off task first. See `docs/deployment-aws.md`.
+
+---
+
+## ADR-020 — Roadmap Work Is Available, Not Locked (Phase 8+)
+
+Phase and milestone status rolls up to `pending`, `active`, or `done`.
+`pending` means available/not started — not gated. The UI labels it
+"not started". Later phases are ordered guidance; every task remains
+actionable, and no UI copy should imply a hard lock that the API does not
+enforce.
+
+---
+
+## ADR-021 — Preferences Must Be Wired or Removed (Phase 8+)
+
+A preference control may ship only if a domain/planner path reads it.
+Study defaults and interface density were removed from settings because
+they were persisted locally but never used. When focus/session-length
+preferences become real planning inputs, they return with backend
+persistence and tests.

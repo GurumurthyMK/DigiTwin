@@ -6,6 +6,89 @@ top; keep the "Open follow-ups" section current as items are resolved.
 
 ---
 
+## 2026-11-28 — Production readiness and AWS deployment setup
+
+### Scope
+
+Clear the audit follow-ups that could be fixed safely, harden the runtime for
+production, and add a complete AWS deployment path that can be activated when
+the final hosting addresses are provided.
+
+### Product fixes
+
+- **Roadmap semantics** — unstarted phases/milestones now report `pending`
+  instead of `locked`; web and mobile label it **“not started”** and use a
+  neutral circle icon. Nothing in the trajectory is actually gated.
+  (`apps/api/src/digitwin/domains/roadmap/service.py`, `models.py`, web/mobile
+  roadmap screens, `tests/test_intelligence.py`.)
+- **Settings honesty** — removed the web/mobile “study defaults” controls and
+  the mobile “interface density” control, which were saved locally but never
+  read. The settings page now only promises what it delivers (appearance +
+  account). (`apps/web/app/(shell)/settings/`, `apps/mobile/app/settings.tsx`.)
+- **Analytics empty chart** — an all-zero series no longer invents a
+  `0.5`/`1.0` axis (`apps/web/components/charts/charts.tsx`).
+- **Demo seed** — now generates a roadmap and current-week study plan, so a
+  fresh demo no longer starts on empty Home/Roadmap/Study states
+  (`apps/api/src/digitwin/seed_demo.py`).
+
+### Production hardening
+
+- `/health` is now a readiness probe: **HTTP 503** when PostgreSQL is
+  unreachable. `/health/live` is the dependency-free liveness probe.
+  Docker/ECS use the liveness route; the ALB uses `/health`.
+- Baseline security headers on every API response (`nosniff`, frame deny,
+  referrer policy, permissions policy, HSTS in production).
+- Uvicorn runs with proxy headers behind the ALB so the auth rate limiter
+  sees the real client IP.
+- The web container reads `API_URL` at **runtime** via `/runtime-config`, so
+  the same image can be pointed at another API without rebuilding.
+  `NEXT_PUBLIC_API_URL` remains the build-time/dev fallback.
+
+### AWS deployment
+
+- `infra/terraform/` — VPC (public/private subnets + NAT), ECS Fargate
+  services, RDS PostgreSQL, ALB with same-origin `/api/*` routing, ECR,
+  Secrets Manager, CloudWatch logs, optional Route53/ACM.
+- `.github/workflows/deploy-aws.yml` — manual build/push/roll deployment
+  using GitHub OIDC.
+- `docs/deployment-aws.md` — full runbook, including the exact placeholders
+  to fill when the final addresses arrive.
+- Mobile: EAS production profile uses `EXPO_PUBLIC_ENABLE_DEMO=false` and an
+  EAS environment for `EXPO_PUBLIC_API_URL`.
+
+### CI improvements
+
+- Playwright now starts a throwaway SQLite API itself; CI runs the E2E suite.
+- CI runs the mobile Vitest suite (previously typecheck/lint only).
+
+### Verification
+
+| Area | Command | Result |
+|---|---|---|
+| Backend tests | `cd apps/api && uv run pytest -q` | **76 passed** |
+| Backend lint/format | `uv tool run ruff check src tests` / `format --check` | Clean |
+| Web typecheck/lint | `npx tsc --noEmit` / `npx eslint .` | Clean |
+| Web unit tests | `npx vitest run` | **5 passed** |
+| Web production build | `npm run build` | Success |
+| Runtime config | `API_URL=https://api.example.com npx next start` | `/runtime-config` returns the injected origin |
+| Mobile typecheck/lint | `npx tsc --noEmit` / `npx eslint .` | Clean |
+| Mobile tests | `npx vitest run` | **19 passed** |
+| Terraform | `terraform fmt -check` / `validate` | Clean |
+| API image | `docker build -f apps/api/Dockerfile .` | Built; `/health` + `/health/live` returned 200 |
+| Web image | `docker build -f apps/web/Dockerfile .` | Built |
+
+### Still open (needs real addresses or product decisions)
+
+- Provide ACM certificate + final `api_domain` / `web_domain` / hosted zone,
+  then re-apply Terraform and rebuild the mobile app.
+- Decide whether “daily focus” / “session length” preferences should become a
+  real planning input (removed from the UI for now).
+- Multi-task API deployments still need migrations moved to a one-off ECS
+  task (documented in `docs/deployment-aws.md`).
+- Empty roadmap/plan still uses HTTP 404 by design; the UI handles it.
+
+---
+
 ## 2026-11-25 — Full-stack health audit and front-end fixes
 
 ### Scope

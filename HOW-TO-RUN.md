@@ -17,6 +17,8 @@ uv sync && uv run uvicorn digitwin.main:app --reload --port 8000
 ```
 
 Health check: `curl http://localhost:8000/health` → `{"ok":true,"db":"up",...}`.
+It returns HTTP 503 when Postgres is unreachable; `/health/live` is the
+dependency-free liveness probe.
 
 Optional demo account: `uv run python -m digitwin.seed_demo`
 (login with `demo@digitwin.app` / `digitwin-demo-2026`).
@@ -47,9 +49,11 @@ cd apps/api && uv run pytest              # backend, hermetic SQLite
 npm run test --workspace=@digitwin/web    # web unit tests
 ```
 
-Browser E2E (needs the API on :8000, starts its own web server on :3100):
+Browser E2E (starts its own SQLite-backed API and a web server on :3100;
+build the web app first):
 
 ```bash
+npm run build --workspace=@digitwin/web
 cd apps/web && npx playwright test
 ```
 
@@ -70,8 +74,9 @@ cd apps/web && npx playwright test
 **"The web loads but functionality does nothing"**
 - Is the API actually up? `curl http://localhost:8000/health` must return
   `{"ok":true,...}`. Without it every page falls back to empty/error states.
-- In Docker, `NEXT_PUBLIC_API_URL` is inlined at **build** time — after
-  changing it, rebuild the web image, don't just restart it.
+- In Docker, the web container reads `API_URL` at runtime, so you can point
+  the same image at another API without rebuilding. `NEXT_PUBLIC_API_URL`
+  remains a build-time fallback for static/dev builds.
 - CORS: the web origin (`http://localhost:3000`) must be in the API's
   `CORS_ORIGINS` (dev default already includes it).
 
