@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { Bell, Heart, Search } from 'lucide-react';
 import { SectionHeader } from '@/components/shell/section-header';
 import { PageEnter, Stagger, StaggerItem } from '@/components/motion/entrance';
@@ -20,6 +21,8 @@ import { SystemInteractiveDemos } from './system-demos';
 export const metadata: Metadata = { title: 'Design System' };
 
 export default function SystemPage() {
+  // Developer inventory only — not part of the shipped product surface.
+  if (process.env.NODE_ENV === 'production') notFound();
   return (
     <div>
       <SectionHeader

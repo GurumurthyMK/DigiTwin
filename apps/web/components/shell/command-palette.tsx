@@ -105,7 +105,7 @@ function CommandBody({
       {actions.length > 0 && (
         <>
           <p className="mb-1 mt-3 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#79839A]">Actions</p>
-          <ul className="max-h-48 overflow-y-auto" role="listbox" aria-label="Actions">
+          <ul className="max-h-48 overflow-y-auto" aria-label="Actions">
             {actions.map((a, i) => (
               <li key={a.label}>
                 <button
@@ -124,7 +124,7 @@ function CommandBody({
         </>
       )}
       <p className="mb-1 mt-3 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#79839A]">Sections</p>
-      <ul className="max-h-56 overflow-y-auto" role="listbox" aria-label="Sections">
+      <ul className="max-h-56 overflow-y-auto" aria-label="Sections">
         {sections.map((r, i) => {
           const index = actions.length + i;
           return (

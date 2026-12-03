@@ -32,20 +32,19 @@ export function Stagger({ children, delay = 0.04 }: { children: ReactNode; delay
   );
 }
 
-export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
+export function StaggerItem({ children, className, as = 'div' }: { children: ReactNode; className?: string; as?: 'div' | 'li' }) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
-  return (
-    <motion.div
-      className={className}
-      variants={{
-        hidden: { opacity: 0, y: 12 },
-        show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [...EASE] } },
-      }}
-    >
-      {children}
-    </motion.div>
-  );
+  if (reduce) {
+    return as === 'li' ? <li className={className}>{children}</li> : <div className={className}>{children}</div>;
+  }
+  const variants: Variants = {
+    hidden: { opacity: 0, y: 12 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [...EASE] } },
+  };
+  if (as === 'li') {
+    return <motion.li className={className} variants={variants}>{children}</motion.li>;
+  }
+  return <motion.div className={className} variants={variants}>{children}</motion.div>;
 }
 
 export function Pressable({ children }: { children: ReactNode }) {

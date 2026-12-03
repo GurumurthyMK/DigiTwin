@@ -16,7 +16,7 @@ export default function SettingsPage() {
         description="Appearance and account preferences for this device."
       />
       <PageEnter>
-        <div className="grid max-w-3xl flex-col gap-4">
+        <div className="flex max-w-3xl flex-col gap-4">
           <Card>
             <CardHeader>
               <div>

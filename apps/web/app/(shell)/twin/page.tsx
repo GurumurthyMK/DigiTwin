@@ -203,7 +203,9 @@ export default function TwinPage() {
                 {t.strengths.length > 0 ? t.strengths.join(', ') : 'None yet — strengths emerge as confidence grows.'}
               </p>
               <p className="mt-3 border-t border-white/[0.06] pt-3 text-xs text-[#79839A]">
-                Snapshot #{t.latest_snapshot?.id} · {t.latest_snapshot?.reason} · {t.latest_snapshot ? new Date(t.latest_snapshot.created_at).toLocaleString() : '—'}
+                {t.latest_snapshot
+                  ? <>Snapshot #{t.latest_snapshot.id} · {t.latest_snapshot.reason} · {new Date(t.latest_snapshot.created_at).toLocaleString()}</>
+                  : 'No Twin snapshots yet.'}
               </p>
               <div className="mt-4">
                 <SnapshotHistory />

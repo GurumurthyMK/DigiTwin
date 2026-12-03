@@ -21,35 +21,42 @@ export function TutorsTab() {
   const [subject, setSubject] = useState<string | undefined>(undefined);
   const [focusId, setFocusId] = useState<number | null>(null);
   const list = useQuery({
-    queryKey: ['tutors', subject],
-    queryFn: () => api.get<Tutor[]>(`/api/v1/tutors${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`, token),
+    queryKey: ['tutors'],
+    queryFn: () => api.get<Tutor[]>('/api/v1/tutors', token),
   });
   const sessions = useQuery({
     queryKey: ['tutor-sessions'],
     queryFn: () => api.get<TutorSession[]>('/api/v1/tutors/sessions/mine', token),
   });
+  const subjects = Array.from(new Set((list.data ?? []).flatMap((t) => t.subjects))).sort();
+  const visible = (list.data ?? []).filter((t) => !subject || t.subjects.includes(subject));
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13px] text-[#9AA3B2]">Filter by subject:</span>
-        {['Machine Learning', 'SQL', 'Python', 'APIs'].map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={subject === s}
-            onClick={() => setSubject((v) => (v === s ? undefined : s))}
-            className={`rounded-full border px-3 py-1.5 text-xs font-medium ${subject === s ? 'border-[rgba(109,93,251,0.5)] bg-[rgba(109,93,251,0.18)] text-white' : 'border-white/10 text-[#9AA3B2] hover:text-white'}`}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
+      {subjects.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[13px] text-[#9AA3B2]">Filter by subject:</span>
+          {subjects.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={subject === s}
+              onClick={() => setSubject((v) => (v === s ? undefined : s))}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium ${subject === s ? 'border-[rgba(109,93,251,0.5)] bg-[rgba(109,93,251,0.18)] text-white' : 'border-white/10 text-[#9AA3B2] hover:text-white'}`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
       {list.isLoading && <SkeletonCard />}
       {list.isError && <ErrorState onRetry={() => list.refetch()} />}
+      {list.data && visible.length === 0 && (
+        <p className="text-[13px] text-[#79839A]">No tutors for this subject yet{subject ? ` — clear the “${subject}” filter` : ''}.</p>
+      )}
       {list.data && (
         <div className="grid gap-4 md:grid-cols-2">
-          {list.data.map((t) => (
+          {visible.map((t) => (
             <Card key={t.id}>
               <div className="flex items-center gap-2 text-xs text-[#FFC878]">
                 <Star className="size-3.5" aria-hidden /> {t.rating} · {t.total_sessions} sessions

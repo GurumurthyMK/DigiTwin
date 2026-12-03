@@ -13,8 +13,9 @@ import { Enter } from '@/components/motion/entrance';
 import { useQuery } from '@tanstack/react-query';
 import { useTwin } from '@/lib/query';
 import { useAuth } from '@/lib/auth-store';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import type { MatchedOpportunity } from '@/lib/ecosystem-types';
+import type { RoadmapDetail } from '@/lib/roadmap-types';
 import type { StudyPlan } from '@/lib/study-types';
 import type { TwinAggregate } from '@/lib/twin-types';
 import { spacing, type ThemeColors } from '@/constants/tokens';
@@ -27,7 +28,16 @@ function useStyles() {
 
 function GoalHero() {
   const { styles } = useStyles();
+  const token = useAuth((s) => s.token);
   const twinQuery = useTwin();
+  // The ring reflects real roadmap completion; until a roadmap exists it falls
+  // back to capacity coverage, labelled so it is never mistaken for progress.
+  const roadmap = useQuery({
+    queryKey: ['roadmap-current'],
+    queryFn: () => api.get<RoadmapDetail>('/api/v1/roadmaps/current', token),
+    enabled: !!token,
+    retry: (count, err) => (err instanceof ApiError && err.status === 404 ? false : count < 1),
+  });
   if (twinQuery.isLoading) {
     return (
       <GlassCard>
@@ -51,9 +61,13 @@ function GoalHero() {
       </GlassCard>
     );
   }
-  const coverage = twin.pace.required_weekly_hours > 0
-    ? Math.min(100, (twin.weekly_capacity_hours / twin.pace.required_weekly_hours) * 100)
+  // The ring reflects real roadmap completion. Until a roadmap exists it stays
+  // empty and says so — capacity coverage lives in the bar below.
+  const coverageRaw = twin.pace.required_weekly_hours > 0
+    ? (twin.weekly_capacity_hours / twin.pace.required_weekly_hours) * 100
     : 0;
+  const roadmapProgress = roadmap.data ? Math.round(roadmap.data.progress) : null;
+  const ringValue = roadmapProgress ?? 0;
   const roleFirst = goal.target_role.trim().charAt(0).toLowerCase();
   const article = ['a', 'e', 'i', 'o', 'u'].includes(roleFirst) ? 'an' : 'a';
   return (
@@ -62,11 +76,19 @@ function GoalHero() {
       <Text style={styles.goal}>Become {article} {goal.target_role}</Text>
       <Text style={styles.sub}>{goal.timeline_months}-month timeline · {twin.weekly_capacity_hours}h/week · Twin {twin.stage} from your onboarding</Text>
       <View style={styles.ringRow}>
-        <ProgressRing value={coverage} />
+        <ProgressRing
+          value={ringValue}
+          label={roadmapProgress !== null ? `Roadmap progress: ${ringValue}% complete` : 'No roadmap yet'}
+        />
         <View style={styles.ringMeta}>
-          <Progress value={coverage} label="Capacity versus required pace" />
+          <Progress value={Math.min(100, coverageRaw)} label="Capacity versus required pace" />
           <Text style={styles.streakText}>
-            {twin.pace.verdict === 'on_track' ? 'Capacity covers the required pace' : 'Pace is tight — see Twin for why'}
+            {twin.weekly_capacity_hours}h/wk vs ~{twin.pace.required_weekly_hours}h/wk needed · {Math.round(coverageRaw)}% of required pace
+          </Text>
+          <Text style={styles.streakText}>
+            {roadmap.data
+              ? `${roadmap.data.done_minutes} of ${roadmap.data.total_minutes} planned min complete`
+              : 'No roadmap yet — generate one to track progress.'}
           </Text>
         </View>
       </View>

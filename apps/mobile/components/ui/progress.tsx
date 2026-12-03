@@ -40,7 +40,7 @@ export function Progress({ value, label }: { value: number; label?: string }) {
   );
 }
 
-export function ProgressRing({ value, size = 64 }: { value: number; size?: number }) {
+export function ProgressRing({ value, size = 64, label }: { value: number; size?: number; label?: string }) {
   const c = useColors();
   const reduce = useReducedMotion();
   const pct = clamp(value);
@@ -54,7 +54,7 @@ export function ProgressRing({ value, size = 64 }: { value: number; size?: numbe
   const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: offset.value }));
   const labelStyle = useMemo(() => ({ color: c.ink }), [c]);
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={`${Math.round(pct)} percent complete`}>
+    <View accessible accessibilityRole="image" accessibilityLabel={label ?? `${Math.round(pct)} percent complete`}>
       <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={c.track} strokeWidth={stroke} fill="none" />
         <AnimatedCircle

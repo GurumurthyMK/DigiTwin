@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -22,12 +23,14 @@ export function Select({
   value?: string;
   onValueChange?: (v: string) => void;
 }) {
+  const labelId = useId();
   return (
-    <label className="block">
-      {label && <span className="mb-1.5 block text-[12.5px] font-medium text-[#9AA3B2]">{label}</span>}
+    <div className="block">
+      {label && <span id={labelId} className="mb-1.5 block text-[12.5px] font-medium text-[#9AA3B2]">{label}</span>}
       <SelectPrimitive.Root value={value} onValueChange={onValueChange}>
         <SelectPrimitive.Trigger
-          aria-label={label ?? placeholder}
+          aria-labelledby={label ? labelId : undefined}
+          aria-label={label ? undefined : placeholder}
           className="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-[#F2F4F8] transition-colors hover:border-white/15 focus:border-[rgba(109,93,251,0.65)] focus:outline-none data-[placeholder]:text-[#79839A]"
         >
           <SelectPrimitive.Value placeholder={placeholder} />
@@ -61,6 +64,6 @@ export function Select({
           </SelectPrimitive.Content>
         </SelectPrimitive.Portal>
       </SelectPrimitive.Root>
-    </label>
+    </div>
   );
 }

@@ -6,6 +6,93 @@ top; keep the "Open follow-ups" section current as items are resolved.
 
 ---
 
+## 2026-12-03 — UI correctness pass: study hydration, AI workspace, honest goal ring
+
+### Scope
+
+Fix the reported Study console/hydration error and the AI workspace/Goal card copy
+issues, clear the remaining dead controls and invalid list markup found in the UI
+audit, bring the mobile Goal card in line with the web, and refresh the docs.
+
+### Fixes
+
+- **Study week hydration error** — `WeekGrid` wrapped each row in an `<li>` even
+  though `TodayRow` already renders an `<li>`, producing
+  "`<li>` cannot be a descendant of `<li>`". The wrapper is now a keyed
+  `Fragment`, so each session list has one valid `<li>` level.
+  (`apps/web/app/(shell)/study/workspace.tsx`)
+- **AI workspace cleanup** — removed the "How this works / Honest boundaries"
+  card from the page, dropped the "open-ended chat arrives with a model
+  provider" promise from the header, and replaced the internal
+  `AI_PROVIDER=disabled` message with product-facing copy. "New session" now
+  starts a new conversation instead of silently deleting the persisted one.
+  Provider setup stays in the run docs where it belongs.
+  (`apps/web/app/(shell)/ai/page.tsx`)
+- **Goal ring is now real progress** — web and mobile Goal cards show the live
+  roadmap completion in the ring (finished vs estimated minutes). Capacity
+  coverage remains a separate bar and now shows the real ratio instead of
+  silently clamping at 100%. Before a roadmap exists the ring stays empty and
+  the card says so.
+  (`apps/web/app/(shell)/home/goal-card.tsx`,
+  `apps/mobile/app/(tabs)/index.tsx`; mobile `ProgressRing` accepts a label.)
+- **Settings** — removed the dead "Density" control (it wrote a localStorage key
+  nothing read) and fixed the `grid ... flex-col` container.
+  (`apps/web/app/(shell)/settings/`)
+- **Valid list markup** — roadmap phases now render real `<li>` items via
+  `StaggerItem as="li"`, and the milestone task list has direct `<li>` children
+  instead of a `<div>` wrapper. (`components/motion/entrance.tsx`,
+  `apps/web/app/(shell)/roadmap/page.tsx`)
+- **Honest empty/error states** — Home matches now distinguishes a failed fetch
+  from "no matches", the Twin snapshot line handles a missing snapshot, and the
+  skill portrait offers a retry instead of rendering blank.
+  (`home/matches.tsx`, `twin/page.tsx`, `twin/portrait.tsx`)
+- **Small accessibility fixes** — `Select` no longer wraps a button in a
+  `<label>`; the command palette's invalid `listbox` roles are gone (plain
+  button lists); tutor subject filters are derived from the catalog instead of a
+  hardcoded four.
+  (`components/ui/select.tsx`, `components/shell/command-palette.tsx`,
+  `app/(shell)/opportunities/learning.tsx`)
+- **Dev-only design system** — `/system` now returns 404 in production builds;
+  it remains available under `next dev`.
+- **Regression test** — `apps/web/e2e/study.spec.ts` creates a user, roadmap and
+  current-week plan through the API, opens the Week tab, and asserts the
+  session rows render with no nested-list console error.
+
+### Docs
+
+- `HOW-TO-RUN.md` troubleshooting now describes the ring as roadmap progress,
+  explains the capacity bar's real ratio, and matches the new AI workspace copy.
+- `HOW-TO-RUN.md` gained a complete **macOS setup from scratch (Homebrew)**
+  walkthrough: Homebrew/keg-only PATH setup, Homebrew PostgreSQL role/database
+  creation, native API/web/mobile commands, tests, everyday commands, macOS
+  troubleshooting, and the optional Docker path.
+- The old P3 follow-up "100% capacity ring can be misread as roadmap progress"
+  is marked resolved in this log.
+
+### Verification
+
+| Area | Command | Result |
+|---|---|---|
+| Backend tests | `cd apps/api && uv run pytest -q` | **76 passed** (5 upstream deprecation warnings) |
+| web typecheck | `cd apps/web && npx tsc --noEmit` | Clean |
+| web lint | `cd apps/web && npx eslint .` | Clean |
+| web unit tests | `cd apps/web && npx vitest run` | **5 passed** |
+| web production build | `npm run build --workspace=@digitwin/web` | Success |
+| web E2E | `cd apps/web && npx playwright test` | **7 passed** (includes the new Study week test) |
+| mobile typecheck | `cd apps/mobile && npx tsc --noEmit` | Clean |
+| mobile lint | `cd apps/mobile && npx eslint .` | Clean |
+| mobile unit tests | `cd apps/mobile && npx vitest run` | **19 passed** |
+
+### Note
+
+`next build` and `next dev` share `.next`. Running a production build while the
+dev server is live leaves the dev server pointing at removed vendor chunks
+(`ENOENT ... vendor-chunks/@radix-ui.js`). Stop the dev server before building,
+or delete `.next` and restart it afterwards — documented here so the next
+session does not re-diagnose the 500.
+
+---
+
 ## 2026-11-28 — Production readiness and AWS deployment setup
 
 ### Scope
@@ -288,8 +375,9 @@ Recommendation: add an edge fade or a "More" item.
 #### P3 — Minor polish
 
 - Analytics all-zero chart still shows y-axis ticks `1` and `0.5`.
-- Home's 100% capacity ring can be misread as roadmap progress despite the explicit
-  "pace coverage, not roadmap progress" label.
+- ~~Home's 100% capacity ring can be misread as roadmap progress despite the explicit
+  "pace coverage, not roadmap progress" label.~~ Resolved 2026-12-03: the ring now
+  shows roadmap progress; capacity coverage is a labelled bar with the real ratio.
 - Empty roadmap/plan is represented by HTTP 404, producing console errors even though
   the UI handles it correctly.
 - Design-system skeleton demo has no section title (dev-only page).

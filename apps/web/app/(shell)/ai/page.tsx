@@ -129,8 +129,8 @@ export default function AIPage() {
         {
           id: stamp + 1,
           role: 'assistant',
-          title: 'Open-ended chat is not enabled yet',
-          body: 'Free-form questions need a model provider, and none is configured (AI_PROVIDER=disabled). I still answer grounded actions from your actual plan: explain today, explain progress, suggest adjustments, or compress your day — pick a suggestion above and each answer cites the state behind it.',
+          title: 'I can’t answer that one yet',
+          body: 'I work from your plan, roadmap and Twin state. Pick one of the grounded prompts above — explain today, explain progress, suggest adjustments, or compress your day — and the answer will cite the state behind it.',
           bullets: [],
           action: null,
         },
@@ -138,16 +138,16 @@ export default function AIPage() {
     }
   }
 
-  function clearSession() {
-    if (conversationId === null) return;
+  async function startNewSession() {
     setExtras([]);
-    api.delete(`/api/v1/ai/conversations/${conversationId}`, token).then(() => {
-      setConversationId(null);
+    try {
+      const created = await api.post<Conversation>('/api/v1/ai/conversations', { context: 'home', title: 'Workspace session' }, token);
+      setConversationId(created.id);
+      queryClient.setQueryData(['ai-conversation', created.id], { ...created, messages: [] });
       void queryClient.invalidateQueries({ queryKey: ['ai-bootstrap'] });
-      void queryClient.invalidateQueries({ queryKey: ['ai-conversation'] });
-    }).catch((e: unknown) => {
+    } catch (e: unknown) {
       notify({ title: 'Could not start a new session', description: e instanceof ApiError ? e.message : 'Try again.', tone: 'danger' });
-    });
+    }
   }
 
   const goal = twin.data?.goal;
@@ -158,14 +158,14 @@ export default function AIPage() {
       <SectionHeader
         eyebrow="Intelligence layer"
         title="AI workspace"
-        description="Deterministic assistance grounded in your plan, roadmap and Twin — conversations persist. Open-ended chat arrives with a model provider."
+        description="Deterministic assistance grounded in your plan, roadmap and Twin — conversations persist."
       />
       <PageEnter>
         <div className="grid gap-4 xl:grid-cols-5">
           <Card className="flex min-h-[480px] flex-col xl:col-span-3">
             <div className="mb-4 flex items-center justify-between gap-2">
               <Badge tone="brand"><Sparkles className="size-3" aria-hidden /> grounded session</Badge>
-              <Button size="sm" variant="ghost" onClick={clearSession}>
+              <Button size="sm" variant="ghost" onClick={startNewSession}>
                 <Eraser aria-hidden /> New session
               </Button>
             </div>
@@ -279,15 +279,6 @@ export default function AIPage() {
                   </div>
                 </div>
               )}
-            </Card>
-            <Card>
-              <CardTitle>How this works</CardTitle>
-              <CardDescription>Honest boundaries</CardDescription>
-              <ul className="mt-2 flex flex-col gap-1.5 text-[13px] leading-5 text-[#9AA3B2]">
-                <li>· Answers come from validated assist actions — the same layer as the UI.</li>
-                <li>· This session persists server-side; start a new one any time.</li>
-                <li>· Free-form chat needs a model provider — set AI_PROVIDER, AI_BASE_URL, AI_MODEL and AI_API_KEY to enable it.</li>
-              </ul>
             </Card>
           </div>
         </div>

@@ -1,16 +1,27 @@
 'use client';
 
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { Flame } from 'lucide-react';
 import { GlassCard } from '@/components/ui/card';
 import { Progress, ProgressRing } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTwin } from '@/components/providers';
+import { api, ApiError } from '@/lib/api';
+import { useAuth } from '@/lib/auth-store';
+import type { RoadmapDetail } from '@/lib/roadmap-types';
 import { roleArticle } from '@/lib/utils';
 
-/** Home goal hero powered by the real Twin. Falls back gracefully before data lands. */
+/** Home goal hero powered by the real Twin and roadmap. */
 export function HomeGoalCard() {
   const twinQuery = useTwin();
+  const token = useAuth((s) => s.token);
+  const roadmapQuery = useQuery({
+    queryKey: ['roadmap-current'],
+    queryFn: () => api.get<RoadmapDetail>('/api/v1/roadmaps/current', token),
+    enabled: !!token,
+    retry: (count, err) => (err instanceof ApiError && err.status === 404 ? false : count < 1),
+  });
 
   if (twinQuery.isLoading) {
     return (
@@ -26,7 +37,21 @@ export function HomeGoalCard() {
     );
   }
 
-  if (twinQuery.isError || !twinQuery.data?.goal) {
+  if (twinQuery.isError) {
+    return (
+      <GlassCard>
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#7FE3FF]">Current goal</p>
+        <h2 className="mt-1 text-xl font-semibold tracking-tight text-white">Twin unavailable</h2>
+        <p className="mt-1 text-[13px] text-[#9AA3B2]">
+          Could not load your Twin right now.{' '}
+          <button type="button" onClick={() => twinQuery.refetch()} className="font-medium text-[#B9B0FF] hover:text-white">Try again</button>
+        </p>
+      </GlassCard>
+    );
+  }
+
+  const data = twinQuery.data;
+  if (!data?.goal) {
     return (
       <GlassCard>
         <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#7FE3FF]">Current goal</p>
@@ -39,19 +64,16 @@ export function HomeGoalCard() {
     );
   }
 
-  const data = twinQuery.data;
-  if (!data?.goal) {
-    return (
-      <GlassCard>
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#7FE3FF]">Current goal</p>
-        <h2 className="mt-1 text-xl font-semibold tracking-tight text-white">Twin unavailable</h2>
-        <p className="mt-1 text-[13px] text-[#9AA3B2]">Could not load your Twin right now.</p>
-      </GlassCard>
-    );
-  }
   const { goal, twin } = data;
   const pace = twin.pace;
-  const ringValue = Math.round(pace.required_weekly_hours > 0 ? Math.min(100, (twin.weekly_capacity_hours / pace.required_weekly_hours) * 100) : 0);
+  const roadmap = roadmapQuery.data;
+  // The ring reflects real roadmap completion. Until a roadmap exists it stays
+  // empty and says so — capacity coverage lives in the bar below.
+  const coverage = pace.required_weekly_hours > 0 ? (twin.weekly_capacity_hours / pace.required_weekly_hours) * 100 : 0;
+  const ringValue = roadmap ? Math.round(roadmap.progress) : 0;
+  const ringLabel = roadmap
+    ? `Roadmap progress: ${ringValue}% of estimated work complete`
+    : 'No roadmap yet';
   return (
     <GlassCard className="relative overflow-hidden">
       <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[rgba(109,93,251,0.22)] blur-3xl" aria-hidden />
@@ -63,23 +85,26 @@ export function HomeGoalCard() {
         {goal.timeline_months}-month timeline · {twin.weekly_capacity_hours}h/week capacity · Twin {twin.stage} from your onboarding
       </p>
       <div className="mt-4 flex items-center gap-4">
-        <ProgressRing value={ringValue} label={`Capacity coverage: ${ringValue}% of the required weekly pace`} />
+        <ProgressRing value={ringValue} label={ringLabel} />
         <div className="flex-1">
-          <Progress
-            value={pace.required_weekly_hours > 0 ? Math.min(100, (twin.weekly_capacity_hours / pace.required_weekly_hours) * 100) : 0}
-            ariaLabel="Capacity versus required pace"
-          />
+          <Progress value={Math.min(100, coverage)} ariaLabel="Capacity versus required pace" />
           <p className="mt-2 text-xs text-[#9AA3B2]">
             {twin.weekly_capacity_hours}h/wk available vs ~{pace.required_weekly_hours}h/wk needed —{' '}
-            {pace.verdict === 'on_track' ? 'capacity covers the required pace' : 'pace is tight — see Twin for why'}
+            {Math.round(coverage)}% of the required pace
           </p>
-          <p className="mt-0.5 text-[11px] text-[#79839A]">Ring shows pace coverage, not roadmap progress.</p>
+          {roadmap ? (
+            <p className="mt-0.5 text-[11px] text-[#79839A]">
+              {roadmap.done_minutes} of {roadmap.total_minutes} planned minutes complete · {roadmap.done_minutes === 0 ? 'nothing finished yet' : 'live roadmap progress'}
+            </p>
+          ) : (
+            <p className="mt-0.5 text-[11px] text-[#79839A]">No roadmap yet — generate one to track progress here.</p>
+          )}
         </div>
       </div>
       <div className="mt-4 flex items-center gap-2 text-xs text-[#9AA3B2]">
         <Flame className="size-3.5 text-[#FFB84D]" aria-hidden />
         {twin.strengths.length > 0
-          ? `Strengths (self-assessed): ${twin.strengths.slice(0, 2).join(', ')}`
+          ? `Current strengths (self-assessed): ${twin.strengths.slice(0, 2).join(', ')}`
           : 'Strengths emerge as confidence grows'}
       </div>
     </GlassCard>

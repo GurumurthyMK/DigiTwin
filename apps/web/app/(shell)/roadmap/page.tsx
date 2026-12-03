@@ -172,13 +172,11 @@ function PhaseTimeline({ roadmap }: { roadmap: RoadmapDetail }) {
     <Stagger>
       <ol className="relative flex flex-col gap-4 before:absolute before:bottom-4 before:left-[27px] before:top-4 before:w-px before:bg-white/10">
         {roadmap.phases.map((p) => (
-          <StaggerItem key={p.id}>
-            <li className="relative flex gap-4">
-              <span className="z-10 flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#171B24]">
-                {p.status === 'done' ? <CheckCircle2 className="size-4 text-[#35D07F]" aria-label="Done" /> : p.status === 'active' ? <Sparkles className="size-4 text-[#B9B0FF]" aria-label="Active" /> : <Circle className="size-4 text-[#79839A]" aria-label={statusLabel(p.status)} />}
-              </span>
-              <PhaseCard phase={p} />
-            </li>
+          <StaggerItem key={p.id} as="li" className="relative flex gap-4">
+            <span className="z-10 flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#171B24]">
+              {p.status === 'done' ? <CheckCircle2 className="size-4 text-[#35D07F]" aria-label="Done" /> : p.status === 'active' ? <Sparkles className="size-4 text-[#B9B0FF]" aria-label="Active" /> : <Circle className="size-4 text-[#79839A]" aria-label={statusLabel(p.status)} />}
+            </span>
+            <PhaseCard phase={p} />
           </StaggerItem>
         ))}
       </ol>
@@ -242,16 +240,14 @@ function Milestone({ milestone }: { milestone: RoadmapDetail['phases'][number]['
             animate={reduce ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
             transition={{ duration: reduce ? 0 : 0.25 }}
-            className="overflow-hidden"
+            className="flex flex-col gap-1 overflow-hidden px-2 pb-2"
           >
-            <div className="flex flex-col gap-1 px-2 pb-2">
-              {milestone.rationale && (
-                <p className="px-2 pt-1 text-xs leading-5 text-[#B9B0FF]">
-                  <span className="font-semibold">Why here: </span>{milestone.rationale}
-                </p>
-              )}
-              {milestone.tasks.map((t) => <TaskRow key={t.id} task={t} />)}
-            </div>
+            {milestone.rationale && (
+              <li className="px-2 pt-1 text-xs leading-5 text-[#B9B0FF]">
+                <span className="font-semibold">Why here: </span>{milestone.rationale}
+              </li>
+            )}
+            {milestone.tasks.map((t) => <TaskRow key={t.id} task={t} />)}
           </motion.ul>
         )}
       </AnimatePresence>

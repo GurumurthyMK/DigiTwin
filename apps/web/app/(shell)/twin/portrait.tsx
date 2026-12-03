@@ -47,6 +47,12 @@ export function TwinPortrait({ twin }: { twin: TwinAggregate }) {
         <Badge tone="brand">{twin.twin.stage}</Badge>
       </CardHeader>
       {targets.isLoading && <p className="text-[13px] text-[#79839A]">Drawing portrait…</p>}
+      {targets.isError && (
+        <p className="text-[13px] text-[#79839A]">
+          Couldn’t load roadmap targets.{' '}
+          <button type="button" onClick={() => targets.refetch()} className="font-medium text-[#B9B0FF] hover:text-white">Try again</button>
+        </p>
+      )}
       {targets.data && (
         <div className="mx-auto w-full max-w-[360px]">
           <SkillRadar

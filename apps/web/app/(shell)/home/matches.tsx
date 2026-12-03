@@ -29,7 +29,13 @@ export function HomeMatches() {
         </Link>
       </CardHeader>
       {top.isLoading && <p className="text-[13px] text-[#79839A]">Scoring the catalog…</p>}
-      {!top.isLoading && best.length === 0 && (
+      {top.isError && (
+        <p className="text-[13px] text-[#79839A]">
+          Couldn’t load matches.{' '}
+          <button type="button" onClick={() => top.refetch()} className="font-medium text-[#B9B0FF] hover:text-white">Try again</button>
+        </p>
+      )}
+      {!top.isLoading && !top.isError && best.length === 0 && (
         <p className="text-[13px] text-[#79839A]">No eligible matches right now — check Discover.</p>
       )}
       <ul className="flex flex-col gap-2.5">
